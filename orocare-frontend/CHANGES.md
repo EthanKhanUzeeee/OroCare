@@ -2,6 +2,12 @@
 
 Run it with the backend: `npm run beta` in `backend`. Steps are in `../README.md`. `npm run dev` alone also opens the site, but it says that live status is not available.
 
+## 26 Dec 2026: moving map in the hero
+- Computers and tablets: the map fills the whole hero. The camera goes low from pin to pin, rises to the view from above, and repeats (`src/js/city-map.js`).
+- Phones: a shorter hero made for slow phones. The map is drawn once and stays still. The pins take turns floating up, 3.5 seconds each, and the bar under the map shows how busy that place is. Tap the bar to open the place.
+- The bar shows the service that is chosen, or General Consultation when none is chosen. A place without that service shows its first one.
+- Both stop when the page covers them, and both have a pause button.
+
 ## 25 Dec 2026: new look and new patient page
 - New brand: Spring mint, pine green and orange, with Outfit for headings. The colors are in `tailwind.config.js`, the shared button and card styles in `src/css/styles.css`.
 - One card now asks everything: the search box, the service, where you are and your travel time. It replaces the separate "Nearest place for you" and "Will I make the cutoff?" sections.

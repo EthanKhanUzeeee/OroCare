@@ -37,36 +37,32 @@ h3 {
     /* Clear at first, so the finder card overlaps the hero with mint on both sides */
     .sheet { @apply relative z-10 -mt-28; background: linear-gradient(transparent 7rem, theme("colors.paper") 7rem); }
 
-    /* Hero: words, then the city map (src/js/city-map.js) */
-    .hero-grid { @apply grid gap-4 md:gap-7 md:items-center; }
+    /* Hero: words over the city map (src/js/city-map.js) */
+    .hero-grid { @apply grid grid-cols-1 md:gap-7 md:items-center; }
     /* Coming back goes a little past full size, so it pops. The map follows just after the words. */
     .hero-grid > * { transition: transform 0.6s cubic-bezier(0.3, 1.7, 0.5, 1), opacity 0.25s; }
     .hero-grid > :last-child { transition-delay: 0.09s; }
     .is-tucked .hero-grid > * { transform: perspective(900px) rotateX(14deg) scale(0.8); opacity: 0.35; transition: transform 0.4s ease-in-out, opacity 0.4s; transition-delay: 0s; }
-    .city-map { @apply relative h-[250px] md:h-[350px] overflow-hidden rounded-[20px] bg-[#BDE8D8]; }
-    .city-base { @apply absolute inset-0 h-full w-full; }
-    .city-sea { font: italic 500 13px theme("fontFamily.sans"); fill: #2f6e5b; }
-    .city-mini { @apply absolute bottom-2.5 right-2.5 h-20 w-[72px] rounded-xl bg-white/95 p-1.5; }
-    .city-mini svg { @apply h-full w-full; }
-    .city-sea, .city-mini { opacity: 0; transition: opacity 0.5s; }
-    .is-ready .city-sea, .is-ready .city-mini { opacity: 1; }
-    .city-pin { @apply absolute left-0 top-0 z-[1] h-0 w-0; }
-    .city-pin > span { @apply absolute bottom-0; left: calc(var(--size) / -2); width: var(--size); transform: scale(0); transform-origin: 50% 100%; transition: transform 0.3s ease-in; }
-    .city-pin svg { @apply block h-auto w-full; filter: drop-shadow(0 2px 3px rgba(12, 42, 34, 0.25)); }
-    /* Goes a little past full size and back, so the marker pops */
-    .city-pin.is-in > span { transform: scale(1); transition: transform 0.5s cubic-bezier(0.3, 1.7, 0.5, 1); }
-    .city-pin.is-on { @apply z-[5]; }
-    .city-pin.is-on > span { transform: scale(1.5); }
-    .city-dot { fill: #f0802b; stroke: #fff; stroke-width: 1.5; }
-    .city-stalk { stroke: #0e5a47; stroke-width: 1.5; opacity: 0; transition: opacity 0.3s; }
-    .city-stalk.is-in { opacity: 0.55; }
-    .city-ring { fill: none; stroke: #f0802b; stroke-width: 2; opacity: 0; }
-    .city-ring.is-on { animation: city-ring 1.5s ease-out infinite; }
-    .city-tag { @apply pointer-events-none absolute z-[6] max-w-[calc(100%-12px)] truncate rounded-full bg-pine px-3 py-1.5 text-sm font-semibold leading-tight text-white; opacity: 0; transition: opacity 0.25s; }
-    .city-tag.is-in { opacity: 1; }
-    .city-pause { @apply absolute bottom-1 right-[84px] z-[7] grid h-11 w-11 place-items-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-pine motion-reduce:hidden; }
-    .city-pause span { @apply grid h-7 w-7 place-items-center rounded-full bg-white text-pine shadow; }
+    /* Fills the whole hero, behind the words. #hero-map is the free part, where the camera looks. */
+    .city-map { @apply absolute inset-0 overflow-hidden; }
+    .city-map canvas { @apply block h-full w-full; }
+    /* Keeps the words easy to read when a pin passes behind them */
+    .city-map::after { content: ""; @apply absolute inset-0; background: linear-gradient(rgba(220, 244, 234, 0.85) 40px, rgba(220, 244, 234, 0) 84px); }
+    #hero-map { @apply relative h-[156px] md:h-[380px]; }
+    .city-pause { @apply absolute bottom-0 right-0 grid h-11 w-11 place-items-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-pine md:motion-reduce:hidden; }
+    .city-pause span { @apply grid h-9 w-9 place-items-center rounded-full bg-white text-pine shadow; }
     .city-pause svg { @apply h-3 w-3; }
+    /* Phones: the pins take turns floating over their own shadow, and the bar is about that place.
+       Only transform moves, which is cheap on slow phones. */
+    .city-map { isolation: isolate; }
+    .city-pin { @apply absolute md:hidden; }
+    .city-pin svg { @apply absolute; width: 20px; height: 24px; left: -10px; top: -23px; transform-origin: 50% 100%; transition: transform 0.5s ease-out; }
+    .city-pin.is-up svg { transform: translateY(-7px) scale(1.3); animation: city-float 1.2s 0.5s ease-in-out infinite alternate; }
+    .city-map.is-paused .city-pin svg { animation-play-state: paused; }
+    .place-bar { @apply relative flex min-h-[60px] w-full items-center gap-3 rounded-2xl bg-pine px-4 py-2 text-left text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-pine focus-visible:ring-offset-2 md:hidden; }
+    .place-bar-name { @apply block truncate font-serif text-lg font-semibold leading-tight; }
+    .place-bar-level { @apply shrink-0 rounded-full bg-white px-3 py-1; }
+    .place-bar .crowd i { @apply max-[359px]:hidden; }
 
     /* Finder: one card at the top of the sheet, over the bottom of the hero */
     .finder { @apply relative rounded-[18px] bg-white p-5 sm:p-8; box-shadow: 0 10px 30px rgba(14, 90, 71, 0.12); }
@@ -138,15 +134,16 @@ h3 {
 
 @media (min-width: 768px) {
     .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); }
+    .city-map::after { background: linear-gradient(90deg, rgba(220, 244, 234, 0.8) 34%, rgba(220, 244, 234, 0) 56%); }
 }
 
-@keyframes city-ring {
-    from { r: 4px; opacity: 0.9; }
-    to { r: 26px; opacity: 0; }
+@keyframes city-float {
+    from { transform: translateY(-7px) scale(1.3); }
+    to { transform: translateY(-12px) scale(1.3); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .city-map * { transition: none !important; animation: none !important; }
+    .city-pin svg { transition: none; animation: none !important; }
     .hero-grid > * { transform: none !important; opacity: 1 !important; transition: none !important; }
 }
 
