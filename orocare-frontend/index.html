@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OroCare — Cagayan de Oro Clinic & Hospital Status</title>
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body class="bg-paper text-ink antialiased font-sans selection:bg-oro-light selection:text-ink">
+
+    <!-- Beta banner. src/js/privacy-notice.js changes its words with the language -->
+    <p id="beta-banner" class="print:hidden bg-oro-light border-b border-stoneborder px-3.5 sm:px-5 py-1.5 text-center text-xs sm:text-sm font-semibold text-ink">Beta with sample data. Do not use it to decide where to go for care.</p>
+
+    <header class="print:hidden sticky top-0 z-40 bg-white border-b border-stoneborder">
+        <div class="wrap flex items-center gap-1 sm:gap-2.5 h-[62px] sm:h-[68px]">
+
+        <a href="#" id="brand-link" class="flex items-center gap-2.5 mr-auto min-w-0 rounded-lg">
+            <img src="/images/logo-mark.svg" alt="" width="37" height="44" class="h-[38px] sm:h-11 w-auto shrink-0" />
+            <span id="brand-name" class="leading-none">
+            <span class="block font-brand font-semibold text-xl sm:text-2xl tracking-tight text-brand-dark leading-none">OroCare</span>
+            <span class="block font-brand text-[11px] sm:text-xs text-ink mt-1 leading-none whitespace-nowrap">CDO Health</span>
+            </span>
+        </a>
+
+        <!-- Only the way to the other page shows. On phones, patients find the Staff Desk in the footer (updateTabs in app.js) -->
+        <nav aria-label="Pages" class="flex">
+            <button type="button" id="tab-patient" class="btn-quiet hidden">Patient page</button>
+            <button type="button" id="tab-staff" class="btn-quiet hidden sm:inline-flex">Staff Desk</button>
+        </nav>
+
+        <div class="relative inline-flex items-center shrink-0">
+            <select id="lang-select" aria-label="Language" class="btn-quiet appearance-none bg-transparent pr-7 cursor-pointer">
+                <option value="en">English</option>
+                <option value="bis">Bisaya</option>
+                <option value="fil">Filipino</option>
+            </select>
+            <svg aria-hidden="true" class="w-3.5 h-3.5 text-pine absolute right-2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+        </div>
+
+        <button type="button" id="btn-er-modal" aria-haspopup="dialog" class="btn-er shrink-0">Emergency</button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <section id="view-patient"></section>
+        <section id="view-staff" class="hidden wrap py-8 sm:py-10 space-y-6"></section>
+    </main>
+
+    <footer id="site-footer" class="print:hidden border-t border-stoneborder bg-white">
+        <div class="wrap py-6 text-sm text-stone-600 flex flex-col sm:flex-row sm:items-center gap-x-6 gap-y-2">
+        <p class="sm:mr-auto">OroCare does not issue queue numbers. Call the facility before leaving home.</p>
+        <div class="flex gap-x-6">
+        <button type="button" id="btn-privacy" aria-haspopup="dialog" class="btn-text">Privacy notice</button>
+        <button type="button" id="footer-staff" class="btn-text sm:hidden">Staff Desk</button>
+        </div>
+        </div>
+    </footer>
+
+    <!-- Shift handoff window for staff (src/js/shift-handoff.js) -->
+    <dialog id="shift-handoff" aria-labelledby="handoff-title" class="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl border border-stoneborder bg-surface text-ink p-0 backdrop:bg-ink/60"></dialog>
+
+    <!-- Every place with the chosen service (src/js/service-panel.js). The details open on top of it. -->
+    <dialog id="service-panel" aria-labelledby="service-panel-title"></dialog>
+
+    <!-- Facility details (src/js/facility-details.js). Before the map, which opens on top of it. -->
+    <dialog id="facility-details" aria-labelledby="details-title"></dialog>
+
+    <!-- Directions map (src/js/route-map.js) -->
+    <dialog id="route-map" aria-labelledby="route-map-title"></dialog>
+
+    <!-- Privacy notice (src/js/privacy-notice.js) -->
+    <dialog id="privacy-notice" aria-labelledby="privacy-title" class="print:hidden w-[calc(100%-2rem)] max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl border border-stoneborder bg-surface text-ink p-0 backdrop:bg-ink/60"></dialog>
+
+    <!-- Emergency window. app.js fills in the hospitals with an emergency room. -->
+    <dialog id="er-modal" aria-labelledby="er-title" class="print:hidden w-[calc(100%-2rem)] max-w-xl max-h-[88vh] overflow-y-auto rounded-[18px] bg-white text-ink p-0 backdrop:bg-[#0C2A22]/60">
+        <div class="p-5 sm:p-6 space-y-4">
+        <h2 id="er-title" tabindex="-1" class="font-serif text-2xl font-semibold text-pine focus:outline-none">Is this an emergency?</h2>
+        <p>If symptoms are life-threatening, do not wait for status updates. Call 911, or go to the nearest emergency room now.</p>
+        <a href="tel:911" class="btn btn-911 w-full text-lg">Call 911 (Oro Rescue)</a>
+        <div class="flex items-center justify-between gap-3 border-b border-stoneborder pb-4">
+            <p><span class="font-semibold">CDRRMO Hotline</span><br /><span class="whitespace-nowrap">0917 770 5044</span></p>
+            <a href="tel:+639177705044" aria-label="Call CDRRMO Hotline" class="btn">Call</a>
+        </div>
+        <h3 class="font-serif text-lg font-semibold text-pine">Emergency rooms open 24/7</h3>
+        <p class="!mt-1 text-sm text-stone-600">Call ahead if you can, but do not delay emergency care.</p>
+        <ul id="er-list" class="!mt-1 divide-y divide-stoneborder"></ul>
+        <button type="button" id="close-er-modal" class="btn">Close</button>
+        </div>
+    </dialog>
+
+    <script type="module" src="/src/js/app.js"></script>
+</body>
+</html>

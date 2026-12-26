@@ -1,0 +1,22 @@
+# Render reads this file to set up the site. See DEPLOY.md.
+services:
+  - type: web
+    name: orocare
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --include=dev --prefix orocare-frontend && npm run build --prefix orocare-frontend && npm ci --omit=dev --prefix backend
+    startCommand: node backend/src/start.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      # Sample statuses and the 10:10 AM demo clock
+      - key: OROCARE_DEMO
+        value: "1"
+      # Render makes a random password for the pretend staff accounts. Read it in the Environment tab.
+      - key: DEMO_STAFF_PASSWORD
+        generateValue: true
+      # Render asks for this once. Never write it in this file.
+      - key: DATABASE_URL
+        sync: false

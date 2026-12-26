@@ -1,0 +1,63 @@
+// Fills the database with sample statuses and pretend accounts. Refuses another computer unless online.js asks for it.
+import { BETA_ACCOUNTS } from "./beta-accounts.js";
+import { hashPassword } from "./passwords.js";
+import { levelFor, manilaMidnight } from "./rules.js";
+import { SAMPLE_FACILITIES } from "./sample-data.js";
+
+function requireThisComputer(client) {
+    if (!["127.0.0.1", "::1", "localhost"].includes(client.host)) {
+        throw new Error("Sample data and beta accounts are only for a database on this computer.");
+    }
+}
+
+// Refreshes the sample rows. Rows saved by staff are left alone unless all is true.
+export async function seedSamples(client, { now = new Date(), all = false, online = false } = {}) {
+    if (!online) requireThisComputer(client);
+    const { rows: ranges } = await client.query(`
+        select f.code, r.service, coalesce(own.busy_from, r.busy_from) as "busyFrom",
+            coalesce(own.very_busy_from, r.very_busy_from) as "veryBusyFrom"
+        from facilities f join crowd_ranges r on r.kind = f.kind
+        left join facility_crowd_ranges own on own.facility = f.code and own.service = r.service`);
+    // Just after midnight, "20 minutes ago" would be yesterday and show as not confirmed
+    const ago = (minutes) => new Date(Math.max(now.getTime() - minutes * 60000, manilaMidnight(now).getTime()));
+    const mayReplace = "($1 or is_sample or updated_by is null)";
+
+    await client.query("begin");
+    try {
+        for (const [facility, { doctorIn, note, services }] of Object.entries(SAMPLE_FACILITIES)) {
+            await client.query(`
+                update facility_details set doctor_in = $3, note = $4, updated_at = $5, updated_by = null,
+                    is_sample = true, version = version + 1
+                where ${mayReplace} and facility = $2`, [all, facility, doctorIn, note, ago(15)]);
+            for (const [service, { today, waiting, minutes, cutoff }] of Object.entries(services)) {
+                const range = ranges.find((r) => r.code === facility && r.service === service);
+                const at = ago(minutes);
+                const state = today === "scheduled" ? null : today;
+                const crowd = waiting === null ? "Unknown" : levelFor(waiting, range);
+                await client.query(`
+                    update service_status set today_state = $4, today_at = $5, crowd = $6, crowd_at = $7, waiting = $8,
+                        cutoff = $9, updated_at = $10, updated_by = null, is_sample = true, version = version + 1
+                    where ${mayReplace} and facility = $2 and service = $3`,
+                [all, facility, service, state, state && at, crowd, waiting === null ? null : at, waiting, cutoff, at]);
+            }
+        }
+        await client.query("commit");
+    } catch (error) {
+        await client.query("rollback");
+        throw error;
+    }
+}
+
+// Adds missing accounts only, so a changed password or a disabled account stays that way
+// password: replaces the usual ones, which anyone can read in beta-accounts.js. A database online must have it.
+export async function seedAccounts(client, { password: privatePassword } = {}) {
+    if (!privatePassword) requireThisComputer(client);
+    for (const { facility, role, name, email, password } of BETA_ACCOUNTS) {
+        const { rowCount } = await client.query("select from staff_users where lower(email) = lower($1)", [email]);
+        if (rowCount) continue;
+        await client.query(`
+            with added as (insert into staff_users (email, name, password_hash) values ($1, $2, $3) returning id)
+            insert into staff_members (user_id, facility, role) select id, $4, $5 from added`,
+        [email, name, await hashPassword(privatePassword ?? password), facility, role]);
+    }
+}

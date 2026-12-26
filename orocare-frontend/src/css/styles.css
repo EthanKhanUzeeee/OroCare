@@ -1,0 +1,180 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Prevent accidental horizontal scroll on phones without breaking sticky header in Safari */
+html,
+body {
+    max-width: 100%;
+    overflow-x: clip;
+}
+
+h1,
+h2,
+h3 {
+    font-family: theme("fontFamily.serif");
+    text-wrap: balance;
+}
+
+@layer components {
+    .wrap { @apply max-w-[920px] mx-auto w-full px-3.5 sm:px-5; }
+
+    /* Buttons */
+    .btn, .btn-quiet, .btn-text, .btn-er { @apply inline-flex items-center justify-center gap-2 font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-pine focus-visible:ring-offset-2; }
+    .btn { @apply min-h-[44px] px-4 py-2 rounded-xl border-[1.5px] border-pine bg-white text-pine text-center leading-tight hover:bg-pine-light; }
+    .btn-main { @apply bg-brand border-brand text-pine-dark hover:bg-[#7FD9B6]; }
+    .btn-911 { @apply bg-[#B3261E] border-[#B3261E] text-white hover:bg-[#8F1D17]; }
+    .btn-link { @apply bg-transparent border-transparent; }
+    .btn-quiet { @apply min-h-[44px] px-2 sm:px-3 rounded-[10px] text-pine font-medium hover:bg-pine-light; }
+    .btn-text { @apply min-h-[44px] rounded-lg text-pine underline underline-offset-4 hover:text-pine-dark; }
+    .btn-er { @apply min-h-[44px] px-3 sm:px-4 rounded-[10px] bg-[#B3261E] hover:bg-[#8F1D17] text-white; }
+    .field { @apply w-full min-h-[48px] px-3 rounded-xl border-[1.5px] border-[#7E9C91] bg-white text-base text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-pine; }
+    .chip { @apply min-h-[44px] px-4 rounded-full border-[1.5px] border-stoneborder bg-white font-medium transition-colors hover:border-pine aria-pressed:bg-pine aria-pressed:border-pine aria-pressed:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-pine focus-visible:ring-offset-2; }
+
+    /* The hero is pinned under the page header (68px), and the sheet with everything else slides over it.
+       On a screen too short for the whole hero, it first scrolls until its end shows, then stays. */
+    .hero { @apply sticky z-0 print:static; top: min(68px, calc(100svh - var(--hero-height, 100svh) + 7rem)); }
+    /* Clear at first, so the finder card overlaps the hero with mint on both sides */
+    .sheet { @apply relative z-10 -mt-28; background: linear-gradient(transparent 7rem, theme("colors.paper") 7rem); }
+
+    /* Hero: words, then the city map (src/js/city-map.js) */
+    .hero-grid { @apply grid gap-4 md:gap-7 md:items-center; }
+    /* Coming back goes a little past full size, so it pops. The map follows just after the words. */
+    .hero-grid > * { transition: transform 0.6s cubic-bezier(0.3, 1.7, 0.5, 1), opacity 0.25s; }
+    .hero-grid > :last-child { transition-delay: 0.09s; }
+    .is-tucked .hero-grid > * { transform: perspective(900px) rotateX(14deg) scale(0.8); opacity: 0.35; transition: transform 0.4s ease-in-out, opacity 0.4s; transition-delay: 0s; }
+    .city-map { @apply relative h-[250px] md:h-[350px] overflow-hidden rounded-[20px] bg-[#BDE8D8]; }
+    .city-base { @apply absolute inset-0 h-full w-full; }
+    .city-sea { font: italic 500 13px theme("fontFamily.sans"); fill: #2f6e5b; }
+    .city-mini { @apply absolute bottom-2.5 right-2.5 h-20 w-[72px] rounded-xl bg-white/95 p-1.5; }
+    .city-mini svg { @apply h-full w-full; }
+    .city-sea, .city-mini { opacity: 0; transition: opacity 0.5s; }
+    .is-ready .city-sea, .is-ready .city-mini { opacity: 1; }
+    .city-pin { @apply absolute left-0 top-0 z-[1] h-0 w-0; }
+    .city-pin > span { @apply absolute bottom-0; left: calc(var(--size) / -2); width: var(--size); transform: scale(0); transform-origin: 50% 100%; transition: transform 0.3s ease-in; }
+    .city-pin svg { @apply block h-auto w-full; filter: drop-shadow(0 2px 3px rgba(12, 42, 34, 0.25)); }
+    /* Goes a little past full size and back, so the marker pops */
+    .city-pin.is-in > span { transform: scale(1); transition: transform 0.5s cubic-bezier(0.3, 1.7, 0.5, 1); }
+    .city-pin.is-on { @apply z-[5]; }
+    .city-pin.is-on > span { transform: scale(1.5); }
+    .city-dot { fill: #f0802b; stroke: #fff; stroke-width: 1.5; }
+    .city-stalk { stroke: #0e5a47; stroke-width: 1.5; opacity: 0; transition: opacity 0.3s; }
+    .city-stalk.is-in { opacity: 0.55; }
+    .city-ring { fill: none; stroke: #f0802b; stroke-width: 2; opacity: 0; }
+    .city-ring.is-on { animation: city-ring 1.5s ease-out infinite; }
+    .city-tag { @apply pointer-events-none absolute z-[6] max-w-[calc(100%-12px)] truncate rounded-full bg-pine px-3 py-1.5 text-sm font-semibold leading-tight text-white; opacity: 0; transition: opacity 0.25s; }
+    .city-tag.is-in { opacity: 1; }
+    .city-pause { @apply absolute bottom-1 right-[84px] z-[7] grid h-11 w-11 place-items-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-pine motion-reduce:hidden; }
+    .city-pause span { @apply grid h-7 w-7 place-items-center rounded-full bg-white text-pine shadow; }
+    .city-pause svg { @apply h-3 w-3; }
+
+    /* Finder: one card at the top of the sheet, over the bottom of the hero */
+    .finder { @apply relative rounded-[18px] bg-white p-5 sm:p-8; box-shadow: 0 10px 30px rgba(14, 90, 71, 0.12); }
+    .tiles { @apply grid grid-cols-3 auto-rows-fr gap-2 sm:gap-2.5; }
+    .tile { @apply flex min-w-0 flex-col items-center gap-1.5 rounded-[14px] border-2 border-transparent bg-paper px-1 sm:px-3 py-2.5 sm:py-3 text-[13px] sm:text-[15px] font-semibold leading-tight text-center transition-colors hover:bg-pine-light aria-pressed:border-pine aria-pressed:bg-pine-light focus:outline-none focus-visible:ring-2 focus-visible:ring-pine focus-visible:ring-offset-2; }
+
+    /* Facility cards. .is-best is the "Best match" look of the same card. */
+    .place { @apply overflow-hidden rounded-2xl border border-stoneborder bg-white scroll-mt-20 focus:outline-none focus-visible:ring-2 focus-visible:ring-pine; }
+    .place.is-best { @apply border-2 border-brand; }
+    .is-best .btn-call { @apply bg-brand border-brand text-pine-dark hover:bg-[#7FD9B6]; }
+    .place-why { @apply bg-brand px-5 py-2 font-serif font-semibold text-pine-dark; }
+    .place-body { @apply p-5; }
+    .place-top { @apply grid gap-x-4 gap-y-4 items-center; grid-template-columns: 60px minmax(0, 1fr); }
+    .place-photo { @apply w-[60px] h-[60px] rounded-xl object-cover bg-pine-light; }
+    .place-name { @apply font-semibold text-[19px] leading-tight text-ink; }
+    .place-time { @apply col-span-2 flex flex-wrap items-baseline gap-x-2 rounded-[10px] bg-paper px-3 py-2 text-sm text-stone-600 empty:hidden; }
+    .place-time b { @apply font-serif font-semibold text-xl leading-tight text-ink tabular-nums; }
+    .place-time b.is-bad { @apply text-[#B3261E]; }
+    .place-time b.is-tight { @apply text-[#8F5200]; }
+    .answer { @apply rounded-2xl bg-pine-light p-4 sm:p-5; }
+    .answer-hint { @apply rounded-2xl bg-pine-light px-4 py-4 font-medium text-pine-dark; }
+    .answer-top { @apply mt-1 grid gap-3; }
+    .answer .place-time { @apply bg-white; }
+    .busy-grid { @apply mt-2 grid grid-cols-2 gap-2; }
+    .busy { @apply flex h-full min-h-[44px] w-full items-center gap-1.5 sm:gap-2.5 rounded-xl border-2 border-transparent bg-[#F1F4F3] px-2.5 py-2 text-left leading-snug transition-colors hover:border-pine/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-pine focus-visible:ring-offset-2; }
+    .busy-art { @apply hidden; }
+    .busy-name { @apply block text-[15px] font-medium text-ink; }
+    .busy .crowd { @apply gap-1.5 text-[15px]; }
+    .busy .crowd i span { @apply w-2.5 bg-black/10; }
+    .busy .crowd-1 i span:nth-child(-n + 1), .busy .crowd-2 i span:nth-child(-n + 2), .busy .crowd-3 i span { background: currentColor; }
+    .is-calm { @apply bg-[#E3F5EB]; }
+    .is-busy { @apply bg-[#FDF0D9]; }
+    .is-full { @apply bg-[#FBE6E3]; }
+    .busy.is-chosen { @apply border-pine; }
+    .place-acts { @apply mt-5 grid grid-cols-3 gap-2; }
+    .place-acts .btn { @apply px-1.5 text-[15px]; }
+    /* Names another office, so on a phone it needs its own row */
+    .place-acts:has(.is-long) { @apply grid-cols-2; }
+    .place-acts .is-long { @apply col-span-2; }
+    .place-pick { @apply hidden; }
+    .is-comparing .place-pick { @apply mt-3 flex min-h-[44px] cursor-pointer items-center gap-3 font-semibold has-[:disabled]:cursor-default has-[:disabled]:opacity-50; }
+
+    /* Three bars and a word, so the level never depends on color alone */
+    .crowd { @apply inline-flex items-center gap-2 font-semibold; }
+    .crowd i { @apply inline-flex gap-[3px]; }
+    .crowd i span { @apply w-3.5 h-2 rounded bg-[#D9E2E0]; }
+    .crowd-1 { @apply text-[#17734A]; }
+    .crowd-2 { @apply text-[#8F5200]; }
+    .crowd-3 { @apply text-[#B3261E]; }
+    .crowd-0 { @apply text-stone-600; }
+    .crowd-1 i span:nth-child(-n + 1), .crowd-2 i span:nth-child(-n + 2), .crowd-3 i span { background: currentColor; }
+
+    @screen sm {
+        .place-top { grid-template-columns: 72px minmax(0, 1fr) auto; }
+        .answer-top { @apply items-center; grid-template-columns: minmax(0, 1fr) auto; }
+        .answer .place-time { @apply bg-transparent; }
+        .busy-grid { @apply grid-cols-3 gap-2.5; }
+        .busy { @apply px-3 py-2.5; }
+        .busy-art { @apply block; }
+        .busy-art svg { @apply w-9 h-9; }
+        .place-photo { @apply w-[72px] h-[72px]; }
+        .place-time { @apply col-span-1 block max-w-[170px] min-w-[128px] bg-transparent p-0 text-right; }
+        .place-time > * { @apply block; }
+        .place-time b { @apply text-[23px]; }
+        .place-acts { @apply flex; }
+        .place-acts .btn { @apply min-w-[120px] px-5; }
+    }
+}
+
+@media (min-width: 768px) {
+    .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); }
+}
+
+@keyframes city-ring {
+    from { r: 4px; opacity: 0.9; }
+    to { r: 26px; opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .city-map * { transition: none !important; animation: none !important; }
+    .hero-grid > * { transform: none !important; opacity: 1 !important; transition: none !important; }
+}
+
+/* Hide default browser spinner arrows on number inputs */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+/* Printing the compare screen: black on white, with both cards on one page */
+@media print {
+    @page {
+        margin: 12mm;
+    }
+
+    body {
+        background: #fff !important;
+    }
+
+    #compare-screen,
+    #compare-screen * {
+        color: #000 !important;
+        background-color: transparent !important;
+    }
+}
