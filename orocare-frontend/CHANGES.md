@@ -14,6 +14,7 @@ Run it with the backend: `npm run beta` in `backend`. Steps are in `../README.md
 - The bar shows the service that is chosen, or General Consultation when none is chosen. A place without that service shows its first one.
 - Both stop when the page covers them, and both have a pause button.
 - On a slow computer or a very wide screen, the map lowers its own detail (less sharp, then no grid lines) and skips ahead, so it does not turn into slow motion.
+- If a computer is set to "reduce motion", the map starts still, with a play button to start it. Before, it was still and had no button.
 
 ## 25 Dec 2026: new look and new patient page
 - New brand: Spring mint, pine green and orange, with Outfit for headings. The colors are in `tailwind.config.js`, the shared button and card styles in `src/css/styles.css`.

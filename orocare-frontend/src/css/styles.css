@@ -49,7 +49,7 @@ h3 {
     /* Keeps the words easy to read when a pin passes behind them */
     .city-map::after { content: ""; @apply absolute inset-0; background: linear-gradient(rgba(220, 244, 234, 0.85) 40px, rgba(220, 244, 234, 0) 84px); }
     #hero-map { @apply relative h-[156px] md:h-[380px]; }
-    .city-pause { @apply absolute bottom-0 right-0 grid h-11 w-11 place-items-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-pine md:motion-reduce:hidden; }
+    .city-pause { @apply absolute bottom-0 right-0 grid h-11 w-11 place-items-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-pine; }
     .city-pause span { @apply grid h-9 w-9 place-items-center rounded-full bg-white text-pine shadow; }
     .city-pause svg { @apply h-3 w-3; }
     /* Phones: the pins take turns floating over their own shadow, and the bar is about that place.

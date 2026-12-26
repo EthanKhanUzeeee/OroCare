@@ -449,6 +449,7 @@ export function createCityMap(facilities) {
     let savings = 0; // 0 = full detail, 1 = less sharp, 2 = also without the grid. Goes up on a computer that cannot keep up.
     let slowFrames = 0;
     let isPaused = false;
+    let hasPressedPlay = false; // someone who asked their device for less motion can still choose to watch the map
     let frame = 0;
     let turnTimer = 0;
     let turnIndex = 0;
@@ -473,11 +474,13 @@ export function createCityMap(facilities) {
         draw();
     }
 
+    const isCalm = () => calm.matches && !hasPressedPlay && !phone.matches;
+
     function draw() {
         if (!trip) return;
         if (phone.matches) return drawPhone();
         // Without movement: the tilted city with every pin down
-        const time = calm.matches ? trip.moves[0].seconds - 0.01 : seconds;
+        const time = isCalm() ? trip.moves[0].seconds - 0.01 : seconds;
         const camera = cameraAt(trip, time);
         const lens = createLens(camera, focus);
         drawGround(g, createPainter(g, lens, size), camera, size, lens, stops, savings < 2);
@@ -561,24 +564,32 @@ export function createCityMap(facilities) {
             if (!isPaused) turnTimer = setInterval(nextTurn, TURN_MS);
             return draw();
         }
-        if (isPaused || calm.matches) draw();
+        if (isPaused || isCalm()) draw();
         else frame = requestAnimationFrame(tick);
     }
 
     function updateLabels() {
         const x = finderText(lang);
+        const isStill = isPaused || isCalm();
         el.setAttribute("aria-label", x.mapLabel(places.length));
-        pauseButton.setAttribute("aria-label", isPaused ? x.mapPlay : x.mapPause);
-        pauseButton.firstElementChild.innerHTML = isPaused ? PLAY_ICON : PAUSE_ICON;
+        pauseButton.setAttribute("aria-label", isStill ? x.mapPlay : x.mapPause);
+        pauseButton.firstElementChild.innerHTML = isStill ? PLAY_ICON : PAUSE_ICON;
+    }
+
+    function refresh() {
+        updateLabels();
+        updateMotion();
     }
 
     pauseButton.addEventListener("click", () => {
-        isPaused = !isPaused;
-        updateLabels();
-        updateMotion();
+        if (isCalm()) {
+            hasPressedPlay = true;
+            isPaused = false;
+        } else isPaused = !isPaused;
+        refresh();
     });
-    calm.addEventListener("change", updateMotion);
-    phone.addEventListener("change", updateMotion);
+    calm.addEventListener("change", refresh);
+    phone.addEventListener("change", refresh);
     logoSource.addEventListener("load", () => {
         logo.width = logoSource.width;
         logo.height = logoSource.height;
@@ -594,13 +605,12 @@ export function createCityMap(facilities) {
             hero = newHero;
             slot = hero.querySelector("#hero-map");
             lang = newLang;
-            updateLabels();
             hero.prepend(el);
             slot.append(pauseButton);
             sizes.disconnect();
             sizes.observe(el);
             sizes.observe(slot);
-            updateMotion();
+            refresh();
         },
     };
 }
