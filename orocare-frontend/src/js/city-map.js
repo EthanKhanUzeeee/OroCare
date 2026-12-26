@@ -1,15 +1,11 @@
-// The hero map: starts on the whole city, then glides down to the facilities.
-// Every facility with a lat and lng in facilities.js gets a marker by itself.
+// The moving map behind the hero. Pins drop onto a tilted city, the camera travels low from one to the next,
+// rises to the view from above, dives back down, and the trip repeats.
+// Phones get a light version: the map is drawn once, and the pins take turns floating up.
+// Every facility with a lat and lng in facilities.js gets a pin by itself.
+// Distances are in map units: thousandths of a degree, about 110 meters.
 import { CITY_DETAIL, CITY_SIMPLE, RIVER } from "../data/city-outline.js";
 import { finderText } from "./finder-text.js";
 import { hasPoint } from "./geo.js";
-
-const DRAW_MS = 2300; // the outline draws, then rests
-const FLY_MS = 1700;
-const POP_GAP_MS = 130;
-const NAME_MS = 2300;
-const NAME_GAP_MS = 350;
-const SMALL_WIDTH = 400; // narrower maps get smaller markers
 
 const LNG_SCALE = Math.cos((8.4 * Math.PI) / 180); // a degree of longitude is a bit shorter than one of latitude here
 const project = (lng, lat) => [(lng - 124.62) * LNG_SCALE * 1000, (8.33 - lat) * 1000];
@@ -45,274 +41,500 @@ export function fitBox(box, width, height, [top, right, bottom, left]) {
     };
 }
 
-// Pushes markers apart so none hide each other. The dot stays on the true spot.
-export function spread(points, minGap) {
-    const moved = points.map((p) => [...p]);
-    for (let round = 0; round < 80; round++) {
-        for (let i = 0; i < moved.length; i++) {
-            for (let j = i + 1; j < moved.length; j++) {
-                let dx = moved[j][0] - moved[i][0];
-                const dy = moved[j][1] - moved[i][1];
-                if (!dx && !dy) dx = 0.01; // the same building: push sideways
-                const gap = Math.hypot(dx, dy);
-                if (gap >= minGap) continue;
-                const push = (minGap - gap) / 2 / gap;
-                moved[i][0] -= dx * push;
-                moved[i][1] -= dy * push;
-                moved[j][0] += dx * push;
-                moved[j][1] += dy * push;
+// The order the camera visits the places: starts at the one farthest out, then keeps the trip short
+export function visitOrder(points) {
+    if (points.length < 3) return points.map((_, i) => i);
+    const gap = (a, b) => Math.hypot(points[a][0] - points[b][0], points[a][1] - points[b][1]);
+    const all = points.map((_, i) => i);
+    const farness = (i) => all.reduce((sum, j) => sum + gap(i, j), 0);
+    const order = [all.reduce((a, b) => (farness(b) > farness(a) ? b : a))];
+    while (order.length < all.length) {
+        const last = order.at(-1);
+        order.push(all.filter((i) => !order.includes(i)).reduce((a, b) => (gap(last, b) < gap(last, a) ? b : a)));
+    }
+    // Turns a part of the trip around whenever that makes it shorter
+    for (let isShorter = true; isShorter; ) {
+        isShorter = false;
+        for (let i = 1; i < order.length - 1; i++) {
+            for (let j = i + 1; j < order.length; j++) {
+                const end = order[j + 1];
+                const before = gap(order[i - 1], order[i]) + (end === undefined ? 0 : gap(order[j], end));
+                const after = gap(order[i - 1], order[j]) + (end === undefined ? 0 : gap(order[i], end));
+                if (after >= before - 1e-6) continue;
+                order.splice(i, j - i + 1, ...order.slice(i, j + 1).reverse());
+                isShorter = true;
             }
         }
     }
-    return moved;
+    return order;
 }
 
-const toPath = (points) => "M" + points.map((p) => project(...p).map((v) => v.toFixed(2)).join(" ")).join("L");
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
-
-// The logo mark on a white backing, so it reads on the map
-const MARKER = `<svg viewBox="26 12 149 177"><path fill="#fff" stroke="#fff" stroke-width="30" stroke-linejoin="round" d="M108 24.500A60 60 0 0 0 40 84C40 124 82 148 100 172C118 148 160 124 160 84C160 50 138 26 108 24.500Z"/><path fill="none" stroke="#2FA67C" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" d="M108 24.500A60 60 0 0 0 40 84C40 124 82 148 100 176C118 148 160 124 160 84H138L126 106L109 62L98 84H82"/><path fill="#F0802B" stroke="#F0802B" stroke-width="4" stroke-linejoin="round" d="M143 20h12v13h13v12h-13v13h-12V45h-13V33h13Z"/></svg>`;
+const LAND = CITY_DETAIL.map((p) => project(...p));
+const RIVERS = RIVER.map((line) => line.map((p) => project(...p)));
+const COLORS = { sea: "#BDE8D8", land: "#F7FDFA", coast: "#0E5A47", river: "#8FD8BF", grid: "#D3ECE2", path: "#F5B27E", oro: "#F0802B", pine: "#0E5A47" };
+const MARKER = `<svg xmlns="http://www.w3.org/2000/svg" width="298" height="354" viewBox="26 12 149 177"><path fill="#fff" stroke="#fff" stroke-width="30" stroke-linejoin="round" d="M108 24.500A60 60 0 0 0 40 84C40 124 82 148 100 172C118 148 160 124 160 84C160 50 138 26 108 24.500Z"/><path fill="none" stroke="#2FA67C" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" d="M108 24.500A60 60 0 0 0 40 84C40 124 82 148 100 176C118 148 160 124 160 84H138L126 106L109 62L98 84H82"/><path fill="#F0802B" stroke="#F0802B" stroke-width="4" stroke-linejoin="round" d="M143 20h12v13h13v12h-13v13h-12V45h-13V33h13Z"/></svg>`;
 const PAUSE_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M2 1h3v10H2zM7 1h3v10H7z"/></svg>`;
 const PLAY_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M3 1l8 5-8 5z"/></svg>`;
 
-function mapHtml() {
-    const { left, top, right, bottom } = CITY_BOX;
-    return `
-        <svg class="city-base" aria-hidden="true">
-            <g data-camera>
-                <path data-land d="${toPath(CITY_DETAIL)}Z" pathLength="1" fill="#F7FDFA" stroke="#0E5A47" stroke-linejoin="round" />
-                <path data-river d="${RIVER.map(toPath).join("")}" fill="none" stroke="#8FD8BF" stroke-linecap="round" />
-            </g>
-            <text data-sea class="city-sea">Macajalar Bay</text>
-            <g data-marks></g>
-        </svg>
-        <div class="city-mini" aria-hidden="true">
-            <svg viewBox="${left - 6} ${top - 6} ${right - left + 12} ${bottom - top + 12}">
-                <path d="${toPath(CITY_SIMPLE)}Z" fill="#BDE8D8" stroke="#0E5A47" stroke-width="5" />
-                <rect data-view fill="#F0802B33" stroke="#F0802B" stroke-width="9" rx="4" />
-            </svg>
-        </div>
-        <div data-pins aria-hidden="true"></div>
-        <div class="city-tag" data-tag aria-hidden="true"></div>
-        <button type="button" class="city-pause" data-pause><span></span></button>`;
+const DOWN = Math.PI / 2; // looking straight down
+const LOW = (13 * Math.PI) / 180;
+const LOW_DISTANCE = 8.5;
+const DROP_AT = 0.7; // seconds
+const DROP_GAP = 0.27;
+const DROP_TIME = 0.55;
+
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+const mix = (a, b, t) => a + (b - a) * t;
+const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+const soft = (t) => t * t * (3 - 2 * t);
+const FULL_TURN = 2 * Math.PI;
+const turn = (from, to, t) => {
+    const gap = ((((to - from + Math.PI) % FULL_TURN) + FULL_TURN) % FULL_TURN) - Math.PI; // the short way around
+    return from + gap * t;
+};
+const headingTo = (a, b) => Math.atan2(b[0] - a[0], a[1] - b[1]);
+
+// The whole trip as a list of moves. A camera looks at (x, y) from a distance, tilted down by pitch, facing heading.
+// focus is the part of the hero that the words leave free.
+export function planTrip(points, focus) {
+    const box = boxOf(points);
+    const lens = focus.height * 1.02;
+    const top = fitBox(box, focus.width, focus.height, [48, 36, 20, 36]);
+    const above = { x: top.x, y: top.y, distance: lens / top.scale, pitch: DOWN, heading: 0 };
+    const wideDistance = 62 * Math.max(1, (1.4 * focus.height) / focus.width) * Math.max((box.right - box.left) / 51, (box.bottom - box.top) / 41, 0.4);
+    const wide = { x: (box.left + box.right) / 2, y: (box.top + box.bottom) / 2, distance: wideDistance, pitch: 0.66, heading: 0 };
+    const wideEnd = { ...wide, distance: wideDistance * 0.94, pitch: 0.63 };
+
+    const headings = points.map((p, i) => (i ? headingTo(points[i - 1], p) : headingTo(p, points[1] || [p[0], p[1] - 1])));
+    const at = (i, heading) => ({ x: points[i][0], y: points[i][1], distance: LOW_DISTANCE, pitch: LOW, heading });
+    const moves = [];
+    let length = 0;
+    const add = (seconds, from, to, { stop = null, isDrift = false } = {}) => {
+        moves.push({ start: length, seconds, from, to, stop, isDrift });
+        length += seconds;
+    };
+
+    add(DROP_AT + points.length * DROP_GAP + 1.1, wide, wideEnd, { isDrift: true });
+    add(2.6, wideEnd, at(0, headings[0]));
+    const loopStart = length; // the pins drop only the first time
+    points.forEach((p, i) => {
+        const next = headings[i + 1] ?? headings[i];
+        add(1.5, at(i, headings[i]), at(i, next), { stop: i, isDrift: true });
+        if (i === points.length - 1) return;
+        const far = Math.hypot(points[i + 1][0] - p[0], points[i + 1][1] - p[1]);
+        add(clamp(1.1 + far * 0.055, 1.3, 3), at(i, next), at(i + 1, next));
+    });
+    add(2.4, at(points.length - 1, headings.at(-1)), above);
+    add(2.2, above, above, { isDrift: true });
+    add(3, above, at(0, headings[0]));
+    return { moves, loopStart, length };
+}
+
+const TURN_MS = 3500;
+
+// For phones: one tilted view, as close as it can be with every pin inside the free part of the hero.
+// Returns the camera and the free part, moved so that the pins are in the middle.
+export function phoneView(points, focus) {
+    const box = boxOf(points);
+    const camera = { x: (box.left + box.right) / 2, y: (box.top + box.bottom) / 2, pitch: 0.66, heading: 0, stop: null, nameAlpha: 0 };
+    const room = { width: focus.width - 56, height: focus.height - 74 }; // a floating pin needs space above
+    for (let distance = 12; ; distance += 1) {
+        const lens = createLens({ ...camera, distance }, focus);
+        const seen = points.map(lens.see);
+        const { left, top, right, bottom } = boxOf(seen.map(lens.toScreen));
+        const fits = seen.every(([, , depth]) => depth > NEAR) && right - left <= room.width && bottom - top <= room.height;
+        if (!fits && distance < 400) continue;
+        const moved = { left: focus.left + focus.width / 2 - (left + right) / 2, top: focus.top + 54 + room.height / 2 - (top + bottom) / 2 };
+        return { camera: { ...camera, distance }, focus: { ...focus, left: focus.left + moved.left, top: focus.top + moved.top } };
+    }
+}
+
+// Where the camera is at a time in seconds
+export function cameraAt({ moves, loopStart, length }, seconds) {
+    const time = seconds < length ? seconds : loopStart + ((seconds - loopStart) % (length - loopStart));
+    const move = moves.findLast(({ start }) => start <= time);
+    const { from, to, stop } = move;
+    const part = clamp((time - move.start) / move.seconds, 0, 1);
+    const eased = move.isDrift ? soft(part) : ease(part);
+    const distance = from.distance * (to.distance / from.distance) ** eased;
+    const zoomed = to.distance - from.distance;
+    const moved = Math.abs(zoomed) < 0.01 ? eased : (distance - from.distance) / zoomed; // keeps the target in view
+    return {
+        x: mix(from.x, to.x, moved),
+        y: mix(from.y, to.y, moved),
+        distance,
+        pitch: mix(from.pitch, to.pitch, eased),
+        heading: turn(from.heading, to.heading, eased),
+        stop,
+        nameAlpha: stop === null ? 0 : Math.min(1, part * 6, (1 - part) * 6),
+    };
+}
+
+// Turns map points into places on the screen for one camera
+function createLens(camera, focus) {
+    const [sinP, cosP, sinH, cosH] = [Math.sin(camera.pitch), Math.cos(camera.pitch), Math.sin(camera.heading), Math.cos(camera.heading)];
+    const zoom = focus.height * 1.02;
+    const lowness = clamp((DOWN - camera.pitch) / (DOWN - LOW), 0, 1); // 1 = near the ground, 0 = from above
+    const centerX = focus.left + focus.width / 2;
+    const centerY = focus.top + focus.height * mix(0.5, 0.66, lowness);
+    const eyeX = camera.x - sinH * cosP * camera.distance;
+    const eyeY = camera.y + cosH * cosP * camera.distance;
+    const eyeZ = sinP * camera.distance;
+    return {
+        zoom,
+        lowness,
+        sinP,
+        eyeZ,
+        horizon: centerY - zoom * Math.tan(Math.min(camera.pitch, 1.5)),
+        // [right, up, depth] as the camera sees a point on the ground
+        see([x, y]) {
+            const dx = x - eyeX;
+            const dy = y - eyeY;
+            const ahead = dx * sinH - dy * cosH;
+            return [dx * cosH + dy * sinH, ahead * sinP - eyeZ * cosP, ahead * cosP + eyeZ * sinP];
+        },
+        toScreen: ([right, up, depth]) => [centerX + (zoom * right) / depth, centerY - (zoom * up) / depth],
+    };
+}
+
+const NEAR = 0.4;
+
+// Cuts off what is behind the camera, which would otherwise be drawn upside down
+function clipNear(seen) {
+    const kept = [];
+    seen.forEach((a, i) => {
+        const b = seen[(i + 1) % seen.length];
+        if (a[2] >= NEAR) kept.push(a);
+        if (a[2] >= NEAR === b[2] >= NEAR) return;
+        const t = (NEAR - a[2]) / (b[2] - a[2]);
+        kept.push([mix(a[0], b[0], t), mix(a[1], b[1], t), NEAR]);
+    });
+    return kept;
+}
+
+function createPainter(g, lens) {
+    const { see, toScreen, zoom } = lens;
+    function area(points, fill, stroke) {
+        const shape = clipNear(points.map(see));
+        if (shape.length < 3) return;
+        g.beginPath();
+        shape.forEach((p, i) => g[i ? "lineTo" : "moveTo"](...toScreen(p)));
+        g.closePath();
+        g.fillStyle = fill;
+        g.fill();
+        if (!stroke) return;
+        g.strokeStyle = stroke;
+        g.lineWidth = 2;
+        g.stroke();
+    }
+    return {
+        area,
+        strip(a, b, half, fill) {
+            const long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+            const x = (-(b[1] - a[1]) / long) * half;
+            const y = ((b[0] - a[0]) / long) * half;
+            area([[a[0] + x, a[1] + y], [b[0] + x, b[1] + y], [b[0] - x, b[1] - y], [a[0] - x, a[1] - y]], fill);
+        },
+        disc(point, radius, fill) {
+            const seen = see(point);
+            if (seen[2] < NEAR) return;
+            const size = (zoom * radius) / seen[2];
+            g.beginPath();
+            g.ellipse(...toScreen(seen), size, size * Math.max(0.12, lens.eyeZ / Math.hypot(...seen)), 0, 0, FULL_TURN);
+            g.fillStyle = fill;
+            g.fill();
+        },
+    };
+}
+
+const GRID_STEP = 3;
+
+// Reaches past every edge of the hero. From high up only every second line stays, or it would look like fog.
+function drawGrid(g, painter, camera, size, lens) {
+    const reach = Math.max(80, (Math.max(size.width, size.height) / lens.zoom) * camera.distance * 1.6);
+    const half = 0.02 + 0.0007 * camera.distance;
+    const inBetween = clamp((40 - camera.distance) / 20, 0, 1);
+    const count = Math.ceil(reach / GRID_STEP);
+    const midX = Math.round(camera.x / GRID_STEP);
+    const midY = Math.round(camera.y / GRID_STEP);
+    for (let i = -count; i <= count; i++) {
+        const x = (midX + i) * GRID_STEP;
+        const y = (midY + i) * GRID_STEP;
+        g.globalAlpha = (midX + i) % 2 ? inBetween : 1;
+        if (g.globalAlpha) painter.strip([x, camera.y - reach], [x, camera.y + reach], half, COLORS.grid);
+        g.globalAlpha = (midY + i) % 2 ? inBetween : 1;
+        if (g.globalAlpha) painter.strip([camera.x - reach, y], [camera.x + reach, y], half, COLORS.grid);
+    }
+    g.globalAlpha = 1;
+}
+
+// The sky and the mist belong to the view near the ground. From higher up they would be a pale band over the sea.
+function drawSky(g, { horizon, lowness }, { width, height }) {
+    const strength = clamp((lowness - 0.72) / 0.2, 0, 1);
+    const haze = height * 0.13;
+    if (horizon > 0) {
+        g.fillStyle = COLORS.sea;
+        g.fillRect(0, 0, width, horizon);
+    }
+    g.globalAlpha = strength;
+    if (horizon > 0) {
+        const sky = g.createLinearGradient(0, 0, 0, horizon);
+        sky.addColorStop(0, "#A9E0CB");
+        sky.addColorStop(1, "#EAF8F2");
+        g.fillStyle = sky;
+        g.fillRect(0, 0, width, horizon);
+    }
+    if (horizon > -haze) {
+        const mist = g.createLinearGradient(0, horizon, 0, horizon + haze);
+        mist.addColorStop(0, "rgba(234,248,242,1)");
+        mist.addColorStop(1, "rgba(234,248,242,0)");
+        g.fillStyle = mist;
+        g.fillRect(0, Math.max(0, horizon - 1), width, haze + 1);
+    }
+    g.globalAlpha = 1;
+}
+
+function drawGround(g, painter, camera, size, lens, stops) {
+    g.fillStyle = COLORS.sea;
+    g.fillRect(0, 0, size.width, size.height);
+    painter.area(LAND, COLORS.land, COLORS.coast);
+    drawGrid(g, painter, camera, size, lens);
+    for (const line of RIVERS) {
+        for (let i = 1; i < line.length; i++) {
+            painter.strip(line[i - 1], line[i], 0.8, COLORS.river);
+            painter.disc(line[i], 0.8, COLORS.river);
+        }
+    }
+    for (let i = 1; i < stops.length; i++) {
+        const [a, b] = [stops[i - 1].point, stops[i].point];
+        const dots = Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.1);
+        for (let n = 1; n < dots; n++) {
+            painter.disc([mix(a[0], b[0], n / dots), mix(a[1], b[1], n / dots)], mix(0.24, 0.13, lens.lowness), COLORS.path);
+        }
+    }
+}
+
+function drawRing(g, x, y, size, flatness, alpha) {
+    g.globalAlpha = alpha;
+    g.strokeStyle = COLORS.oro;
+    g.lineWidth = 2.5;
+    g.beginPath();
+    g.ellipse(x, y, size, size * flatness, 0, 0, FULL_TURN);
+    g.stroke();
+}
+
+// Returns where the name goes, when the camera is stopped at this pin
+function drawPin(g, logo, lens, focus, { index, seen }, camera, seconds) {
+    const sinceDrop = seconds - DROP_AT - index * DROP_GAP;
+    if (sinceDrop <= 0) return null;
+    const fallen = clamp(sinceDrop / DROP_TIME, 0, 1);
+    const landed = sinceDrop - DROP_TIME;
+    const [x, y] = lens.toScreen(seen);
+    const depth = seen[2];
+    // Real size close by, but still easy to see from far away
+    const smallest = mix(15, 34, clamp((camera.distance - 9) / 30, 0, 1));
+    const size = clamp((lens.zoom * 3) / depth, smallest, focus.height * 0.42);
+    const alpha = clamp((depth - 2.5) / 2.5, 0, 1); // fades as the camera goes past
+    const flatness = Math.max(0.22, lens.sinP);
+
+    if (landed > 0 && landed < 0.6) drawRing(g, x, y, landed * 50, flatness, 1 - landed / 0.6);
+    const isStop = camera.stop === index;
+    const pulse = (seconds % 1.4) / 1.4;
+    if (isStop) drawRing(g, x, y, size * (0.2 + pulse * 0.6), flatness, (1 - pulse) * camera.nameAlpha);
+    g.globalAlpha = alpha;
+    g.fillStyle = "rgba(12,42,34,0.2)";
+    g.beginPath();
+    g.ellipse(x, y, size * 0.24 * fallen, size * 0.24 * flatness * fallen, 0, 0, FULL_TURN);
+    g.fill();
+
+    const squash = landed > 0 && landed < 0.35 ? 1 - 0.16 * Math.sin((landed / 0.35) * Math.PI) : 1;
+    const tall = size * squash;
+    const wide = size * 0.84 * (2 - squash);
+    const above = (1 - fallen * fallen) * (y + size);
+    if (logo.complete) g.drawImage(logo, x - wide / 2, y - above - tall * 0.95, wide, tall);
+    g.globalAlpha = 1;
+    return isStop ? { x, y: y - tall - 12 } : null;
+}
+
+function drawName(g, name, { x, y }, alpha, width) {
+    g.globalAlpha = alpha;
+    g.font = "600 15px Figtree, sans-serif";
+    const wide = g.measureText(name).width + 26;
+    const left = clamp(x - wide / 2, 8, width - wide - 8);
+    const top = Math.max(10, y - 30);
+    g.fillStyle = COLORS.pine;
+    g.beginPath();
+    g.roundRect(left, top, wide, 30, 15);
+    g.fill();
+    g.fillStyle = "#fff";
+    g.textBaseline = "middle";
+    g.fillText(name, left + 13, top + 16);
+    g.globalAlpha = 1;
 }
 
 // The page redraws its HTML, so this keeps one map and moves it into each new hero.
-// Making a new map each time would start the animation over.
+// Making a new map each time would start the trip over.
 export function createCityMap(facilities) {
     const places = placesOnMap(facilities);
+    const stops = visitOrder(places.map(pointOf)).map((i) => ({ id: places[i].id, point: pointOf(places[i]), name: places[i].shortName || places[i].name }));
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const phone = window.matchMedia("(max-width: 767px)"); // the same width as in styles.css
+    const logo = new Image();
+    logo.src = `data:image/svg+xml;utf8,${encodeURIComponent(MARKER)}`;
+
     const el = document.createElement("div");
     el.className = "city-map";
-    el.setAttribute("role", "group");
-    el.innerHTML = mapHtml();
-    const part = (name) => el.querySelector(`[data-${name}]`);
-    const [cameraEl, landEl, riverEl, seaEl, marksEl, miniView, pinsEl, tagEl, pauseEl] =
-        ["camera", "land", "river", "sea", "marks", "view", "pins", "tag", "pause"].map(part);
+    el.setAttribute("role", "img");
+    el.innerHTML = `<canvas></canvas>${stops.map(() => `<span class="city-pin">${MARKER}</span>`).join("")}`;
+    const [canvas, ...pins] = el.children;
+    const g = canvas.getContext("2d");
+    const pauseButton = document.createElement("button");
+    pauseButton.type = "button";
+    pauseButton.className = "city-pause";
+    pauseButton.innerHTML = "<span></span>";
 
-    const pins = places.map(() => {
-        const pin = document.createElement("div");
-        pin.className = "city-pin";
-        pin.innerHTML = `<span>${MARKER}</span>`;
-        pinsEl.append(pin);
-        const mark = document.createElementNS("http://www.w3.org/2000/svg", "g");
-        mark.innerHTML = `<path class="city-stalk" /><circle class="city-ring" r="4" /><circle class="city-dot" r="0" />`;
-        marksEl.append(mark);
-        const [stalk, ring, dot] = mark.children;
-        return { pin, stalk, ring, dot };
-    });
-
-    let width = 0;
-    let height = 0;
-    let camera = null;
-    let spots = []; // where each marker is drawn, in pixels
+    let hero = null;
+    let slot = null; // the part of the hero that the words leave free
+    let size = { width: 0, height: 0 };
+    let focus = null;
+    let trip = null;
     let lang = "en";
-    let run = 0; // goes up to stop whatever animation is playing
-    let started = false;
-    let paused = false;
+    let seconds = 0;
+    let lastFrame = null;
+    let isPaused = false;
+    let frame = 0;
+    let turnTimer = 0;
+    let turnIndex = 0;
 
-    const wholeCity = () => fitBox(CITY_BOX, width, height, [16, 16, 16, 16]);
-    // Room on top for a grown marker, and below for the corner map
-    const facilitiesView = () => (places.length ? fitBox(boxOf(places.map(pointOf)), width, height, [62, 44, 34, 40]) : wholeCity());
-    const pinSize = () => (width < SMALL_WIDTH ? 25 : 32);
+    function measure() {
+        size = { width: el.clientWidth, height: el.clientHeight };
+        if (!size.width || !slot.offsetWidth || stops.length === 0) return void (trip = null);
+        // Not getBoundingClientRect: the words and the slot shrink while the page slides over the hero
+        let left = 0;
+        let top = 0;
+        for (let part = slot; part && part !== hero; part = part.offsetParent) {
+            left += part.offsetLeft;
+            top += part.offsetTop;
+        }
+        focus = { left, top, width: slot.offsetWidth, height: slot.offsetHeight };
+        trip = planTrip(stops.map(({ point }) => point), focus);
+        const sharpness = Math.min(2, window.devicePixelRatio || 1);
+        canvas.width = Math.round(size.width * sharpness);
+        canvas.height = Math.round(size.height * sharpness);
+        g.setTransform(sharpness, 0, 0, sharpness, 0, 0);
+        draw();
+    }
 
-    function draw(next) {
-        camera = next;
-        const { scale, x, y } = camera;
-        const toScreen = ([px, py]) => [(px - x) * scale + width / 2, (py - y) * scale + height / 2];
+    function draw() {
+        if (!trip) return;
+        if (phone.matches) return drawPhone();
+        // Without movement: the tilted city with every pin down
+        const time = calm.matches ? trip.moves[0].seconds - 0.01 : seconds;
+        const camera = cameraAt(trip, time);
+        const lens = createLens(camera, focus);
+        drawGround(g, createPainter(g, lens), camera, size, lens, stops);
+        drawSky(g, lens, size);
 
-        cameraEl.setAttribute("transform", `translate(${width / 2 - x * scale} ${height / 2 - y * scale}) scale(${scale})`);
-        landEl.style.strokeWidth = 2.5 / scale;
-        riverEl.style.strokeWidth = 5 / scale;
-        miniView.setAttribute("x", x - width / scale / 2);
-        miniView.setAttribute("y", y - height / scale / 2);
-        miniView.setAttribute("width", width / scale);
-        miniView.setAttribute("height", height / scale);
+        let label = null;
+        stops
+            .map(({ point }, index) => ({ index, seen: lens.see(point) }))
+            .filter(({ seen }) => seen[2] > 1.5)
+            .sort((a, b) => b.seen[2] - a.seen[2])
+            .forEach((pin) => (label = drawPin(g, logo, lens, focus, pin, camera, time) || label));
+        if (label) drawName(g, stops[camera.stop].name, label, camera.nameAlpha, size.width);
+    }
 
-        const [seaX, seaY] = toScreen(project(124.69, 8.4925));
-        seaEl.setAttribute("x", Math.min(seaX, width - 106));
-        seaEl.setAttribute("y", Math.max(20, Math.min(seaY, 30)));
-
-        const dots = places.map((place) => toScreen(pointOf(place)));
-        spots = spread(dots, pinSize() * 1.15);
-        pins.forEach(({ pin, stalk, ring, dot }, i) => {
-            const [dotX, dotY] = dots[i];
-            const [pinX, pinY] = spots[i];
-            pin.style.transform = `translate(${pinX}px, ${pinY}px)`;
-            pin.style.setProperty("--size", `${pinSize()}px`);
-            stalk.setAttribute("d", `M${dotX} ${dotY}L${pinX} ${pinY}`);
-            for (const circle of [ring, dot]) {
-                circle.setAttribute("cx", dotX);
-                circle.setAttribute("cy", dotY);
-            }
+    function drawPhone() {
+        const view = phoneView(stops.map(({ point }) => point), focus);
+        const lens = createLens(view.camera, view.focus);
+        drawGround(g, createPainter(g, lens), view.camera, size, lens, stops);
+        // Only the shadows are drawn here. The pins are page elements, so that one can float without drawing the map again.
+        g.fillStyle = "rgba(12,42,34,0.22)";
+        stops.forEach(({ point }, index) => {
+            const [x, y] = lens.toScreen(lens.see(point));
+            g.beginPath();
+            g.ellipse(x, y, 6, 3, 0, 0, FULL_TURN);
+            g.fill();
+            pins[index].style.left = `${x}px`;
+            pins[index].style.top = `${y}px`;
+            pins[index].style.zIndex = Math.round(y); // nearer pins in front
         });
+        showTurn();
+    }
+
+    // The page fills in the bar
+    function showTurn() {
+        pins.forEach((pin, index) => pin.classList.toggle("is-up", index === turnIndex));
+        hero.dispatchEvent(new CustomEvent("mapplace", { detail: stops[turnIndex].id }));
+    }
+
+    function nextTurn() {
+        if (!isSeen()) return;
+        turnIndex = (turnIndex + 1) % stops.length;
+        showTurn();
     }
 
     // The page slides over the map, so being on the screen is not enough: look at what is on top
     function isSeen() {
-        const box = el.getBoundingClientRect();
-        return !document.hidden && el.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2));
+        if (!trip || document.hidden) return false;
+        const box = hero.getBoundingClientRect();
+        return hero.contains(document.elementFromPoint(box.left + focus.left + focus.width / 2, box.top + focus.top + focus.height / 3));
     }
 
-    function showPin(i, isShown) {
-        const { pin, stalk, dot } = pins[i];
-        pin.classList.toggle("is-in", isShown);
-        stalk.classList.toggle("is-in", isShown);
-        dot.setAttribute("r", isShown ? 4 : 0);
+    function tick(now) {
+        // Nobody is looking, so wait and save the battery
+        if (isSeen()) {
+            if (lastFrame !== null) seconds += Math.min(0.1, (now - lastFrame) / 1000);
+            lastFrame = now;
+            draw();
+        } else lastFrame = null;
+        frame = requestAnimationFrame(tick);
     }
 
-    // Grows one marker and shows its name. null = none.
-    function spotlight(index) {
-        pins.forEach(({ pin, ring }, i) => {
-            pin.classList.toggle("is-on", i === index);
-            ring.classList.toggle("is-on", i === index);
-        });
-        tagEl.classList.toggle("is-in", index !== null);
-        if (index === null) return;
-        tagEl.textContent = places[index].shortName || places[index].name;
-        const [x, y] = spots[index];
-        const tagWidth = tagEl.offsetWidth;
-        const isLow = y > height - 46; // no room under the marker, so the name goes over it
-        tagEl.style.left = `${Math.max(6, Math.min(width - tagWidth - 6, x - tagWidth / 2))}px`;
-        tagEl.style.top = `${isLow ? y - pinSize() * 1.8 - 34 : y + 10}px`;
-    }
-
-    function settle() {
-        run++;
-        for (const line of [landEl, riverEl]) line.getAnimations().forEach((animation) => animation.cancel());
-        draw(facilitiesView());
-        spotlight(null);
-        el.classList.add("is-ready");
-        pins.forEach((_, i) => showPin(i, true));
-    }
-
-    // Zooms evenly, and moves so the target stays in view all the way down
-    function fly(isCurrent) {
-        const from = camera;
-        const start = performance.now();
-        return new Promise((resolve) => {
-            const step = (now) => {
-                if (!isCurrent()) return resolve();
-                const to = facilitiesView(); // asked again on each step, because the phone may be turned
-                const time = Math.min(1, Math.max(0, now - start) / FLY_MS);
-                const eased = ease(time);
-                const scale = from.scale * (to.scale / from.scale) ** eased;
-                const moved = Math.abs(to.scale - from.scale) < 1e-6 ? eased : (1 / from.scale - 1 / scale) / (1 / from.scale - 1 / to.scale);
-                draw({ scale, x: from.x + (to.x - from.x) * moved, y: from.y + (to.y - from.y) * moved });
-                if (time < 1) requestAnimationFrame(step);
-                else resolve();
-            };
-            requestAnimationFrame(step);
-        });
-    }
-
-    async function playIntro() {
-        const id = ++run;
-        const isCurrent = () => id === run;
-        draw(wholeCity());
-        landEl.animate(
-            [
-                { strokeDasharray: "1 1", strokeDashoffset: 1, fillOpacity: 0 },
-                { strokeDasharray: "1 1", strokeDashoffset: 0, fillOpacity: 0, offset: 0.75 },
-                { strokeDasharray: "1 1", strokeDashoffset: 0, fillOpacity: 1 },
-            ],
-            { duration: 1700 }
-        );
-        riverEl.animate([{ opacity: 0 }, { opacity: 0, offset: 0.75 }, { opacity: 1 }], { duration: 1700 });
-        await wait(DRAW_MS);
-        if (!isCurrent()) return;
-        await fly(isCurrent);
-        if (!isCurrent()) return;
-        el.classList.add("is-ready");
-        for (let i = 0; i < pins.length; i++) {
-            showPin(i, true);
-            await wait(POP_GAP_MS);
-            if (!isCurrent()) return;
+    function updateMotion() {
+        cancelAnimationFrame(frame);
+        clearInterval(turnTimer);
+        lastFrame = null;
+        if (phone.matches) {
+            el.classList.toggle("is-paused", isPaused);
+            if (!isPaused) turnTimer = setInterval(nextTurn, TURN_MS);
+            return draw();
         }
-        await wait(900);
-        if (isCurrent()) cycleNames();
-    }
-
-    async function cycleNames() {
-        const id = ++run;
-        for (let i = 0; id === run && places.length; ) {
-            // Nobody is looking, so save the battery
-            if (!isSeen()) {
-                await wait(500);
-                continue;
-            }
-            spotlight(i);
-            await wait(NAME_MS);
-            if (id !== run) return;
-            spotlight(null);
-            await wait(NAME_GAP_MS);
-            i = (i + 1) % places.length;
-        }
+        if (isPaused || calm.matches) draw();
+        else frame = requestAnimationFrame(tick);
     }
 
     function updateLabels() {
         const x = finderText(lang);
         el.setAttribute("aria-label", x.mapLabel(places.length));
-        pauseEl.setAttribute("aria-label", paused ? x.mapPlay : x.mapPause);
-        pauseEl.firstElementChild.innerHTML = paused ? PLAY_ICON : PAUSE_ICON;
+        pauseButton.setAttribute("aria-label", isPaused ? x.mapPlay : x.mapPause);
+        pauseButton.firstElementChild.innerHTML = isPaused ? PLAY_ICON : PAUSE_ICON;
     }
 
-    pauseEl.addEventListener("click", () => {
-        paused = !paused;
+    pauseButton.addEventListener("click", () => {
+        isPaused = !isPaused;
         updateLabels();
-        settle();
-        if (!paused) cycleNames();
+        updateMotion();
     });
-
-    calm.addEventListener("change", () => {
-        if (!started) return;
-        settle();
-        if (!calm.matches && !paused) cycleNames();
-    });
-
-    // Also runs when the map is first put on the page. The size is 0 while it is off the page.
-    new ResizeObserver(() => {
-        const { clientWidth, clientHeight } = el;
-        if (!clientWidth || (clientWidth === width && clientHeight === height)) return;
-        width = clientWidth;
-        height = clientHeight;
-        if (started) {
-            draw(el.classList.contains("is-ready") ? facilitiesView() : wholeCity());
-            tagEl.classList.remove("is-in"); // its place is out of date
-            return;
-        }
-        started = true;
-        if (calm.matches) settle();
-        else playIntro();
-    }).observe(el);
+    calm.addEventListener("change", updateMotion);
+    phone.addEventListener("change", updateMotion);
+    logo.addEventListener("load", draw);
+    // Also runs when the map is first put on the page
+    const sizes = new ResizeObserver(measure);
 
     return {
         count: places.length,
-        attach(slot, newLang) {
+        attach(newHero, newLang) {
+            hero = newHero;
+            slot = hero.querySelector("#hero-map");
             lang = newLang;
             updateLabels();
-            slot.append(el);
+            hero.prepend(el);
+            slot.append(pauseButton);
+            sizes.disconnect();
+            sizes.observe(el);
+            sizes.observe(slot);
+            updateMotion();
         },
     };
 }

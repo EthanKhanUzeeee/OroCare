@@ -333,13 +333,21 @@ export const chevron = (size) => `<svg aria-hidden="true" viewBox="0 0 24 24" fi
 
 const LEVEL_TILE = { "Not Busy": "is-calm", Busy: "is-busy", "Very Busy": "is-full" };
 
+// Whether the level is true right now, and the short words for when it is not
+function busyNow(row, lang) {
+    const x = TILE_TEXT[lang] || TILE_TEXT.en;
+    const isOff = row.today === "unavailable" || isClosed(row.cutoff);
+    return {
+        isLive: !isOff && row.today === "confirmed" && row.crowd in LEVEL_TILE,
+        off: row.today === "unavailable" ? x.unavailable : isClosed(row.cutoff) ? x.closed : row.today === "scheduled" ? x.scheduled : x.unknown,
+    };
+}
+
 // A color and bars only for a level that is true right now. Closed, not today and unknown stay grey.
 // Pressing it opens that service at this facility.
 function busyTile(f, row, isChosen, lang) {
     const x = TILE_TEXT[lang] || TILE_TEXT.en;
-    const isOff = row.today === "unavailable" || isClosed(row.cutoff);
-    const isLive = !isOff && row.today === "confirmed" && row.crowd in LEVEL_TILE;
-    const off = row.today === "unavailable" ? x.unavailable : isClosed(row.cutoff) ? x.closed : row.today === "scheduled" ? x.scheduled : x.unknown;
+    const { isLive, off } = busyNow(row, lang);
     return `
         <li>
             <button type="button" id="busy-${f.id}-${row.cat.key}" data-busy="${row.cat.key}" data-at="${f.id}" aria-haspopup="dialog" class="busy ${isLive ? LEVEL_TILE[row.crowd] : ""} ${isChosen ? "is-chosen" : ""}">
@@ -352,6 +360,25 @@ function busyTile(f, row, isChosen, lang) {
                 ${chevron("h-3 w-3 sm:h-4 sm:w-4")}
             </button>
         </li>`;
+}
+
+// Phones: the place on the map now, with the chosen service, or its first one when it does not have that service
+function placeBar(f, state) {
+    const row = offeredServices(f, state.service)[0] || offeredServices(f, "all")[0];
+    if (!row) return { service: null, html: "" };
+    const { isLive, off } = busyNow(row, state.lang);
+    const { names } = TILE_TEXT[state.lang] || TILE_TEXT.en;
+    const level = isLive ? stateTag(row, state.lang) : `<span class="crowd crowd-0">${off}</span>`;
+    return {
+        service: row.cat.key,
+        html: `
+            <span class="min-w-0 flex-1">
+                <span class="place-bar-name">${escapeHtml(f.shortName || f.name)}</span><span class="sr-only">, </span>
+                <span class="block truncate text-sm text-pine-light">${escapeHtml(names[row.cat.key] || serviceLabel(row.cat.key, state.lang))}</span>
+            </span>
+            ${hasAnswer(state) ? `<span class="place-bar-level">${level}</span>` : ""}
+            ${chevron("h-4 w-4 !text-white")}`,
+    };
 }
 
 // Every service here and how busy it is, the chosen one first
@@ -692,17 +719,19 @@ export function renderPatientView(container, facilities, state, callbacks) {
     const chip = (attribute, isOn, label) => `<button type="button" ${attribute} aria-pressed="${isOn}" class="chip whitespace-nowrap">${label}</button>`;
 
     container.innerHTML = `
-        <div id="hero" class="hero bg-pine-light pt-7 sm:pt-12 pb-36">
-            <div class="wrap hero-grid">
+        <div id="hero" class="hero bg-pine-light pt-4 pb-[122px] md:pt-12 md:pb-36">
+            <div class="wrap hero-grid relative">
                 <div>
-                    <h1 class="font-semibold text-[38px] sm:text-[52px] md:text-[58px] leading-[1.04] tracking-[-0.025em] text-pine">${t.headline}</h1>
-                    <p class="mt-3 max-w-[30em] text-base sm:text-lg">${t.subtitle}</p>
-                    <p class="mt-3">${x.mapCount(callbacks.mapCount)}</p>
+                    <h1 class="font-semibold text-[30px] sm:text-[40px] md:text-[58px] leading-[1.04] tracking-[-0.025em] text-pine">${t.headline}</h1>
+                    <p class="mt-3 hidden max-w-[30em] text-lg md:block">${t.subtitle}</p>
+                    <p class="mt-3 hidden md:block">${x.mapCount(callbacks.mapCount)}</p>
                 </div>
-                <div class="min-w-0">
+                <div class="relative min-w-0">
                     <div id="hero-map"></div>
-                    <p class="mt-1.5 text-right text-xs text-[#3F6257]">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" class="underline underline-offset-2">OpenStreetMap contributors</a></p>
+                    <p class="absolute bottom-2 right-12 w-fit rounded-md bg-white/80 px-2 py-0.5 text-xs text-[#3F6257] md:static md:ml-auto md:mt-1.5"><span class="hidden md:inline">Map data </span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" class="underline underline-offset-2">OpenStreetMap contributors</a></p>
                 </div>
+                <!-- Phones only: the place the map is showing now -->
+                <button type="button" id="place-bar" aria-haspopup="dialog" class="place-bar"></button>
             </div>
         </div>
 
@@ -778,6 +807,27 @@ export function renderPatientView(container, facilities, state, callbacks) {
     // Someone using the keyboard could reach a button that is covered, so bring the hero back
     hero.addEventListener("focusin", (e) => {
         if (e.target.matches(":focus-visible")) window.scrollTo(0, 0);
+    });
+    // city-map.js says which place it is at
+    const barEl = $("#place-bar");
+    let barPlace = null;
+    let barService = null;
+    let barShown = "";
+    const updateBar = () => {
+        const f = facilities.find(({ id }) => id === barPlace);
+        if (!f) return;
+        const { service, html } = placeBar(f, state);
+        barService = service;
+        if (html !== barShown) barEl.innerHTML = barShown = html;
+    };
+    hero.addEventListener("mapplace", (e) => {
+        barPlace = e.detail;
+        updateBar();
+    });
+    barEl.addEventListener("click", () => {
+        if (!barPlace) return;
+        barEl.focus({ preventScroll: true }); // Safari does not focus a button that is tapped
+        callbacks.onDetails(barPlace, barService);
     });
     const listEl = $("#facility-list");
 
@@ -885,6 +935,7 @@ export function renderPatientView(container, facilities, state, callbacks) {
         });
         updateSearchHelp();
         updateListOnly();
+        updateBar();
         updateCompare();
     };
     container.querySelectorAll("[data-service]").forEach((tile) => {
@@ -1003,6 +1054,7 @@ export function renderPatientView(container, facilities, state, callbacks) {
 
     function refreshTimes(latest = facilities) {
         facilities = latest;
+        updateBar();
         showNotice($("#live-notice"), state);
         refreshLocation(container, state);
 

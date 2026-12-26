@@ -182,7 +182,7 @@ function renderPatient() {
         document.getElementById("results").scrollIntoView();
         },
     });
-    cityMap.attach(document.getElementById("hero-map"), state.lang);
+    cityMap.attach(document.getElementById("hero"), state.lang);
     return refresh;
 }
 
