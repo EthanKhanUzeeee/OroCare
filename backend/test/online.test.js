@@ -102,6 +102,16 @@ test("a second start keeps the data, and works beside the first", async () => {
     }
 });
 
+test("a new password in the settings replaces the old one", async () => {
+    const { email } = BETA_ACCOUNTS[0];
+    const status = async (password) => (await send("POST", "/api/login", { email, password })).status;
+    const changed = "another-test-password";
+    await (await startOnline({ ...settings, staffPassword: changed })).stop();
+    assert.deepEqual([await status(changed), await status(PASSWORD)], [200, 401]);
+    await (await startOnline(settings)).stop();
+    assert.equal(await status(PASSWORD), 200);
+});
+
 test("wrong settings are refused with a clear message", async () => {
     const refused = (change, message) => assert.rejects(startOnline({ ...settings, ...change }), message);
     await refused({ databaseUrl: undefined }, /DATABASE_URL is missing/);

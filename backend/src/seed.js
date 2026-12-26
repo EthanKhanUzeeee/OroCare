@@ -1,6 +1,6 @@
 // Fills the database with sample statuses and pretend accounts. Refuses another computer unless online.js asks for it.
 import { BETA_ACCOUNTS } from "./beta-accounts.js";
-import { hashPassword } from "./passwords.js";
+import { hashPassword, verifyPassword } from "./passwords.js";
 import { levelFor, manilaMidnight } from "./rules.js";
 import { SAMPLE_FACILITIES } from "./sample-data.js";
 
@@ -48,13 +48,20 @@ export async function seedSamples(client, { now = new Date(), all = false, onlin
     }
 }
 
-// Adds missing accounts only, so a changed password or a disabled account stays that way
+// Adds missing accounts only, so a changed password or a disabled account stays that way.
 // password: replaces the usual ones, which anyone can read in beta-accounts.js. A database online must have it.
+// It also replaces the password of accounts that exist already, so the one in the settings always works.
 export async function seedAccounts(client, { password: privatePassword } = {}) {
     if (!privatePassword) requireThisComputer(client);
     for (const { facility, role, name, email, password } of BETA_ACCOUNTS) {
-        const { rowCount } = await client.query("select from staff_users where lower(email) = lower($1)", [email]);
-        if (rowCount) continue;
+        const { rows: [known] } = await client.query(
+            "select id, password_hash as hash from staff_users where lower(email) = lower($1)", [email]);
+        if (known) {
+            if (privatePassword && !(await verifyPassword(privatePassword, known.hash))) {
+                await client.query("update staff_users set password_hash = $2 where id = $1", [known.id, await hashPassword(privatePassword)]);
+            }
+            continue;
+        }
         await client.query(`
             with added as (insert into staff_users (email, name, password_hash) values ($1, $2, $3) returning id)
             insert into staff_members (user_id, facility, role) select id, $4, $5 from added`,
