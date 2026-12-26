@@ -2,6 +2,14 @@
 
 Run it with the backend: `npm run beta` in `backend`. Steps are in `../README.md`. `npm run dev` alone also opens the site, but it says that live status is not available.
 
+## 26 Dec 2026: location only, new service order, clearer window and new pictures
+- The barangay list is gone. "Use my location" is the only way to say where you are, on the main page and in the list of one service. Someone who blocks location gets no distances or best match, but still sees every place.
+- Services: "View all services" is first, then General Consultation, Medicine Refill, Lab Tests, Medical Certificate and Child Vaccination. The rest open behind it. The order is in `src/js/patientView.js` (`MAIN_SERVICES`, `EXTRA_SERVICES`).
+- The window of a place has one card per topic: time and line, address, what to bring, booking, other links. The phone number and Directions stay at the bottom (`src/js/facility-details.js`).
+- New pictures for the services in `src/js/service-art.js`. Green leads, and orange is only a small detail.
+- Phones only share a location on `https` or `localhost`.
+- New Bisaya and Filipino wording is a draft. See `TRANSLATIONS-TO-CHECK.md`.
+
 ## 26 Dec 2026: simpler details of a place
 - The Call button now shows the phone number itself, next to Directions. Only the first number of a place shows. The others stay in `src/data/facilities.js` (`morePhones`).
 - The address and "Emergency room open 24/7" are above these buttons.

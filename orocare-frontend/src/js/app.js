@@ -6,7 +6,7 @@ import { createComparison, renderCompareView } from "./compare-view.js";
 import { escapeHtml } from "./escape-html.js";
 import { distanceKm, hasPoint } from "./geo.js";
 import { createFacilityDetails } from "./facility-details.js";
-import { cancelLocate } from "./nearby-section.js";
+import { findLocation } from "./nearby-section.js";
 import { downloadSummary, renderPatientView } from "./patientView.js";
 import { setupPrivacyNotice } from "./privacy-notice.js";
 import { createRouteMap } from "./route-map.js";
@@ -39,7 +39,7 @@ const state = {
     travelMins: null, // null = the person has not said how long their trip is
     travelOther: false, // true when they chose to type the minutes
     travelCustom: "", // what is typed in the custom minutes box
-    origin: null, // where the trip starts: the phone's location or a barangay. Never saved.
+    origin: null, // where the trip starts: the phone's location. Never saved.
     comparison: null, // set while the compare screen is open
     live: "loading", // see liveNotice in patientView.js
 };
@@ -76,12 +76,11 @@ const servicePanel = createServicePanel(document.getElementById("service-panel")
     getState: () => state,
     getFacilities: () => facilities,
     onDetails: (id, service) => details.open(id, service),
-    onOrigin: changeOrigin,
+    onLocate: () => findLocation(state, changeOrigin),
 });
 
-// A barangay picked inside a panel
+// A location found from inside a panel
 function changeOrigin(origin) {
-    cancelLocate();
     state.origin = origin;
     refreshTimes();
 }

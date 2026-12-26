@@ -67,7 +67,7 @@ h3 {
     /* Finder: one card at the top of the sheet, over the bottom of the hero */
     .finder { @apply relative rounded-[18px] bg-white p-5 sm:p-8; box-shadow: 0 10px 30px rgba(14, 90, 71, 0.12); }
     .tiles { @apply grid grid-cols-3 auto-rows-fr gap-2 sm:gap-2.5; }
-    .tile { @apply flex min-w-0 flex-col items-center gap-1.5 rounded-[14px] border-2 border-transparent bg-paper px-1 sm:px-3 py-2.5 sm:py-3 text-[13px] sm:text-[15px] font-semibold leading-tight text-center transition-colors hover:bg-pine-light aria-pressed:border-pine aria-pressed:bg-pine-light focus:outline-none focus-visible:ring-2 focus-visible:ring-pine focus-visible:ring-offset-2; }
+    .tile { @apply flex min-w-0 flex-col items-center gap-2 rounded-[14px] border-2 border-transparent bg-paper px-1 sm:px-3 py-3.5 sm:py-4 text-[13px] sm:text-[15px] font-semibold leading-tight text-center transition-colors hover:bg-pine-light aria-pressed:border-pine aria-pressed:bg-pine-light focus:outline-none focus-visible:ring-2 focus-visible:ring-pine focus-visible:ring-offset-2; }
 
     /* Facility cards. .is-best is the "Best match" look of the same card. */
     .place { @apply overflow-hidden rounded-2xl border border-stoneborder bg-white scroll-mt-20 focus:outline-none focus-visible:ring-2 focus-visible:ring-pine; }

@@ -1,10 +1,10 @@
 # Translations to check
 
-These are drafts. Please have a native Filipino speaker and a native Bisaya speaker correct them. This list covers all the translated wording on the site. Last matched to the code on 25 Dec 2026.
+These are drafts. Please have a native Filipino speaker and a native Bisaya speaker correct them. This list covers all the translated wording on the site. Last matched to the code on 26 Dec 2026.
 
 - Words in `{ }` are filled in by the site: `{service}` is a service and `{facility}` is a facility's short name. Keep them as they are.
 - Numbers are examples. The site puts in the real ones.
-- `{km}` is a distance and `{place}` is a barangay or a facility's short name.
+- `{km}` is a distance and `{place}` is a facility's short name.
 - Wording that is in the code but never shown is not listed.
 - Changing this file does not change the site. After the check, copy the corrections into the code file named under each heading.
 
@@ -150,7 +150,7 @@ Code file: `src/js/finder-text.js`. `{a}` and `{b}` are numbers, services or pla
 | {a} near you | {a} malapit sa iyo | {a} duol nimo |
 | Nearest and least busy first. | Una ang pinakamalapit at hindi gaanong busy. | Una ang pinakaduol ug dili kaayo busy. |
 | Nearest first. | Una ang pinakamalapit. | Una ang pinakaduol. |
-| Choose a service and your barangay to see the best match and when to leave. | Piliin ang serbisyo at ang iyong barangay para makita ang pinakaangkop na lugar at kung kailan aalis. | Pilia ang serbisyo ug ang imong barangay aron makita ang labing angay nga lugar ug kanus-a molakaw. |
+| Choose a service and use your location to see the best match and when to leave. | Piliin ang serbisyo at gamitin ang iyong lokasyon para makita ang pinakaangkop na lugar at kung kailan aalis. | Pilia ang serbisyo ug gamita ang imong lokasyon aron makita ang labing angay nga lugar ug kanus-a molakaw. |
 | Best match. | Pinakaangkop. | Labing angay. |
 | Not busy, and you would arrive before the cutoff. | Hindi busy, at aabot ka bago ang cutoff. | Dili busy, ug makaabot ka sa wala pa ang cutoff. |
 | Busy, but close, and you would arrive before the cutoff. | Busy, pero malapit, at aabot ka bago ang cutoff. | Busy, apan duol, ug makaabot ka sa wala pa ang cutoff. |
@@ -314,11 +314,10 @@ Code file: `src/js/time-ago.js`
 | English | Filipino | Bisaya |
 |---|---|---|
 | Use my location | Gamitin ang lokasyon ko | Gamita ang akong lokasyon |
-| Choose a barangay | Pumili ng barangay | Pagpili og barangay |
 | Now choose a service to see the best match. | Pumili ngayon ng serbisyo para makita ang pinakaangkop na lugar. | Pagpili karon og serbisyo aron makita ang labing angay nga lugar. |
 | Finding your location... | Hinahanap ang iyong lokasyon... | Gipangita ang imong lokasyon... |
-| Location is turned off for this site. Choose your barangay instead. | Hindi pinayagan ang lokasyon para sa site na ito. Piliin na lang ang iyong barangay. | Wala gitugotan ang lokasyon para ani nga site. Pilia na lang ang imong barangay. |
-| We could not find your location. Choose your barangay instead. | Hindi namin mahanap ang iyong lokasyon. Piliin na lang ang iyong barangay. | Wala namo makit-i ang imong lokasyon. Pilia na lang ang imong barangay. |
+| Location is turned off for this site. Turn it on in your browser, then try again. You can still see all the places below. | Hindi pinayagan ang lokasyon para sa site na ito. I-on ito sa iyong browser, saka subukan ulit. Makikita mo pa rin ang lahat ng lugar sa ibaba. | Wala gitugotan ang lokasyon para ani nga site. I-on kini sa imong browser, unya sulayi pag-usab. Makita gihapon nimo ang tanang lugar sa ubos. |
+| We could not find your location. Try again. You can still see all the places below. | Hindi namin mahanap ang iyong lokasyon. Subukan ulit. Makikita mo pa rin ang lahat ng lugar sa ibaba. | Wala namo makit-i ang imong lokasyon. Sulayi pag-usab. Makita gihapon nimo ang tanang lugar sa ubos. |
 | My location | Lokasyon ko | Akong lokasyon |
 | We cannot suggest a place while live status is not available. | Hindi kami makapagmungkahi ng lugar habang walang live status. | Dili kami makasugyot og lugar samtang walay live status. |
 | No suitable place found near you right now. See the list below, or call a facility to ask. | Walang angkop na lugar na malapit sa iyo ngayon. Tingnan ang listahan sa ibaba, o tumawag sa pasilidad para magtanong. | Walay angay nga lugar duol nimo karon. Tan-awa ang listahan sa ubos, o tawag sa pasilidad aron mangutana. |
@@ -341,9 +340,8 @@ Code file: `src/js/time-ago.js`
 | Use my location | Gamitin ang lokasyon ko | Gamita ang akong lokasyon |
 | My location | Lokasyon ko | Akong lokasyon |
 | Finding your location... | Hinahanap ang iyong lokasyon... | Gipangita ang imong lokasyon... |
-| Location is turned off for this site. Close this map and choose your barangay instead. | Hindi pinayagan ang lokasyon para sa site na ito. Isara ang mapang ito at piliin ang iyong barangay. | Wala gitugotan ang lokasyon para ani nga site. Isira kini nga mapa ug pilia ang imong barangay. |
-| We could not find your location. Close this map and choose your barangay instead. | Hindi namin mahanap ang iyong lokasyon. Isara ang mapang ito at piliin ang iyong barangay. | Wala namo makit-i ang imong lokasyon. Isira kini nga mapa ug pilia ang imong barangay. |
-| The way starts from the middle of (name). | Nagsisimula ang daan sa gitna ng (name). | Ang dalan magsugod sa tunga sa (name). |
+| Location is turned off for this site. You can still tap Start in Google Maps. | Hindi pinayagan ang lokasyon para sa site na ito. Pwede mo pa ring pindutin ang Simulan sa Google Maps. | Wala gitugotan ang lokasyon para ani nga site. Pwede gihapon nimo pinduton ang Sugdi sa Google Maps. |
+| We could not find your location. You can still tap Start in Google Maps. | Hindi namin mahanap ang iyong lokasyon. Pwede mo pa ring pindutin ang Simulan sa Google Maps. | Wala namo makit-i ang imong lokasyon. Pwede gihapon nimo pinduton ang Sugdi sa Google Maps. |
 | Start in Google Maps | Simulan sa Google Maps | Sugdi sa Google Maps |
 | opens in a new tab | magbubukas sa bagong tab | moabli sa bag-ong tab |
 | Call | Tawagan | Tawag |
@@ -361,7 +359,7 @@ A lawyer must review the English first. Translate again if it changes.
 | Close | Isara | Isira |
 | OroCare does not ask for your name or contact details. | Hindi hinihingi ng OroCare ang iyong pangalan o contact details. | Ang OroCare dili mangayo sa imong ngalan o contact details. |
 | What you type in the search box stays in your browser and is not saved. | Ang tina-type mo sa search box ay nananatili sa iyong browser at hindi sine-save. | Ang imong gi-type sa search box magpabilin sa imong browser ug dili i-save. |
-| If you share your location or pick a barangay, it is used only to sort nearby places. OroCare does not save it. Opening a map sends it to Google Maps. | Kung ibabahagi mo ang iyong lokasyon o pipili ka ng barangay, gagamitin lang ito para ayusin ang mga kalapit na lugar. Hindi ito sine-save ng OroCare. Kapag nagbukas ka ng mapa, ipapadala ito sa Google Maps. | Kung imong ipaambit ang imong lokasyon o mopili ka og barangay, gamiton lang kini sa paghan-ay sa duol nga mga lugar. Dili kini i-save sa OroCare. Kung moabli ka og mapa, ipadala kini sa Google Maps. |
+| If you share your location, it is used only to show where you are and sort nearby places. OroCare does not save it. Opening a map sends it to Google Maps. | Kung ibabahagi mo ang iyong lokasyon, gagamitin lang ito para ipakita kung nasaan ka at ayusin ang mga kalapit na lugar. Hindi ito sine-save ng OroCare. Kapag nagbukas ka ng mapa, ipapadala ito sa Google Maps. | Kung imong ipaambit ang imong lokasyon, gamiton lang kini sa pagpakita kung asa ka ug sa paghan-ay sa duol nga mga lugar. Dili kini i-save sa OroCare. Kung moabli ka og mapa, ipadala kini sa Google Maps. |
 | Opening Google Maps, a facility's website, Facebook page or a phone link takes you out of OroCare. They have their own privacy rules. | Kapag binuksan mo ang Google Maps, website ng pasilidad, Facebook page o link sa telepono, lalabas ka sa OroCare. May sarili silang mga patakaran sa privacy. | Kung moabli ka sa Google Maps, website sa pasilidad, Facebook page o link sa telepono, mogawas ka sa OroCare. Aduna silay kaugalingong mga lagda sa privacy. |
 | A saved visit summary or a printed comparison can reveal the health service you chose. Keep it private. | Maaaring makita sa na-save na buod ng pagbisita o naka-print na paghahambing ang serbisyong pangkalusugan na pinili mo. Panatilihin itong pribado. | Ang na-save nga summary sa bisita o giimprinta nga pagtandi mahimong magpakita sa serbisyo sa panglawas nga imong gipili. Ayaw kini ipakita sa uban. |
 | Staff accounts store a name, a work email and a record of the changes they make. | Ang mga account ng staff ay nagtatago ng pangalan, email sa trabaho at talaan ng mga pagbabagong ginawa nila. | Ang mga account sa staff nagtipig og ngalan, email sa trabaho ug rekord sa mga kausaban nga ilang gihimo. |
@@ -568,9 +566,9 @@ These replace older wording above for the same places on the site.
 | Vaccination | Bakuna | Bakuna |
 | Dental | Ngipin | Ngipon |
 | Refill | Gamot | Tambal |
-| Choose a service and your barangay. The best place to go shows here. | Piliin ang serbisyo at ang iyong barangay. Dito lalabas ang pinakamagandang puntahan. | Pilia ang serbisyo ug imong barangay. Dinhi mogawas ang labing maayong adtoan. |
+| Choose a service and use your location. The best place to go shows here. | Piliin ang serbisyo at gamitin ang iyong lokasyon. Dito lalabas ang pinakamagandang puntahan. | Pilia ang serbisyo ug gamita ang imong lokasyon. Dinhi mogawas ang labing maayong adtoan. |
 | Now choose a service above. | Pumili ngayon ng serbisyo sa itaas. | Pilia karon ang serbisyo sa taas. |
-| Now choose your barangay to see where to go. | Piliin ngayon ang iyong barangay para makita kung saan pupunta. | Pilia karon ang imong barangay aron makita kung asa moadto. |
+| Now use your location to see where to go. | Gamitin ngayon ang iyong lokasyon para makita kung saan pupunta. | Gamita karon ang imong lokasyon aron makita kung asa moadto. |
 | Go here now | Dito pumunta ngayon | Adto dinhi karon |
 | No good match right now. See the places below, and call before you go. | Walang magandang tugma ngayon. Tingnan ang mga lugar sa ibaba, at tumawag muna bago umalis. | Walay haom kaayo karon. Tan-awa ang mga lugar sa ubos, ug tawag una sa dili pa molakaw. |
 | Can go now | Pwede nang puntahan ngayon | Pwede nang adtoan karon |
@@ -582,8 +580,14 @@ These replace older wording above for the same places on the site.
 | You are outside Cagayan de Oro | Nasa labas ka ng Cagayan de Oro | Naa ka sa gawas sa Cagayan de Oro |
 | We found your location | Nahanap na ang iyong lokasyon | Nakita na ang imong lokasyon |
 | Accurate to about 40 m. | Mga 40 m ang posibleng pagkakaiba. | Mga 40 m ang posible nga kalainan. |
-| This can be off by about 900 m. If it looks wrong, choose your barangay. | Maaaring magkamali nang mga 900 m. Kung mali, piliin ang iyong barangay. | Mahimong masayop og mga 900 m. Kung dili sakto, pilia ang imong barangay. |
+| This can be off by about 900 m. If it looks wrong, try again, or use a phone. | Maaaring magkamali nang mga 900 m. Kung mali, subukan ulit, o gumamit ng phone. | Mahimong masayop og mga 900 m. Kung dili sakto, sulayi pag-usab, o gamit og telepono. |
 | The map could not load. | Hindi ma-load ang mapa. | Wala ma-load ang mapa. |
 | You (on the map) | Ikaw | Ikaw |
 | See it on Google Maps | Tingnan sa Google Maps | Tan-awa sa Google Maps |
 | City centre (on the map) | Sentro ng lungsod | Sentro sa lungsod |
+
+## Added 26 Dec 2026: location only, in the list of one service (`src/js/service-panel.js`)
+
+| English | Filipino | Bisaya |
+|---|---|---|
+| Share your location to see distance and when to leave. | Ibahagi ang iyong lokasyon para makita ang layo at kung kailan aalis. | Ipaambit ang imong lokasyon aron makita ang gilay-on ug kanus-a molakaw. |
