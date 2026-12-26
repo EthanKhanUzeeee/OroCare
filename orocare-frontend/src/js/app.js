@@ -16,6 +16,8 @@ import { syncClock, withStatus } from "./service-status.js";
 import { createStaffDesk } from "./staff-desk.js";
 import { createStatusLoader, keepLoading } from "./status-api.js";
 import { createPlan, STOPS } from "./trip-plan.js";
+import { renderTrustedBar, renderTrustedPicker } from "./trusted-bar.js";
+import { loadTrusted, saveTrusted } from "./trusted-place.js";
 
 // Before the backend, statuses were saved in this browser. Remove them, so nobody reads them by mistake.
 try {
@@ -45,6 +47,8 @@ const state = {
     comparison: null, // set while the compare screen is open
     planning: false, // true while "Plan my visit" is open
     plan: null, // the answers and the plan. Kept until the page is closed, never saved.
+    trustedId: loadTrusted(initialFacilities), // the place shown at the top, or null. Saved in this browser only.
+    choosingTrusted: false, // true while that place is being chosen
     live: "loading", // see liveNotice in patientView.js
 };
 
@@ -71,6 +75,8 @@ const details = createFacilityDetails(document.getElementById("facility-details"
     getState: () => state,
     getFacilities: () => facilities,
     onDirections: openDirections,
+    onPlan: () => openPlan(true),
+    onChangeTrusted: openTrusted,
     onShowOther: (id, service) => details.open(id, service),
     onShowPlaces: (service) => servicePanel.open(service),
     onSave: (id, service) => downloadSummary(facilities.find((f) => f.id === id), service ? { ...state, service } : state),
@@ -130,14 +136,21 @@ function updateTabs() {
 function render() {
     updateTabs();
 
-    if (state.planning) refreshScreen = renderPlanView(patientSection, facilities, state, { onClose: closePlan, onLocate: () => findLocation(state, changeOrigin) });
+    if (state.choosingTrusted) refreshScreen = renderTrustedPicker(patientSection, facilities, state, { onPick: setTrusted, onClose: closeTrusted });
+    else if (state.planning) refreshScreen = renderPlanView(patientSection, facilities, state, { onClose: closePlan, onLocate: () => findLocation(state, changeOrigin) });
     else if (state.comparison) refreshScreen = renderCompareView(patientSection, facilities, state, closeCompare);
     else refreshScreen = renderPatient();
 }
 
-function openPlan() {
+let planButton = "btn-plan"; // gets the focus back when the plan closes
+
+// atTrusted = opened from the trusted place. A plan that is not for that place starts again.
+function openPlan(atTrusted = false) {
+    planButton = atTrusted ? "btn-trusted-details" : "btn-plan";
+    const isElsewhere = atTrusted && state.plan?.result && state.plan.trustedId !== state.trustedId;
     // Start with what the person already chose on the page
-    if (!state.plan) state.plan = createPlan(STOPS.filter((stop) => stop === state.service));
+    if (!state.plan || isElsewhere) state.plan = createPlan(STOPS.filter((stop) => stop === state.service));
+    if (atTrusted) state.plan.useTrusted = true;
     state.planning = true;
     render();
     window.scrollTo(0, 0);
@@ -147,7 +160,29 @@ function openPlan() {
 function closePlan() {
     state.planning = false;
     render();
-    document.getElementById("btn-plan").focus();
+    (document.getElementById(planButton) ?? document.getElementById("btn-plan")).focus();
+}
+
+function setTrusted(id) {
+    state.trustedId = id;
+    return saveTrusted(id);
+}
+
+function openTrusted() {
+    // The details window can be open over the compare screen or the plan. The choice always ends on the main page.
+    state.planning = false;
+    state.comparison = null;
+    state.choosingTrusted = true;
+    render();
+    window.scrollTo(0, 0);
+    document.getElementById("trusted-title").focus({ preventScroll: true });
+}
+
+function closeTrusted() {
+    state.choosingTrusted = false;
+    render();
+    window.scrollTo(0, 0);
+    document.getElementById(state.trustedId ? "btn-trusted-details" : "btn-trusted").focus({ preventScroll: true });
 }
 
 function openDirections(facilityId) {
@@ -184,7 +219,7 @@ function renderPatient() {
         state.travelCustom = customText;
         },
         onOpenCompare: openCompare,
-        onOpenPlan: openPlan,
+        onOpenPlan: () => openPlan(),
         // Everything open is refreshed, because a location can arrive while a panel is open
         onOrigin(origin) {
         state.origin = origin;
@@ -201,7 +236,14 @@ function renderPatient() {
         },
     });
     cityMap.attach(document.getElementById("hero"), state.lang);
-    return refresh;
+    const refreshTrusted = renderTrustedBar(document.getElementById("trusted-place"), facilities, state, {
+        onDetails: (id) => details.open(id),
+        onChoose: openTrusted,
+    });
+    return (latest) => {
+        refresh(latest);
+        refreshTrusted(latest);
+    };
 }
 
 function clearFilters() {

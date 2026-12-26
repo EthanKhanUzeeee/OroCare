@@ -18,6 +18,8 @@ export const createPlan = (stops = []) => ({
     leaveAt: null, minutesPerStop: 60,
     hasLabRequest: null, hasPrescription: null, waitForResults: null, usesFreeBenefit: null, registeredClinicId: "",
     done: [], // finished stops, oldest first: { stop, facilityId, doneAt }
+    useTrusted: true, // plan at the trusted place, when one is saved
+    trustedId: null, // that place, set when the plan is made
     result: null,
     changes: [], // what is different from the plan before, see planAgain
 });
@@ -55,8 +57,9 @@ export function missingAnswers(plan, now) {
     });
 }
 
-function plannerFacility(facility, offers) {
-    const services = STOPS.filter((stop) => offers(facility, stop)).map((stop) => {
+// isAllowed(facility, stop) is false when that stop has to be somewhere else
+function plannerFacility(facility, offers, isAllowed) {
+    const services = STOPS.filter((stop) => offers(facility, stop) && isAllowed(facility, stop)).map((stop) => {
         const { today, todayAt, cutoff } = serviceStatus(facility, stop);
         // The site has no list of who accepts the free benefit, so it stays unknown
         return [stop, { opensAt: parseTime(facility.opens), cutoffAt: parseTime(cutoff), today, todayAt, acceptsFreeBenefit: null }];
@@ -81,7 +84,11 @@ export function planTrip(facilities, plan, offers, now) {
     const leaveAt = lastDone ? now : Math.max(plan.leaveAt ?? defaultLeaveAt(now), now);
     const travel = travelTable([{ ...plan.spot, id: START }, ...facilities]);
     if (!hasPoint(plan.spot) && plan.withoutSpot) travel[START] = Object.fromEntries(facilities.map(({ id }) => [id, 0]));
-    const places = facilities.map((facility) => plannerFacility(facility, offers));
+    // The trusted place gets every service it has. The others are only for what it does not have.
+    // With the free benefit, the registered clinic decides where the check-up is.
+    const trusted = facilities.find(({ id }) => id === plan.trustedId);
+    const isAllowed = (facility, stop) => !trusted || facility === trusted || !offers(trusted, stop) || (stop === "consultation" && yes("usesFreeBenefit"));
+    const places = facilities.map((facility) => plannerFacility(facility, offers, isAllowed));
 
     const result = planRoute(places, travel, {
         date: manilaDate(realNow()),

@@ -2,6 +2,15 @@
 
 Run it with the backend: `npm run beta` in `backend`. Steps are in `../README.md`. `npm run dev` alone also opens the site, but it says that live status is not available.
 
+## 27 Dec 2026: trusted health facility
+- A patient can save one trusted hospital or health center, with "Have a hospital you trust? Save it here." at the top of the main page.
+- It shows in one slim bar that stays under the header. A tap opens its details, with "Plan my visit" as the main button there. "Change my trusted place" is in the list at the end.
+- "Plan my visit" goes to the trusted place for every service it has, and to other places only for what it does not have. A checkbox on the first screen turns this off for that plan.
+- When the trusted place cancels a service today, that service moves to "Another day". The plan does not switch to another place by itself.
+- With the PhilHealth free check-up (YAKAP), the check-up stays at the registered clinic.
+- Only which place it is gets saved, in that browser. The privacy notice says so.
+- Where to edit: the bar and the screen to choose in `src/js/trusted-bar.js`, saving in `src/js/trusted-place.js`, the planning rule in `src/js/trip-plan.js`.
+
 ## 27 Dec 2026: "Plan my visit" uses your location
 - The work from `main` is now in this branch, so the barangay list and the barangay map are gone here too.
 - "Where are you coming from?" is now the "Use my location" button. A location shared on the main page counts, so nobody is asked twice.

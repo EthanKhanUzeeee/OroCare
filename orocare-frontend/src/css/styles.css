@@ -31,9 +31,12 @@ h3 {
     .field { @apply w-full min-h-[48px] px-3 rounded-xl border-[1.5px] border-[#7E9C91] bg-white text-base text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-pine; }
     .chip { @apply min-h-[44px] px-4 rounded-full border-[1.5px] border-stoneborder bg-white font-medium transition-colors hover:border-pine aria-pressed:bg-pine aria-pressed:border-pine aria-pressed:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-pine focus-visible:ring-offset-2; }
 
+    /* The saved trusted place: one line that stays under the page header (src/js/trusted-bar.js) */
+    .trusted-bar { @apply sticky top-[62px] sm:top-[68px] z-30 h-[56px] border-b border-stoneborder bg-white print:hidden; }
+
     /* The hero is pinned under the page header (68px), and the sheet with everything else slides over it.
        On a screen too short for the whole hero, it first scrolls until its end shows, then stays. */
-    .hero { @apply sticky z-0 print:static; top: min(68px, calc(100svh - var(--hero-height, 100svh) + 7rem)); }
+    .hero { @apply sticky z-0 print:static; top: min(calc(68px + var(--trusted-bar, 0px)), calc(100svh - var(--hero-height, 100svh) + 7rem)); }
     /* Clear at first, so the finder card overlaps the hero with mint on both sides */
     .sheet { @apply relative z-10 -mt-28; background: linear-gradient(transparent 7rem, theme("colors.paper") 7rem); }
 
@@ -131,6 +134,9 @@ h3 {
         .place-acts .btn { @apply min-w-[120px] px-5; }
     }
 }
+
+/* The bar takes room from the hero, and must not cover what the page scrolls to */
+:root:has(.trusted-bar) { --trusted-bar: 56px; scroll-padding-top: 56px; }
 
 @media (min-width: 768px) {
     .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); }

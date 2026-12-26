@@ -7,6 +7,7 @@ import { escapeHtml } from "./escape-html.js";
 import { finderText } from "./finder-text.js";
 import { formatKm, hasPoint } from "./geo.js";
 import { bringFor, callTarget, chevron, isClosed, liveNotice, offeredServices, offers, resolveBookingLink, serviceLabel, stateTag, whereLine } from "./patientView.js";
+import { planText } from "./plan-text.js";
 import { referFrom, tripMinutes } from "./recommend.js";
 import { serviceArt } from "./service-art.js";
 import { doctorToday, updatedAt, updatedText } from "./service-status.js";
@@ -136,20 +137,23 @@ function doctorHtml({ f, canGo, t }) {
 const PHONE_ICON = `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 shrink-0"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z" /></svg>`;
 
 // The number itself is the button. name is the office that answers for this place, or "".
-function callButton({ tel, phone, name }, t) {
+function callButton({ tel, phone, name }, isMain, t) {
     const label = `${name ? `${t.callOther} ${name}` : t.call}, ${phone}`;
     return `
-        <a href="tel:${escapeHtml(tel)}" data-key="tel-${escapeHtml(tel)}" aria-label="${escapeHtml(label)}" class="btn btn-main min-h-[52px] gap-2 !px-2">
+        <a href="tel:${escapeHtml(tel)}" data-key="tel-${escapeHtml(tel)}" aria-label="${escapeHtml(label)}" class="btn ${isMain ? "btn-main" : ""} min-h-[52px] gap-2 !px-2">
             ${PHONE_ICON}<span class="leading-tight">${name ? `<span class="block text-sm">${escapeHtml(name)}</span>` : ""}<span class="whitespace-nowrap tabular-nums">${escapeHtml(phone)}</span></span>
         </a>`;
 }
 
 // The buttons people come for. They stay at the bottom while the rest scrolls. One number only, more would confuse.
-function actionsHtml({ f, t, x }) {
+// The trusted place also has "Plan my visit", which is then the main button.
+function actionsHtml({ f, state, t, x }) {
     const target = callTarget(f);
+    const isTrusted = f.id === state.trustedId;
     return `
         <div class="grid grid-cols-2 gap-3">
-            ${target ? callButton(target, t) : ""}
+            ${isTrusted ? `<button type="button" data-key="plan" data-action="plan" class="btn btn-main col-span-2 min-h-[52px]">${planText(state.lang).open}</button>` : ""}
+            ${target ? callButton(target, !isTrusted, t) : ""}
             <button type="button" data-key="directions" data-action="directions" class="btn min-h-[52px] ${target ? "" : "col-span-2"}">${icon("pin", "h-5 w-5")}${x.directions}</button>
         </div>`;
 }
@@ -308,6 +312,7 @@ function moreHtml({ f, facilities, state, isOneService, t }) {
             ${isOneService && hasOthers ? row("places", t.otherPlaces(serviceLabel(state.service, state.lang))) : ""}
             ${isOneService ? row("all", t.allHere(f.shortName)) : ""}
             ${row("save", t.save)}
+            ${f.id === state.trustedId ? row("trusted", planText(state.lang).trustChange) : ""}
         </div>`;
 }
 
@@ -343,8 +348,8 @@ const SHELL = `
     <footer data-part="actions" class="shrink-0 border-t border-stoneborder bg-white px-3.5 py-3 sm:px-5"></footer>`;
 
 // dialog is an empty <dialog aria-labelledby="details-title">. The callbacks get a facility id, and the one service
-// shown here or null. onShowPlaces gets only the service.
-export function createFacilityDetails(dialog, { getState, getFacilities, onDirections, onShowOther, onShowPlaces, onSave }) {
+// shown here or null. onShowPlaces gets only the service. onPlan and onChangeTrusted get nothing.
+export function createFacilityDetails(dialog, { getState, getFacilities, onDirections, onShowOther, onShowPlaces, onSave, onPlan, onChangeTrusted }) {
     let openId = null;
     let openService = null;
     let opener = null;
@@ -395,6 +400,14 @@ export function createFacilityDetails(dialog, { getState, getFacilities, onDirec
         close: () => dialog.close(),
         directions: () => onDirections(openId),
         save: () => onSave(openId, openService),
+        plan() {
+            dialog.close();
+            onPlan();
+        },
+        trusted() {
+            dialog.close();
+            onChangeTrusted();
+        },
         service: (button) => open(openId, button.dataset.serviceKey),
         all: () => open(openId),
         places() {

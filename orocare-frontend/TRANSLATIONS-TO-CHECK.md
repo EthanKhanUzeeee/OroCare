@@ -630,7 +630,6 @@ Code file: `src/js/plan-text.js`. `{1}` is a time or a number. In "Leave ... at 
 | A few questions | Ilang tanong | Pipila ka pangutana |
 | Your plan | Ang iyong plano | Imong plano |
 | In an emergency, call 911. Do not wait for a plan. | Kung emergency, tumawag sa 911. Huwag nang maghintay ng plano. | Kung emergency, tawag sa 911. Ayaw paghulat og plano. |
-| OroCare does not save your answers. They go away when you close or reload this page. | Hindi sine-save ng OroCare ang iyong mga sagot. Mawawala ang mga ito kapag isinara o ni-reload mo ang page. | Dili i-save sa OroCare ang imong mga tubag. Mawala kini kung imong isira o i-reload ang page. |
 | Yes | Oo | Oo |
 | No | Wala / Hindi | Wala / Dili |
 | Choose your clinic | Piliin ang iyong klinika | Pilia ang imong klinika |
@@ -695,3 +694,21 @@ Code file: `src/js/plan-text.js`. `{1}` is a time or a number. In "Leave ... at 
 | The hours are not known. Call to ask. | Hindi alam ang oras. Tumawag para magtanong. | Wala mahibaloi ang oras. Tawag aron mangutana. |
 | You would arrive after the cutoff. | Darating ka pagkatapos ng cutoff. | Moabot ka human sa cutoff. |
 | The travel time is not known. | Hindi alam ang oras ng biyahe. | Wala mahibaloi ang oras sa biyahe. |
+
+## Trusted health facility (new, 27 Dec 2026)
+
+Code files: `src/js/plan-text.js`, and the last line is in `src/js/privacy-notice.js`.
+
+| English | Filipino | Bisaya |
+|---|---|---|
+| Your trusted hospital | Ang pinagkakatiwalaan mong ospital | Imong gisaligan nga ospital |
+| Your trusted health center | Ang pinagkakatiwalaan mong health center | Imong gisaligan nga health center |
+| Have a hospital you trust? Save it here. | May ospital ka bang pinagkakatiwalaan? I-save dito. | Naa kay ospital nga gisaligan? I-save dinhi. |
+| Which place do you trust? | Aling lugar ang pinagkakatiwalaan mo? | Asa nga lugar ang imong gisaligan? |
+| It is saved only on this phone or computer, and shows at the top of the main page. Anyone who uses it can see it. | Sine-save lang ito sa phone o computer na ito, at makikita sa itaas ng main page. Makikita ito ng sinumang gagamit nito. | I-save ra kini niini nga telepono o computer, ug makita sa ibabaw sa main page. Makita kini ni bisan kinsa nga mogamit niini. |
+| We could not save it. It will be gone when you close this page. | Hindi namin ito na-save. Mawawala ito kapag isinara mo ang page. | Wala namo kini ma-save. Mawala kini kung imong isira ang page. |
+| Change my trusted place | Palitan ang pinagkakatiwalaan kong lugar | Usba ang akong gisaligan nga lugar |
+| Remove {place} | Alisin ang {place} | Tangtanga ang {place} |
+| Go here for every service it has. | Dito pumunta para sa lahat ng serbisyong mayroon ito. | Dinhi moadto para sa tanang serbisyo nga naa niini. |
+| OroCare does not save your answers. They go away when you close or reload this page. Only your trusted place is saved, on this phone or computer. | Hindi sine-save ng OroCare ang iyong mga sagot. Mawawala ang mga ito kapag isinara o ni-reload mo ang page. Ang pinagkakatiwalaan mong lugar lang ang sine-save, sa phone o computer na ito. | Dili i-save sa OroCare ang imong mga tubag. Mawala kini kung imong isira o i-reload ang page. Ang imong gisaligan nga lugar ra ang i-save, dinhi ra niini nga telepono o computer. |
+| If you save a trusted place, only which place it is stays in this browser. Anyone who uses this phone or computer can see it. You can remove it at any time. | Kung magse-save ka ng pinagkakatiwalaang lugar, kung aling lugar lang ang mananatili sa browser na ito. Makikita ito ng sinumang gagamit ng phone o computer na ito. Pwede mo itong alisin anumang oras. | Kung mag-save ka og gisaligan nga lugar, kung asa ra nga lugar ang magpabilin niini nga browser. Makita kini ni bisan kinsa nga mogamit niini nga telepono o computer. Pwede nimo kini tangtangon bisan kanus-a. |

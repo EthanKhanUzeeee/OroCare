@@ -60,6 +60,7 @@ To try the Staff Desk, sign in with a beta account. They are listed in `backend/
 - See "Try another place" when a service is Very Busy, closed or not available today.
 - Check if they will make the cutoff, and compare two trips side by side.
 - Plan one trip with up to four stops with "Plan my visit": which place, in which order, and what has to wait.
+- Save one trusted hospital or health center. It stays at the top of the page, and "Plan my visit" uses it first.
 - See what to bring and how to book, and save a visit summary as a text file.
 - Read the privacy notice from the bottom of the page.
 

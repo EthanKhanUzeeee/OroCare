@@ -11,6 +11,7 @@ import { planText } from "./plan-text.js";
 import { googleMapsUrl } from "./route-map.js";
 import { serviceArt } from "./service-art.js";
 import { serviceStatus } from "./service-status.js";
+import { trustedBadge } from "./trusted-bar.js";
 import {
     createPlan, defaultLeaveAt, markDone, missingAnswers, OTHER_CLINIC, parseClock, planAgain, planTrip, questionsFor, STAY_MINUTES, statusChanges, STOPS, undoDone,
 } from "./trip-plan.js";
@@ -33,13 +34,28 @@ const clockValue = (minutes) => `${String(Math.floor(minutes / 60)).padStart(2, 
 
 // Step 1
 
-function needHtml({ plan, lang }, facilities, t) {
+function trustedHtml({ plan, trustedId }, facilities, t) {
+    const f = facilities.find(({ id }) => id === trustedId);
+    if (!f) return "";
+    return `
+        <label class="mt-5 flex cursor-pointer items-start gap-3 rounded-2xl border-2 border-pine bg-white p-4 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-pine sm:px-6">
+            <input type="checkbox" name="useTrusted" ${plan.useTrusted ? "checked" : ""} class="mt-1 h-6 w-6 shrink-0 accent-pine focus:outline-none" />
+            <span class="min-w-0">${trustedBadge(f, t)}
+                <span class="mt-2 block font-serif text-lg font-semibold leading-tight text-pine">${escapeHtml(f.name)}</span>
+                <span class="mt-1 block">${t.trustUse}</span>
+            </span>
+        </label>`;
+}
+
+function needHtml(state, facilities, t) {
+    const { plan, lang } = state;
     const tile = (stop) => `
         <button type="button" data-stop="${stop}" aria-pressed="${plan.stops.includes(stop)}" class="tile group relative !text-base py-4">
             ${serviceArt(stop)}<span>${serviceLabel(stop, lang)}</span>
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="absolute right-2 top-2 hidden h-6 w-6 rounded-full bg-pine p-1 text-white group-aria-pressed:block"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
         </button>`;
     return `
+        ${trustedHtml(state, facilities, t)}
         <div class="${CARD} mt-5">
             <p id="plan-hint">${t.needHint}</p>
             <div role="group" aria-labelledby="plan-title" aria-describedby="plan-hint" class="mt-4 grid grid-cols-2 auto-rows-fr gap-2.5 sm:grid-cols-4">${STOPS.map(tile).join("")}</div>
@@ -327,6 +343,7 @@ export function renderPlanView(container, facilities, state, { onClose, onLocate
     function makePlan() {
         const { plan } = state;
         // The answers are new, so there is no earlier plan to compare with
+        plan.trustedId = plan.useTrusted ? state.trustedId : null;
         plan.done = plan.done.filter(({ stop }) => plan.stops.includes(stop));
         Object.assign(plan, { result: planTrip(facilities, plan, offers, nowMinutes()), changes: [] });
         goTo(3);
@@ -410,7 +427,8 @@ export function renderPlanView(container, facilities, state, { onClose, onLocate
             tile.setAttribute("aria-pressed", String(isOn));
             setError("stops", "");
         });
-        screen.addEventListener("change", ({ target: { name, value } }) => {
+        screen.addEventListener("change", ({ target: { name, value, checked } }) => {
+            if (name === "useTrusted") state.plan.useTrusted = checked;
             if (!QUESTIONS.includes(name)) return;
             if (name === "leaveAt") state.plan.leaveAt = parseClock(value);
             else if (YES_NO.includes(name)) state.plan[name] = value === "true";

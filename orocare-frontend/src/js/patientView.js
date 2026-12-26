@@ -344,6 +344,19 @@ function busyNow(row, lang) {
     };
 }
 
+// One service of a place in a few words: the chosen one, or its first one when it does not have that service
+export function shortStatus(f, state) {
+    const row = offeredServices(f, state.service)[0] || offeredServices(f, "all")[0];
+    if (!row) return { name: "", level: { key: "", text: "" }, isLive: false };
+    const { isLive, off } = busyNow(row, state.lang);
+    const { names } = TILE_TEXT[state.lang] || TILE_TEXT.en;
+    return {
+        name: names[row.cat.key] || serviceLabel(row.cat.key, state.lang),
+        level: { key: row.crowd, text: isLive ? crowdLabel(row.crowd, state.lang) : off },
+        isLive,
+    };
+}
+
 // A color and bars only for a level that is true right now. Closed, not today and unknown stay grey.
 // Pressing it opens that service at this facility.
 function busyTile(f, row, isChosen, lang) {
@@ -719,6 +732,9 @@ export function renderPatientView(container, facilities, state, callbacks) {
     const chip = (attribute, isOn, label) => `<button type="button" ${attribute} aria-pressed="${isOn}" class="chip whitespace-nowrap">${label}</button>`;
 
     container.innerHTML = `
+        <!-- The place the patient trusts, or the offer to save one (trusted-bar.js) -->
+        <div id="trusted-place" class="contents"></div>
+
         <div id="hero" class="hero bg-pine-light pt-4 pb-[122px] md:pt-12 md:pb-36">
             <div class="wrap hero-grid relative">
                 <div>
