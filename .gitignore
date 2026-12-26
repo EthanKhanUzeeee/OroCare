@@ -1,5 +1,6 @@
 node_modules
 dist
+.neon
 .env
 .env.local
 .vercel

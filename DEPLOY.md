@@ -4,9 +4,11 @@ This puts the demo online for free: the website and the API on Render, and the d
 
 > **Demo only.** The site shows made-up statuses, and the banner says so. The list "Not ready for real use" in [README.md](README.md) still applies.
 
-## 1. Make the database (Neon)
+## 1. The database (Neon)
 
-1. Sign in at https://neon.com and create a project. Choose the Singapore region.
+The Neon project is already linked to this folder. `neon.ts` describes it, and `neon deploy` saves its address in `.env.local`.
+
+1. Open the project at https://console.neon.tech.
 2. Press **Connect** and turn **Connection pooling** off.
 3. Copy the address. It starts with `postgresql://`. It is a secret: do not put it in a file, a chat or GitHub.
 
@@ -29,8 +31,7 @@ The branches use different service names, so both can be online together. They c
 
 - **Emails:** in `backend/src/beta-accounts.js`.
 - **Password:** not the one in that file. Render makes a private one. In Render, open the service, then **Environment**, then `DEMO_STAFF_PASSWORD`.
-- If two sites share a database, the first site that started decides the password.
-- Changing `DEMO_STAFF_PASSWORD` later does not change accounts that exist already.
+- Each start sets the pretend accounts to that password. If two sites share a database, give both the same one.
 
 ## Good to know
 
@@ -38,27 +39,35 @@ The branches use different service names, so both can be online together. They c
 - Sample statuses get fresh times each hour and at each start. What staff saved stays.
 - A push to the branch puts the new version online by itself.
 
-To turn everything staff saved online back into sample data, open PowerShell in `backend` and use your own address:
+To turn everything staff saved online back into sample data, open PowerShell in `backend`:
 
 ```powershell
-$env:DATABASE_URL = "your-address"
+npm run reset-samples -- --all --online
+```
+
+## Try it on your computer with the Neon database
+
+This uses the real online database, not the one from `npm run beta`. In the project folder:
+
+```powershell
+npm run build
 ```
 
 ```powershell
-npm run reset-samples -- --all
+$env:OROCARE_DEMO = "1"
 ```
-
-Then clear it, so later commands use your own computer again:
 
 ```powershell
-Remove-Item Env:DATABASE_URL
+npm start
 ```
+
+Open http://localhost:10000. To sign in to the Staff Desk there, set `$env:DEMO_STAFF_PASSWORD` to a password of 12 characters or more before you start.
 
 ## Settings
 
 | Name | What it does |
 | --- | --- |
-| `DATABASE_URL` | The database owner's address. Used only to prepare the database. Requests use the limited `orocare_app` user, which the server makes itself |
+| `DATABASE_URL_UNPOOLED` or `DATABASE_URL` | The database owner's direct address. The first one wins. `neon deploy` saves both in `.env.local`. Used only to prepare the database. Requests use the limited `orocare_app` user, which the server makes itself |
 | `OROCARE_DEMO` | `1` adds sample statuses and starts the cutoff clock at 10:10 AM. For real use, remove it and set `DEMO_CLOCK` to `false` in `orocare-frontend/src/js/clock.js` |
 | `DEMO_STAFF_PASSWORD` | Adds the pretend staff accounts with this password, 12 characters or more. Without it there are no accounts |
 | `GEMINI_API_KEY` | Optional. Turns on Gemini in the Shift handoff |
