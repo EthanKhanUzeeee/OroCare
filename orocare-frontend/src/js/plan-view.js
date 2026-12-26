@@ -1,10 +1,10 @@
 // "Plan my visit": what do you need, a few questions, then the plan. The answers stay in state.plan and are never saved.
 // The planning rules are in plan-route.js, and trip-plan.js gives them the facts.
-import { BARANGAYS } from "../data/barangays.js";
 import { nowMinutes } from "./clock.js";
 import { formatTime } from "./cutoff.js";
 import { escapeHtml } from "./escape-html.js";
 import { bringFor, callTarget, hasAnswer, LIVE_NOTICE_CLASS, liveNotice, offers, serviceLabel, showNotice, todayLine } from "./patientView.js";
+import { placeOptions } from "./place-options.js";
 import { planText } from "./plan-text.js";
 import { serviceArt } from "./service-art.js";
 import { serviceStatus } from "./service-status.js";
@@ -48,12 +48,12 @@ function needHtml({ plan, lang }, facilities, t) {
 
 // Step 2
 
-function fieldHtml(name, { plan }, facilities, t) {
+function fieldHtml(name, { plan, lang }, facilities, t) {
     const attributes = `id="plan-${name}" name="${name}" aria-describedby="plan-error-${name}" class="field"`;
     const option = (value, label) => `<option value="${escapeHtml(String(value))}" ${String(value) === String(plan[name]) ? "selected" : ""}>${escapeHtml(label)}</option>`;
     if (name === "leaveAt") return `<input type="time" ${attributes} value="${clockValue(plan.leaveAt ?? defaultLeaveAt(nowMinutes()))}" />`;
     const options = {
-        barangay: () => option("", t.pickBarangay) + BARANGAYS.map((b) => option(b.name, b.name)).join(""),
+        barangay: () => option("", t.pickBarangay) + placeOptions(plan.barangay, lang),
         minutesPerStop: () => STAY_MINUTES.map((n) => option(n, t.minutes(n))).join(""),
         registeredClinicId: () => option("", t.pickClinic) +
             facilities.filter((f) => offers(f, "consultation")).map((f) => option(f.id, f.name)).join("") + option(OTHER_CLINIC, t.otherClinic),

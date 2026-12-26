@@ -999,7 +999,7 @@ export function renderPatientView(container, facilities, state, callbacks) {
         setTravel(parseTripMinutes(customInput.value), customInput.value);
     });
 
-    bindLocation(container, state, callbacks.onOrigin);
+    bindLocation(container, state, callbacks.onOrigin, callbacks.onOpenPlaces);
     $("#btn-plan").addEventListener("click", callbacks.onOpenPlan);
 
     const compareEl = $("#compare-bar");

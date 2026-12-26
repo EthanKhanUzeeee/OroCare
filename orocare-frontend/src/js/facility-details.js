@@ -1,13 +1,13 @@
 // The details panel of one facility: a full screen on phones, a window on larger screens.
 // With a service it shows only that service here. Without one it shows the whole facility.
 // Most important first, in short groups with a heading each, because people scan headings before they read.
-import { BARANGAYS } from "../data/barangays.js";
 import { nowMinutes } from "./clock.js";
 import { checkTrip, formatTime, leaveBy } from "./cutoff.js";
 import { escapeHtml } from "./escape-html.js";
 import { finderText } from "./finder-text.js";
 import { formatKm, hasPoint } from "./geo.js";
 import { bringFor, callTarget, chevron, isClosed, liveNotice, offeredServices, offers, resolveBookingLink, serviceLabel, stateTag, whereLine } from "./patientView.js";
+import { originNamed, placeOptions } from "./place-options.js";
 import { referFrom, tripMinutes } from "./recommend.js";
 import { serviceArt } from "./service-art.js";
 import { doctorToday, updatedAt, updatedText } from "./service-status.js";
@@ -155,12 +155,11 @@ function placeHtml({ state, isOneService, t, x }) {
     if (!isOneService) return "";
     const { origin } = state;
     const picked = origin?.kind === "barangay" ? origin.label : "";
-    const options = BARANGAYS.map(({ name }) => `<option value="${escapeHtml(name)}" ${name === picked ? "selected" : ""}>${escapeHtml(name)}</option>`);
     return `
         <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
             <label for="details-origin" class="font-semibold text-pine">${hasPoint(origin) ? t.from : x.where}</label>
             <select id="details-origin" data-key="origin" class="field min-w-0 flex-1 basis-36 sm:max-w-[260px]">
-                <option value="">${origin?.kind === "gps" ? t.yourLocation : t.pick}</option>${options.join("")}
+                <option value="">${origin?.kind === "gps" ? t.yourLocation : t.pick}</option>${placeOptions(picked, state.lang)}
             </select>
         </div>
         ${hasPoint(origin) ? "" : `<p class="text-stone-600">${t.placeHint}</p>`}`;
@@ -402,8 +401,7 @@ export function createFacilityDetails(dialog, { getState, getFacilities, onDirec
 
     dialog.addEventListener("change", (e) => {
         if (e.target.dataset.key !== "origin") return;
-        const barangay = BARANGAYS.find(({ name }) => name === e.target.value);
-        onOrigin(barangay ? { lat: barangay.lat, lng: barangay.lng, label: barangay.name, kind: "barangay" } : null);
+        onOrigin(originNamed(e.target.value));
     });
 
     // Also runs after Esc. This event comes a moment after close(), so by now onShowOther may have opened another

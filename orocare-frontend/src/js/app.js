@@ -1,4 +1,5 @@
 import "../css/styles.css";
+import "../css/place-picker.css";
 import { initialFacilities } from "../data/facilities.js";
 import { createCityMap } from "./city-map.js";
 import { onEachMinute } from "./clock.js";
@@ -8,6 +9,7 @@ import { distanceKm, hasPoint } from "./geo.js";
 import { createFacilityDetails } from "./facility-details.js";
 import { cancelLocate } from "./nearby-section.js";
 import { downloadSummary, renderPatientView } from "./patientView.js";
+import { createPlacePicker } from "./place-picker.js";
 import { renderPlanView } from "./plan-view.js";
 import { setupPrivacyNotice } from "./privacy-notice.js";
 import { createRouteMap } from "./route-map.js";
@@ -116,6 +118,11 @@ const routeMap = createRouteMap(document.getElementById("route-map"), {
     },
 });
 
+const placePicker = createPlacePicker(document.getElementById("place-picker"), {
+    getLang: () => state.lang,
+    getFacilities: () => facilities,
+});
+
 function updateTabs() {
     const isPatient = state.view === "patient";
     patientSection.classList.toggle("hidden", !isPatient);
@@ -195,6 +202,7 @@ function renderPatient() {
         state.origin = origin;
         refreshTimes();
         },
+        onOpenPlaces: (options) => placePicker.open(options),
         onOpenEr: openEr,
         onDetails: (id, service) => details.open(id, service),
         onDirections: openDirections,

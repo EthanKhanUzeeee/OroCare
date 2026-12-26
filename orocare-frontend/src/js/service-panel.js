@@ -1,12 +1,12 @@
 // The pop-up for one service: every facility that has it, how busy each one is and when to leave.
 // A full screen on phones, a window on larger screens, like the details panel it opens.
-import { BARANGAYS } from "../data/barangays.js";
 import { nowMinutes } from "./clock.js";
 import { escapeHtml } from "./escape-html.js";
 import { currentCopy, DIALOG_CLASS } from "./facility-details.js";
 import { finderText } from "./finder-text.js";
 import { hasPoint } from "./geo.js";
 import { bestMatch, hasAnswer, isClosed, liveNotice, offeredServices, offers, serviceLabel, stateTag, timeBox, whereLine } from "./patientView.js";
+import { originNamed, placeOptions } from "./place-options.js";
 import { groupOf, orderPlaces, tripMinutes } from "./recommend.js";
 import { serviceArt } from "./service-art.js";
 import { doctorToday, serviceStatus } from "./service-status.js";
@@ -57,9 +57,7 @@ const hintHtml = ({ state, t }) => (hasPoint(state.origin) ? "" : t.hint);
 function optionsHtml({ state, t }) {
     const { origin } = state;
     const picked = origin?.kind === "barangay" ? origin.label : "";
-    const options = BARANGAYS.map(({ name }) =>
-        `<option value="${escapeHtml(name)}" ${name === picked ? "selected" : ""}>${escapeHtml(name)}</option>`);
-    return `<option value="">${origin?.kind === "gps" ? t.yourLocation : t.pick}</option>${options.join("")}`;
+    return `<option value="">${origin?.kind === "gps" ? t.yourLocation : t.pick}</option>${placeOptions(picked, state.lang)}`;
 }
 
 function noticeHtml({ state }) {
@@ -227,8 +225,7 @@ export function createServicePanel(dialog, { getState: getPageState, getFaciliti
 
     dialog.addEventListener("change", (e) => {
         if (e.target.dataset.key !== "origin") return;
-        const barangay = BARANGAYS.find(({ name }) => name === e.target.value);
-        onOrigin(barangay ? { lat: barangay.lat, lng: barangay.lng, label: barangay.name, kind: "barangay" } : null);
+        onOrigin(originNamed(e.target.value));
         refresh();
     });
 

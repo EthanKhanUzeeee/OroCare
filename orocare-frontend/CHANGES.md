@@ -2,6 +2,14 @@
 
 Run it with the backend: `npm run beta` in `backend`. Steps are in `../README.md`. `npm run dev` alone also opens the site, but it says that live status is not available.
 
+## 26 Dec 2026: find your barangay on a map
+- "Where are you?" now opens a full screen with a map, a search box and a list of 111 places: all 80 barangays, 24 places in Uptown, and 7 bordering towns and cities, Iligan among them.
+- The lists in the service window, the details window and "Plan my visit" have the same places, in the same groups.
+- The map loads only when someone opens it, so the page itself stays light.
+- Distances are estimates. Mountain roads may be longer than they look.
+- Uptown is not an official barangay. We drew its outline ourselves.
+- Where to edit: the places in `src/data/barangays.js`, the map shapes in `src/data/barangay-shapes.js`, the words in `src/js/place-text.js`, the screen itself in `src/js/place-picker.js`.
+
 ## 26 Dec 2026: moving map in the hero
 - Computers and tablets: the map fills the whole hero. The camera goes low from pin to pin, rises to the view from above, and repeats (`src/js/city-map.js`).
 - Phones: a shorter hero made for slow phones. The map is drawn once and stays still. The pins take turns floating up, 3.5 seconds each, and the bar under the map shows how busy that place is. Tap the bar to open the place.

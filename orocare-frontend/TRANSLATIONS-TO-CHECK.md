@@ -673,3 +673,32 @@ Code file: `src/js/plan-text.js`. `{1}` is a time or a number. In "Leave ... at 
 | The hours are not known. Call to ask. | Hindi alam ang oras. Tumawag para magtanong. | Wala mahibaloi ang oras. Tawag aron mangutana. |
 | You would arrive after the cutoff. | Darating ka pagkatapos ng cutoff. | Moabot ka human sa cutoff. |
 | The travel time is not known. | Hindi alam ang oras ng biyahe. | Wala mahibaloi ang oras sa biyahe. |
+
+## Choose your barangay on the map (new, 26 Dec 2026)
+
+Code file: `src/js/place-text.js`. `{1}` and `{2}` are names of places. The title, "Where are you?", is in the finder section above.
+
+| English | Filipino | Bisaya |
+|---|---|---|
+| Around the centre | Malapit sa sentro | Duol sa sentro |
+| Uptown | Uptown | Uptown |
+| East side | Silangang bahagi | Sidlakan nga bahin |
+| West side | Kanlurang bahagi | Kasadpan nga bahin |
+| South and uplands | Timog at kabundukan | Habagatan ug kabukiran |
+| City centre, Barangay 1 to 40 | Sentro ng lungsod, Barangay 1 hanggang 40 | Sentro sa siyudad, Barangay 1 hangtod 40 |
+| Towns beside CDO | Mga bayan sa tabi ng CDO | Mga lungsod tupad sa CDO |
+| Search barangay, village or town | Maghanap ng barangay, village o bayan | Pangitaa ang barangay, village o lungsod |
+| Close | Isara | Isira |
+| Zoom in | Palakihin ang mapa | Padak-a ang mapa |
+| Zoom out | Paliitin ang mapa | Pagamya ang mapa |
+| Whole city | Buong lungsod | Tibuok siyudad |
+| Health facility | Pasilidad pangkalusugan | Pasilidad sa panglawas |
+| Tap the map or pick a name from the list. | Pindutin ang mapa o pumili ng pangalan sa listahan. | Pinduta ang mapa o pagpili og ngalan sa lista. |
+| No place with that name. Try a nearby barangay, or find yours on the map. | Walang lugar na may ganyang pangalan. Subukan ang kalapit na barangay, o hanapin ang sa iyo sa mapa. | Walay lugar nga ingon ana ang ngalan. Sulayi ang duol nga barangay, o pangitaa ang imoha sa mapa. |
+| Beside {1} and {2} | Katabi ng {1} at {2} | Tupad sa {1} ug {2} |
+| In Barangay {place} | Nasa Barangay {place} | Sa Barangay {place} |
+| Main road through Uptown | Pangunahing daan sa Uptown | Dakong dalan nga moagi sa Uptown |
+| {1} is here | Nandito ang {1} | Naa dinhi ang {1} |
+| Nearest: {facility}, about {km} km | Pinakamalapit: {facility}, mga {km} km | Pinakaduol: {facility}, mga {km} km |
+| Use {place} | Gamitin ang {place} | Gamita ang {place} |
+| Barangay 1 to 40 | Barangay 1 hanggang 40 | Barangay 1 hangtod 40 |
