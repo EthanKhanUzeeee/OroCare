@@ -131,3 +131,33 @@ Nothing on the site loads these. They were left in place.
 - "Other places with ..." lists every facility with the same service. "All services at ..." opens the full details, where each service can be tapped too.
 - In the list of places for a service, tapping a place now opens that service there, instead of the full details.
 - Looking at a service this way does not change the service chosen on the page.
+
+## 26 Dec 2026: planning rules for "Plan my visit" (phase 1)
+
+- One set of rules plans a trip with up to four stops: check-up, lab test, medicine and medical certificate (`src/js/plan-route.js`). It picks the places and the order, and says what has to wait for another day.
+- It follows the Multi-Stop Care Route guide. The guide's 10 examples and extra checks are in `server/plan-route.test.js`.
+- It uses the site's own names: `consultation`, `lab`, `refill` and `medcert`, and `unavailable` instead of "cancelled".
+- Added to the guide: a "finished" message when every stop is done, and a reason code for each stop that moves.
+- A place with no opening hours or cutoff is left out of the plan. If the trip home is not known, the last ride answer is "not known".
+- **Still needed:** real opening hours, and which places give free medicine under the PhilHealth benefit.
+- Gemini is not used for patients. Google's terms do not allow it in apps that people under 18 are likely to use.
+
+## 26 Dec 2026: "Plan my visit" screens (phase 2)
+
+- A "Plan my visit" button under the services opens three screens: what you need, a few questions, then the plan (`src/js/plan-view.js`, words in `src/js/plan-text.js`).
+- The plan shows each stop in order, with the place, when to arrive, the cutoff, today's status, what to bring and a Call button. Stops that do not fit go under "Another day" with the reason.
+- Every yes or no question has to be answered. The site never fills one in for the patient.
+- **Opening times are sample data:** every facility has `opens: "8:00 AM"` in `src/data/facilities.js`. Replace each one with the real time.
+- Travel times are the site's own estimates by car. Costs always say "Not known. Call to ask."
+- With the PhilHealth free check-up benefit, medicine always goes to "Another day", because the site does not know who gives it for free.
+- Answers stay in the open page only. They are never saved, sent or put in the web address. The privacy notice now says a barangay is also used to plan a visit.
+- Directions, print and last ride home are phase 4.
+- `src/js/trip-plan.js` gives the rules their facts. Its tests are in `server/trip-plan.test.js`.
+
+## 26 Dec 2026: "Plan my visit" follows changes (phase 3)
+
+- When staff change a planned stop (cancelled, not confirmed or a new cutoff), the site plans the stops that are left again by itself. Other phones and tabs see it within about 30 seconds.
+- "Your plan changed" says what staff changed and what that did to the plan. The stops it is about are marked "Changed".
+- Each stop has a "Done" button. It asks nothing. The stop is kept, and the rest is planned from that place at the current time. "Not done yet" takes it back.
+- New messages: "All done", and "No more stops today" when the rest has to wait for another day.
+- Tested with a real Staff Desk change. **For a demo:** the beta has staff accounts only for JRBGH and Carmen, and JRBGH's sample lab cutoff (10:00 AM) is before the demo clock starts. On the Staff Desk, first set that cutoff to 2:00 PM, make the plan, then cancel the lab. `npm run reset-samples -- --all` in `backend` puts the sample data back.

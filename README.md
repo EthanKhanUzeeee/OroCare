@@ -59,6 +59,7 @@ To try the Staff Desk, sign in with a beta account. They are listed in `backend/
 - Find the nearest suitable places from a location or a barangay, with a map.
 - See "Try another place" when a service is Very Busy, closed or not available today.
 - Check if they will make the cutoff, and compare two trips side by side.
+- Plan one trip with up to four stops with "Plan my visit": which place, in which order, and what has to wait.
 - See what to bring and how to book, and save a visit summary as a text file.
 - Read the privacy notice from the bottom of the page.
 
@@ -89,6 +90,7 @@ Other documents:
 
 - **Statuses:** today's state, people waiting, crowd level, cutoff, doctor and note. They are in `backend/src/sample-data.js`. The Staff Desk marks them "Sample data".
 - Sample rows get fresh times each time the beta starts. Once staff save a row, it is no longer sample and it stays.
+- **Opening times** (used by Plan my visit) are in `orocare-frontend/src/data/facilities.js`.
 - **Closing times** ("Service ends" in Compare trips) are in `orocare-frontend/src/data/facilities.js`.
 - **Crowd ranges** (how many people waiting means Busy) are starting values. No facility has confirmed them.
 - **The cutoff clock** starts at 10:10 AM. "Updated" times and the 2-hour limit use the real time.

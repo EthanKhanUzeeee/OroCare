@@ -5,6 +5,7 @@ import { finderText } from "./finder-text.js";
 import { distanceKm, formatKm, hasPoint } from "./geo.js";
 import { bindLocation, buildLocation, refreshLocation } from "./nearby-section.js";
 import { matchPhrase } from "./phrase-search.js";
+import { planText } from "./plan-text.js";
 import { orderPlaces, recommend, tripMinutes } from "./recommend.js";
 import { serviceArt } from "./service-art.js";
 import { doctorToday, manilaDate, manilaTime, realNow, serviceStatus, updatedAt, updatedText } from "./service-status.js";
@@ -136,7 +137,7 @@ const TODAY_LOOK = {
     unknown: ['<circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 17v.01" />', "text-stone-600"],
 };
 
-function todayLine(row, lang, compact = false) {
+export function todayLine(row, lang, compact = false) {
     const [paths, color] = TODAY_LOOK[row.today] || TODAY_LOOK.unknown;
     return `<span class="flex items-start gap-1.5 font-bold ${color} ${compact ? "text-sm leading-snug" : "text-base"}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 ${compact ? "w-4 h-4 mt-px" : "w-5 h-5 mt-0.5"}">${paths}</svg><span>${escapeHtml(todayLabel(row, lang))}</span></span>`;
 }
@@ -725,6 +726,9 @@ export function renderPatientView(container, facilities, state, callbacks) {
                     <div id="extra-services" class="${state.servicesExpanded ? "contents" : "hidden"}">${EXTRA_SERVICES.map((key) => serviceTile(key, state)).join("")}</div>
                 </div>
 
+                <button type="button" id="btn-plan" aria-describedby="plan-open-hint" class="btn btn-main mt-4 min-h-[52px] w-full text-lg">${planText(state.lang).open}</button>
+                <p id="plan-open-hint" class="mt-2 text-center text-stone-600">${planText(state.lang).openHint}</p>
+
                 <div class="mt-8">
                     ${place.controls}
                     ${place.message}
@@ -945,6 +949,7 @@ export function renderPatientView(container, facilities, state, callbacks) {
     });
 
     bindLocation(container, state, callbacks.onOrigin);
+    $("#btn-plan").addEventListener("click", callbacks.onOpenPlan);
 
     const compareEl = $("#compare-bar");
     function updateCompare() {

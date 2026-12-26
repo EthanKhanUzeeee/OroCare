@@ -1,7 +1,7 @@
 # Render reads this file to set up the site. See DEPLOY.md.
 services:
   - type: web
-    name: orocare
+    name: orocare-plan-my-visit
     runtime: node
     plan: free
     region: singapore

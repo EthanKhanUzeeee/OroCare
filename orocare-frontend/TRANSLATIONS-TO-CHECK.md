@@ -1,6 +1,6 @@
 # Translations to check
 
-These are drafts. Please have a native Filipino speaker and a native Bisaya speaker correct them. This list covers all the translated wording on the site. Last matched to the code on 25 Dec 2026.
+These are drafts. Please have a native Filipino speaker and a native Bisaya speaker correct them. This list covers all the translated wording on the site. Last matched to the code on 26 Dec 2026.
 
 - Words in `{ }` are filled in by the site: `{service}` is a service and `{facility}` is a facility's short name. Keep them as they are.
 - Numbers are examples. The site puts in the real ones.
@@ -361,7 +361,7 @@ A lawyer must review the English first. Translate again if it changes.
 | Close | Isara | Isira |
 | OroCare does not ask for your name or contact details. | Hindi hinihingi ng OroCare ang iyong pangalan o contact details. | Ang OroCare dili mangayo sa imong ngalan o contact details. |
 | What you type in the search box stays in your browser and is not saved. | Ang tina-type mo sa search box ay nananatili sa iyong browser at hindi sine-save. | Ang imong gi-type sa search box magpabilin sa imong browser ug dili i-save. |
-| If you share your location or pick a barangay, it is used only to sort nearby places. OroCare does not save it. Opening a map sends it to Google Maps. | Kung ibabahagi mo ang iyong lokasyon o pipili ka ng barangay, gagamitin lang ito para ayusin ang mga kalapit na lugar. Hindi ito sine-save ng OroCare. Kapag nagbukas ka ng mapa, ipapadala ito sa Google Maps. | Kung imong ipaambit ang imong lokasyon o mopili ka og barangay, gamiton lang kini sa paghan-ay sa duol nga mga lugar. Dili kini i-save sa OroCare. Kung moabli ka og mapa, ipadala kini sa Google Maps. |
+| If you share your location or pick a barangay, it is used only to sort nearby places and plan your visit. OroCare does not save it. Opening a map sends it to Google Maps. | Kung ibabahagi mo ang iyong lokasyon o pipili ka ng barangay, gagamitin lang ito para ayusin ang mga kalapit na lugar at iplano ang iyong pagbisita. Hindi ito sine-save ng OroCare. Kapag nagbukas ka ng mapa, ipapadala ito sa Google Maps. | Kung imong ipaambit ang imong lokasyon o mopili ka og barangay, gamiton lang kini sa paghan-ay sa duol nga mga lugar ug sa pagplano sa imong bisita. Dili kini i-save sa OroCare. Kung moabli ka og mapa, ipadala kini sa Google Maps. |
 | Opening Google Maps, a facility's website, Facebook page or a phone link takes you out of OroCare. They have their own privacy rules. | Kapag binuksan mo ang Google Maps, website ng pasilidad, Facebook page o link sa telepono, lalabas ka sa OroCare. May sarili silang mga patakaran sa privacy. | Kung moabli ka sa Google Maps, website sa pasilidad, Facebook page o link sa telepono, mogawas ka sa OroCare. Aduna silay kaugalingong mga lagda sa privacy. |
 | A saved visit summary or a printed comparison can reveal the health service you chose. Keep it private. | Maaaring makita sa na-save na buod ng pagbisita o naka-print na paghahambing ang serbisyong pangkalusugan na pinili mo. Panatilihin itong pribado. | Ang na-save nga summary sa bisita o giimprinta nga pagtandi mahimong magpakita sa serbisyo sa panglawas nga imong gipili. Ayaw kini ipakita sa uban. |
 | Staff accounts store a name, a work email and a record of the changes they make. | Ang mga account ng staff ay nagtatago ng pangalan, email sa trabaho at talaan ng mga pagbabagong ginawa nila. | Ang mga account sa staff nagtipig og ngalan, email sa trabaho ug rekord sa mga kausaban nga ilang gihimo. |
@@ -579,3 +579,97 @@ These replace older wording above for the same places on the site.
 | Can go now | Pwede nang puntahan ngayon | Pwede nang adtoan karon |
 | Call first | Tumawag muna | Tawag una |
 | Too late or not available | Huli na o walang serbisyo | Ulahi na o walay serbisyo |
+
+## Plan my visit (new, 26 Dec 2026)
+
+Code file: `src/js/plan-text.js`. `{1}` is a time or a number. In "Leave ... at ...", `{1}` is the time and `{2}` is the barangay.
+
+**Needs a nurse too:** the question about laboratory results before medicine, and the lines about a doctor's request or prescription.
+
+| English | Filipino | Bisaya |
+|---|---|---|
+| Plan my visit | Iplano ang aking pagbisita | Iplano ang akong bisita |
+| Need more than one stop? See where to go first. | Marami ka bang pupuntahan? Tingnan kung saan ka muna pupunta. | Daghan kag adtoan? Tan-awa kung asa una moadto. |
+| Back | Bumalik | Balik |
+| Back to the main page | Bumalik sa main page | Balik sa main page |
+| Continue | Magpatuloy | Padayon |
+| Make my plan | Gawin ang aking plano | Himoa ang akong plano |
+| {service} at {facility}: cancelled today. | {service} sa {facility}: kanselado ngayong araw. | {service} sa {facility}: kanselado karong adlawa. |
+| {service} at {facility}: no longer confirmed. Call first. | {service} sa {facility}: hindi na kumpirmado. Tumawag muna. | {service} sa {facility}: dili na kumpirmado. Tawag una. |
+| {service} at {facility}: now confirmed. | {service} sa {facility}: kumpirmado na. | {service} sa {facility}: kumpirmado na. |
+| {service} at {facility}: the cutoff is now {time}. | {service} sa {facility}: ang cutoff ngayon ay {time}. | {service} sa {facility}: ang cutoff karon kay {time}. |
+| {service}: go to {facility} instead. | {service}: sa {facility} na lang pumunta. | {service}: adto na lang sa {facility}. |
+| {service}: fits today, at {facility}. | {service}: kasya na ngayong araw, sa {facility}. | {service}: maabot na karong adlawa, sa {facility}. |
+| {service}: moved to another day. | {service}: inilipat sa ibang araw. | {service}: gibalhin sa laing adlaw. |
+| The order of your stops is different. | Nagbago ang ayos ng iyong mga pupuntahan. | Nausab ang han-ay sa imong mga adtoan. |
+| Update my plan | I-update ang aking plano | I-update ang akong plano |
+| Start over | Magsimula ulit | Sugod pag-usab |
+| Step {1} of 3 | Hakbang {1} ng 3 | Lakang {1} sa 3 |
+| What do you need? | Ano ang kailangan mo? | Unsa imong kinahanglan? |
+| Choose everything you need for this trip. | Piliin ang lahat ng kailangan mo sa lakad na ito. | Pilia ang tanan nimong kinahanglan karong lakawa. |
+| Choose at least one. | Pumili ng kahit isa. | Pagpili og bisan usa. |
+| A few questions | Ilang tanong | Pipila ka pangutana |
+| Your plan | Ang iyong plano | Imong plano |
+| In an emergency, call 911. Do not wait for a plan. | Kung emergency, tumawag sa 911. Huwag nang maghintay ng plano. | Kung emergency, tawag sa 911. Ayaw paghulat og plano. |
+| OroCare does not save your answers. They go away when you close or reload this page. | Hindi sine-save ng OroCare ang iyong mga sagot. Mawawala ang mga ito kapag isinara o ni-reload mo ang page. | Dili i-save sa OroCare ang imong mga tubag. Mawala kini kung imong isira o i-reload ang page. |
+| Yes | Oo | Oo |
+| No | Wala / Hindi | Wala / Dili |
+| Choose your barangay | Piliin ang iyong barangay | Pilia ang imong barangay |
+| Choose your clinic | Piliin ang iyong klinika | Pilia ang imong klinika |
+| Not in this list, or not sure | Wala sa listahan, o hindi sigurado | Wala sa lista, o dili sigurado |
+| {1} minutes | {1} minuto | {1} minutos |
+| Where are you coming from? | Saan ka manggagaling? | Asa ka gikan? |
+| What time can you leave? | Anong oras ka makakaalis? | Unsang orasa ka makalakaw? |
+| How long should we set aside for each stop? | Ilang minuto ang ilalaan natin sa bawat pupuntahan? | Pila ka minuto ang atong igahin sa matag adtoan? |
+| Do you already have a laboratory request? | Mayroon ka na bang request para sa laboratory? | Naa na ba kay request para sa laboratory? |
+| Do you already have a prescription? | Mayroon ka na bang reseta? | Naa na ba kay reseta? |
+| Does your doctor need the laboratory results before giving medicine? | Kailangan ba ng iyong doktor ang resulta ng laboratory bago magbigay ng gamot? | Kinahanglan ba sa imong doktor ang resulta sa laboratory usa mohatag og tambal? |
+| Are you using the PhilHealth free check-up benefit (YAKAP)? | Gagamitin mo ba ang libreng check-up ng PhilHealth (YAKAP)? | Gamiton ba nimo ang libreng check-up sa PhilHealth (YAKAP)? |
+| Which is your registered clinic? | Saang klinika ka nakarehistro? | Asa nga klinika ka naka-rehistro? |
+| Please answer this question. | Pakisagot ang tanong na ito. | Palihug tubaga kini nga pangutana. |
+| This time has passed. Choose a later time. | Lumipas na ang oras na ito. Pumili ng mas huling oras. | Milabay na kini nga oras. Pagpili og mas ulahi nga oras. |
+| We cannot make a plan without the live status. Try again in a moment, or call the facility. | Hindi kami makakagawa ng plano kung walang live status. Subukan ulit mamaya, o tumawag sa pasilidad. | Dili kami makahimo og plano kung walay live status. Sulayi pag-usab unya, o tawag sa pasilidad. |
+| Ready to go | Pwede nang umalis | Pwede na molakaw |
+| Every stop fits today and is confirmed. | Kasya ang lahat ngayong araw at kumpirmado na. | Maabot ang tanan karong adlawa ug kumpirmado na. |
+| Call first | Tumawag muna | Tawag una |
+| Every stop fits today, but at least one is not confirmed. | Kasya ang lahat ngayong araw, pero may hindi pa kumpirmado. | Maabot ang tanan karong adlawa, apan naay wala pa makumpirma. |
+| Only some stops fit today | Ilan lang ang kasya ngayong araw | Pipila ra ang maabot karong adlawa |
+| See "Another day" below. | Tingnan ang "Ibang araw" sa ibaba. | Tan-awa ang "Laing adlaw" sa ubos. |
+| Do not go yet | Huwag munang umalis | Ayaw una lakaw |
+| No stop fits today. | Walang kasya ngayong araw. | Walay maabot karong adlawa. |
+| All done | Tapos na ang lahat | Humana ang tanan |
+| You finished every stop. | Natapos mo na ang lahat ng pupuntahan. | Nahuman na nimo ang tanan nga adtoan. |
+| No more stops today | Wala nang pupuntahan ngayong araw | Wala nay adtoan karong adlawa |
+| See "Another day" below. | Tingnan ang "Ibang araw" sa ibaba. | Tan-awa ang "Laing adlaw" sa ubos. |
+| Sample data. The opening hours, cutoffs and statuses are made up. | Sample na datos. Gawa-gawa lang ang oras ng pagbubukas, cutoff at status. | Sampol nga datos. Himo-himo lang ang oras sa pag-abli, cutoff ug status. |
+| Leave {2} at {1} | Umalis sa {2} nang {1} | Lakaw gikan sa {2} sa {1} |
+| Finish around {1} | Matatapos bandang {1} | Mahuman mga {1} |
+| Arrive around {1} | Darating bandang {1} | Moabot mga {1} |
+| Arrive before {1} | Dumating bago mag-{1} | Abot sa dili pa {1} |
+| Opens at {1} | Magbubukas nang {1} | Moabli sa {1} |
+| Times are a guide. OroCare cannot promise that you will be served. | Gabay lang ang mga oras. Hindi maipapangako ng OroCare na maaasikaso ka. | Giya lang ang mga oras. Dili makasaad ang OroCare nga maatiman ka. |
+| Your plan changed | Nagbago ang iyong plano | Nausab ang imong plano |
+| Changed | Nagbago | Nausab |
+| not known | hindi alam | wala mahibaloi |
+| Done | Tapos na | Humana |
+| Not done yet | Hindi pa tapos | Wala pa mahuman |
+| Done at {1} | Natapos nang {1} | Nahuman sa {1} |
+| Cost | Bayad | Bayad |
+| Not known. Call to ask. | Hindi alam. Tumawag para magtanong. | Wala mahibaloi. Tawag aron mangutana. |
+| Call | Tawagan | Tawag |
+| No confirmed number | Walang kumpirmadong numero | Walay kumpirmadong numero |
+| Ask for your laboratory request at the check-up. | Hingin ang iyong request para sa laboratory sa check-up. | Pangayo sa imong request para sa laboratory sa check-up. |
+| Ask for your prescription at the check-up. | Hingin ang iyong reseta sa check-up. | Pangayo sa imong reseta sa check-up. |
+| You may need a doctor's request. Call the facility to ask. | Baka kailangan mo ng request ng doktor. Tumawag sa pasilidad para magtanong. | Basin kinahanglan nimo og request sa doktor. Tawag sa pasilidad aron mangutana. |
+| You may need a doctor's prescription. Call the facility to ask. | Baka kailangan mo ng reseta ng doktor. Tumawag sa pasilidad para magtanong. | Basin kinahanglan nimo og reseta sa doktor. Tawag sa pasilidad aron mangutana. |
+| Ask your clinic which laboratory is covered. | Itanong sa iyong klinika kung aling laboratory ang sakop. | Pangutan-a ang imong klinika kung asa nga laboratory ang sakop. |
+| Another day | Ibang araw | Laing adlaw |
+| Your doctor needs the laboratory results first. | Kailangan muna ng iyong doktor ang resulta ng laboratory. | Kinahanglan una sa imong doktor ang resulta sa laboratory. |
+| The check-up has to come first, and it does not fit today. | Kailangang mauna ang check-up, at hindi ito kasya ngayong araw. | Kinahanglan una ang check-up, ug dili kini maabot karong adlawa. |
+| Not available today. | Walang serbisyo ngayong araw. | Walay serbisyo karong adlawa. |
+| No facility in OroCare lists this service. | Walang pasilidad sa OroCare na naglista ng serbisyong ito. | Walay pasilidad sa OroCare nga naglista niini nga serbisyo. |
+| We do not know your registered clinic. Call PhilHealth or your clinic to ask. | Hindi namin alam ang iyong rehistradong klinika. Tumawag sa PhilHealth o sa iyong klinika. | Wala mi kahibalo sa imong rehistradong klinika. Tawag sa PhilHealth o sa imong klinika. |
+| We do not know which places give free medicine with this benefit. Call to ask. | Hindi namin alam kung saan nagbibigay ng libreng gamot sa benepisyong ito. Tumawag para magtanong. | Wala mi kahibalo kung asa naghatag og libreng tambal ani nga benepisyo. Tawag aron mangutana. |
+| The hours are not known. Call to ask. | Hindi alam ang oras. Tumawag para magtanong. | Wala mahibaloi ang oras. Tawag aron mangutana. |
+| You would arrive after the cutoff. | Darating ka pagkatapos ng cutoff. | Moabot ka human sa cutoff. |
+| The travel time is not known. | Hindi alam ang oras ng biyahe. | Wala mahibaloi ang oras sa biyahe. |

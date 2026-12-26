@@ -8,12 +8,14 @@ import { distanceKm, hasPoint } from "./geo.js";
 import { createFacilityDetails } from "./facility-details.js";
 import { cancelLocate } from "./nearby-section.js";
 import { downloadSummary, renderPatientView } from "./patientView.js";
+import { renderPlanView } from "./plan-view.js";
 import { setupPrivacyNotice } from "./privacy-notice.js";
 import { createRouteMap } from "./route-map.js";
 import { createServicePanel } from "./service-panel.js";
 import { syncClock, withStatus } from "./service-status.js";
 import { createStaffDesk } from "./staff-desk.js";
 import { createStatusLoader, keepLoading } from "./status-api.js";
+import { createPlan, STOPS } from "./trip-plan.js";
 
 // Before the backend, statuses were saved in this browser. Remove them, so nobody reads them by mistake.
 try {
@@ -41,6 +43,8 @@ const state = {
     travelCustom: "", // what is typed in the custom minutes box
     origin: null, // where the trip starts: the phone's location or a barangay. Never saved.
     comparison: null, // set while the compare screen is open
+    planning: false, // true while "Plan my visit" is open
+    plan: null, // the answers and the plan. Kept until the page is closed, never saved.
     live: "loading", // see liveNotice in patientView.js
 };
 
@@ -128,9 +132,27 @@ function updateTabs() {
 function render() {
     updateTabs();
 
-    refreshScreen = state.comparison
-        ? renderCompareView(patientSection, facilities, state, closeCompare)
-        : renderPatient();
+    if (state.planning) refreshScreen = renderPlanView(patientSection, facilities, state, closePlan);
+    else if (state.comparison) refreshScreen = renderCompareView(patientSection, facilities, state, closeCompare);
+    else refreshScreen = renderPatient();
+}
+
+function openPlan() {
+    // Start with what the person already chose on the page
+    if (!state.plan) {
+        state.plan = createPlan(STOPS.filter((stop) => stop === state.service));
+        if (state.origin?.kind === "barangay") state.plan.barangay = state.origin.label;
+    }
+    state.planning = true;
+    render();
+    window.scrollTo(0, 0);
+    document.getElementById("plan-title").focus({ preventScroll: true });
+}
+
+function closePlan() {
+    state.planning = false;
+    render();
+    document.getElementById("btn-plan").focus();
 }
 
 function openDirections(facilityId) {
@@ -167,6 +189,7 @@ function renderPatient() {
         state.travelCustom = customText;
         },
         onOpenCompare: openCompare,
+        onOpenPlan: openPlan,
         // Everything open is refreshed, because a location can arrive while a panel is open
         onOrigin(origin) {
         state.origin = origin;
@@ -196,6 +219,8 @@ function clearFilters() {
 tabPatient.addEventListener("click", () => {
     state.view = "patient";
     render();
+    // The plan may have changed meanwhile, and the message about it is at the top
+    if (state.planning) window.scrollTo(0, 0);
 });
 
 function openStaffDesk() {
