@@ -2,6 +2,34 @@
 
 Run it with the backend: `npm run beta` in `backend`. Steps are in `../README.md`. `npm run dev` alone also opens the site, but it says that live status is not available.
 
+## 27 Dec 2026: "Plan my visit" uses your location
+- The work from `main` is now in this branch, so the barangay list and the barangay map are gone here too.
+- "Where are you coming from?" is now the "Use my location" button. A location shared on the main page counts, so nobody is asked twice.
+- If the location is off, "Plan without my location" still makes a plan. Its times start at the first place, and it cannot tell which place is nearest.
+- The services are in the same order as on the main page.
+- Where to edit: the question in `src/js/plan-view.js`, the rules in `src/js/trip-plan.js`, the words in `src/js/plan-text.js`.
+
+## 26 Dec 2026: location only, new service order, clearer window and new pictures
+- The barangay list is gone. "Use my location" is the only way to say where you are, on the main page and in the list of one service. Someone who blocks location gets no distances or best match, but still sees every place.
+- Services: "View all services" is first, then General Consultation, Medicine Refill, Lab Tests, Medical Certificate and Child Vaccination. The rest open behind it. The order is in `src/js/patientView.js` (`MAIN_SERVICES`, `EXTRA_SERVICES`).
+- The window of a place has one card per topic: time and line, address, what to bring, booking, other links. The phone number and Directions stay at the bottom (`src/js/facility-details.js`).
+- New pictures for the services in `src/js/service-art.js`. Green leads, and orange is only a small detail.
+- Phones only share a location on `https` or `localhost`.
+- New Bisaya and Filipino wording is a draft. See `TRANSLATIONS-TO-CHECK.md`.
+
+## 26 Dec 2026: simpler details of a place
+- The Call button now shows the phone number itself, next to Directions. Only the first number of a place shows. The others stay in `src/data/facilities.js` (`morePhones`).
+- The address and "Emergency room open 24/7" are above these buttons.
+- "Contact and location" became "Booking": how to book, and the links to the doctors, the website and Facebook.
+- "Where are you?" is gone from this window. The main page still asks it.
+- Where to edit: `src/js/facility-details.js`.
+
+## 26 Dec 2026: "Use my location" shows where you are
+- After it finds you, a card shows the name of your barangay, how accurate that is, and a small map with you in the middle and the health facilities around you.
+- When the phone or computer is not sure, the card says "near", or "rough area" when it can be off by more than 5 km. Computers are often less exact than phones.
+- The map is drawn in the browser. The location goes to Google only when someone taps "See it on Google Maps".
+- Where to edit: the card and its words in `src/js/my-location.js`, the borders in `src/data/barangay-shapes.js`.
+
 ## 26 Dec 2026: directions in "Plan my visit"
 - The plan opens one stop at a time. Later stops are short cards, with "What to bring" one tap away.
 - "Get directions" opens Google Maps in a new tab. It is only a link, so it needs no key and costs nothing. Google Maps starts from where the phone is.
@@ -10,19 +38,13 @@ Run it with the backend: `npm run beta` in `backend`. Steps are in `../README.md
 - After the last stop, a card says "You did it!" with confetti for a few seconds. With reduced motion on, there is no confetti.
 - Where to edit: the cards in `src/js/plan-view.js`, the words in `src/js/plan-text.js`.
 
-## 26 Dec 2026: find your barangay on a map
-- "Where are you?" now opens a full screen with a map, a search box and a list of 111 places: all 80 barangays, 24 places in Uptown, and 7 bordering towns and cities, Iligan among them.
-- The lists in the service window, the details window and "Plan my visit" have the same places, in the same groups.
-- The map loads only when someone opens it, so the page itself stays light.
-- Distances are estimates. Mountain roads may be longer than they look.
-- Uptown is not an official barangay. We drew its outline ourselves.
-- Where to edit: the places in `src/data/barangays.js`, the map shapes in `src/data/barangay-shapes.js`, the words in `src/js/place-text.js`, the screen itself in `src/js/place-picker.js`.
-
 ## 26 Dec 2026: moving map in the hero
 - Computers and tablets: the map fills the whole hero. The camera goes low from pin to pin, rises to the view from above, and repeats (`src/js/city-map.js`).
 - Phones: a shorter hero made for slow phones. The map is drawn once and stays still. The pins take turns floating up, 3.5 seconds each, and the bar under the map shows how busy that place is. Tap the bar to open the place.
 - The bar shows the service that is chosen, or General Consultation when none is chosen. A place without that service shows its first one.
 - Both stop when the page covers them, and both have a pause button.
+- On a slow computer or a very wide screen, the map lowers its own detail (less sharp, then no grid lines) and skips ahead, so it does not turn into slow motion.
+- If a computer is set to "reduce motion", the map starts still, with a play button to start it. Before, it was still and had no button.
 
 ## 25 Dec 2026: new look and new patient page
 - New brand: Spring mint, pine green and orange, with Outfit for headings. The colors are in `tailwind.config.js`, the shared button and card styles in `src/css/styles.css`.

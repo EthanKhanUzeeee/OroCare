@@ -7,13 +7,12 @@ import { escapeHtml } from "./escape-html.js";
 import { finderText } from "./finder-text.js";
 import { formatKm, hasPoint } from "./geo.js";
 import { bringFor, callTarget, chevron, isClosed, liveNotice, offeredServices, offers, resolveBookingLink, serviceLabel, stateTag, whereLine } from "./patientView.js";
-import { originNamed, placeOptions } from "./place-options.js";
 import { referFrom, tripMinutes } from "./recommend.js";
 import { serviceArt } from "./service-art.js";
 import { doctorToday, updatedAt, updatedText } from "./service-status.js";
 
 // Bisaya and Filipino are drafts for a native speaker to check.
-// New here: services, contact, oldest. The rest keeps the wording of the old facility cards and the privacy notice.
+// New here: services, booking, oldest. The rest keeps the wording of the old facility cards and the privacy notice.
 const TEXT = {
     en: {
         close: "Close", isPublic: "Public", fees: "Private, fees apply",
@@ -23,11 +22,10 @@ const TEXT = {
         call: "Call", callOther: "Call",
         elsewhere: "Try another place", see: "See this place", fromYou: (km) => `about ${km} km from you`, fromPlace: (km, place) => `about ${km} km from ${place}`,
         services: "All services today", updated: "Updated", oldest: "Oldest update:",
-        contact: "Contact and location",
+        booking: "Booking",
         byCall: "Call to arrange a visit.", byWalkin: "Walk in at the outpatient desk (OPD).", byUnknown: "Booking details not confirmed yet.", noNumber: "No confirmed number.",
         serviceAt: (service, name) => `${service} at ${name}`, doctors: "Find a doctor", hospitalSite: "Visit hospital website", officialSite: "Visit official website", newTab: "opens in a new tab",
         er: "Emergency room open 24/7", save: "Save visit summary",
-        from: "From", pick: "Barangay", yourLocation: "Your location", placeHint: "Choose your barangay to see distance and when to leave.",
         allHere: (name) => `All services at ${name}`, otherPlaces: (service) => `Other places with ${service}`,
     },
     bis: {
@@ -38,11 +36,10 @@ const TEXT = {
         call: "Tawag", callOther: "Tawag sa",
         elsewhere: "Sulayi ang laing lugar", see: "Tan-awa kini nga lugar", fromYou: (km) => `mga ${km} km gikan nimo`, fromPlace: (km, place) => `mga ${km} km gikan sa ${place}`,
         services: "Tanang serbisyo karong adlawa", updated: "Gi-update", oldest: "Pinakakaraan nga update:",
-        contact: "Kontak ug lokasyon",
+        booking: "Pag-book",
         byCall: "Tawag aron magpa-iskedyul og bisita.", byWalkin: "Adto diretso sa outpatient desk (OPD).", byUnknown: "Wala pa makumpirma kung unsaon pag-book.", noNumber: "Walay kumpirmadong numero.",
         serviceAt: (service, name) => `${service} sa ${name}`, doctors: "Pangita og doktor", hospitalSite: "Adto sa website sa ospital", officialSite: "Adto sa opisyal nga website", newTab: "moabli sa bag-ong tab",
         er: "Bukas ang ER 24/7", save: "I-save ang summary sa bisita",
-        from: "Gikan sa", pick: "Barangay", yourLocation: "Imong lokasyon", placeHint: "Pilia ang imong barangay aron makita ang gilay-on ug kanus-a molakaw.",
         allHere: (name) => `Tanang serbisyo sa ${name}`, otherPlaces: (service) => `Ubang lugar nga adunay ${service}`,
     },
     fil: {
@@ -53,21 +50,33 @@ const TEXT = {
         call: "Tawagan", callOther: "Tawagan ang",
         elsewhere: "Subukan ang ibang lugar", see: "Tingnan ang lugar na ito", fromYou: (km) => `mga ${km} km mula sa iyo`, fromPlace: (km, place) => `mga ${km} km mula sa ${place}`,
         services: "Lahat ng serbisyo ngayong araw", updated: "Na-update", oldest: "Pinakalumang update:",
-        contact: "Contact at lokasyon",
+        booking: "Pag-book",
         byCall: "Tumawag para mag-iskedyul ng pagbisita.", byWalkin: "Pumunta nang direkta sa outpatient desk (OPD).", byUnknown: "Hindi pa kumpirmado kung paano mag-book.", noNumber: "Walang kumpirmadong numero.",
         serviceAt: (service, name) => `${service} sa ${name}`, doctors: "Maghanap ng doktor", hospitalSite: "Bisitahin ang website ng ospital", officialSite: "Bisitahin ang opisyal na website", newTab: "magbubukas sa bagong tab",
         er: "Bukas ang ER 24/7", save: "I-save ang buod ng pagbisita",
-        from: "Mula sa", pick: "Barangay", yourLocation: "Iyong lokasyon", placeHint: "Piliin ang iyong barangay para makita ang layo at kung kailan aalis.",
         allHere: (name) => `Lahat ng serbisyo sa ${name}`, otherPlaces: (service) => `Ibang lugar na may ${service}`,
     },
 };
 
 export const DIALOG_CLASS = "w-full h-dvh max-w-none max-h-none m-0 p-0 overflow-hidden bg-white text-ink text-base open:flex open:flex-col sm:m-auto sm:h-auto sm:w-[620px] sm:max-w-[calc(100%-3rem)] sm:max-h-[88vh] sm:rounded-[18px] backdrop:bg-[#0C2A22]/60";
-const LINK_CLASS = "inline-flex items-center min-h-[44px] rounded font-semibold text-pine underline underline-offset-4 hover:text-pine-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-pine";
+const ROW_CLASS = "flex min-h-[48px] w-full items-center gap-3 py-2 text-left font-semibold text-pine transition-colors hover:text-pine-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-pine rounded";
 
 // The live status is only known in these two states. "loading" and "offline" mean no answer.
 const hasAnswer = (state) => state.live === "ok" || state.live === "stale";
-const heading = (text) => `<h3 class="font-serif text-xl font-semibold leading-tight text-pine">${escapeHtml(text)}</h3>`;
+
+// Small drawings that help the eye find a card
+const ICONS = {
+    pin: '<path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 0 1 16 0z" /><circle cx="12" cy="10" r="3" />',
+    bag: '<path d="M6 7h12l1.500 13a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1zM9 10V6a3 3 0 0 1 6 0v4" />',
+    calendar: '<path d="M4 6h16v15H4zM4 11h16M8 3v5M16 3v5" />',
+    list: '<path d="M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01" />',
+    info: '<circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" />',
+    check: '<path d="M5 12.500l4.500 4.500L19 7.500" />',
+    out: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />',
+};
+const icon = (name, look) => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 ${look}">${ICONS[name]}</svg>`;
+const badge = (name) => `<span class="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-pine-light text-pine">${icon(name, "h-5 w-5")}</span>`;
+const heading = (text, name) => `<h3 class="flex items-center gap-2.5 font-serif text-xl font-semibold leading-tight text-pine">${name ? badge(name) : ""}${escapeHtml(text)}</h3>`;
 
 // A card is redrawn while a panel is open, so the button that opened the panel may have been replaced by a new copy
 export const currentCopy = (element) => (element?.isConnected ? element : document.getElementById(element?.id || "-"));
@@ -77,7 +86,7 @@ const closeButton = (t) => `<button type="button" data-key="close" data-action="
 function headerHtml({ f, state, isOneService, t }) {
     if (isOneService) return `
         <div class="flex min-w-0 items-start gap-3">
-            ${serviceArt(state.service)}
+            <span class="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-paper">${serviceArt(state.service)}</span>
             <div class="min-w-0">
                 <h2 id="details-title" data-key="title" tabindex="-1" class="font-serif text-2xl font-semibold leading-tight text-pine focus:outline-none">${escapeHtml(serviceLabel(state.service, state.lang))}</h2>
                 <p class="mt-1 text-[17px] font-semibold leading-snug">${escapeHtml(f.name)}</p>
@@ -124,50 +133,59 @@ function doctorHtml({ f, canGo, t }) {
     return doctor === null && canGo ? `<p class="text-stone-700">${t.doctorUnknown}</p>` : "";
 }
 
+const PHONE_ICON = `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 shrink-0"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z" /></svg>`;
+
+// The number itself is the button. name is the office that answers for this place, or "".
+function callButton({ tel, phone, name }, t) {
+    const label = `${name ? `${t.callOther} ${name}` : t.call}, ${phone}`;
+    return `
+        <a href="tel:${escapeHtml(tel)}" data-key="tel-${escapeHtml(tel)}" aria-label="${escapeHtml(label)}" class="btn btn-main min-h-[52px] gap-2 !px-2">
+            ${PHONE_ICON}<span class="leading-tight">${name ? `<span class="block text-sm">${escapeHtml(name)}</span>` : ""}<span class="whitespace-nowrap tabular-nums">${escapeHtml(phone)}</span></span>
+        </a>`;
+}
+
+// The buttons people come for. They stay at the bottom while the rest scrolls. One number only, more would confuse.
 function actionsHtml({ f, t, x }) {
     const target = callTarget(f);
-    const callLabel = target && (target.name ? `${t.callOther} ${target.name}` : t.call);
     return `
-        <div class="grid gap-3 ${target ? "grid-cols-2" : ""}">
-            ${target ? `<a href="tel:${escapeHtml(target.tel)}" data-key="call" aria-label="${escapeHtml(`${callLabel}, ${target.phone}`)}" class="btn btn-main">${escapeHtml(callLabel)}</a>` : ""}
-            <button type="button" data-key="directions" data-action="directions" class="btn">${x.directions}</button>
+        <div class="grid grid-cols-2 gap-3">
+            ${target ? callButton(target, t) : ""}
+            <button type="button" data-key="directions" data-action="directions" class="btn min-h-[52px] ${target ? "" : "col-span-2"}">${icon("pin", "h-5 w-5")}${x.directions}</button>
         </div>`;
 }
 
-// With no service chosen this has no heading or time, but still shows warnings and the two main buttons
+function placeHtml({ f, t }) {
+    const hasEmergencyRoom = f.services.some((service) => /\bER\b/.test(service));
+    return `
+        <div class="flex items-center gap-3">
+            ${badge("pin")}
+            <div class="min-w-0">
+                <p class="font-semibold leading-snug">${escapeHtml(f.landmark)}</p>
+                ${hasEmergencyRoom ? `<p class="text-stone-700">${t.er}</p>` : ""}
+                ${callTarget(f) ? "" : `<p class="text-stone-700">${t.noNumber}</p>`}
+            </div>
+        </div>`;
+}
+
+// First card: can I still go, and how busy is it? With no service chosen it only has warnings, or nothing.
 function visitHtml(view) {
     const { f, state, chosen, isClosedNow, isOneService } = view;
     const isLive = hasAnswer(state);
     const notice = liveNotice(state);
+    const tag = isLive && chosen && !isClosedNow ? `<div class="w-fit rounded-full border border-stoneborder bg-white px-3 py-1.5 leading-tight">${stateTag(chosen, state.lang)}</div>` : "";
+    const time = isLive && chosen ? keyTime(view) : "";
     return `
         ${chosen && !isOneService ? heading(serviceLabel(state.service, state.lang)) : ""}
         ${notice ? `<p class="rounded-xl border-2 border-[#8F5200] px-4 py-3 font-semibold text-[#8F5200]">${escapeHtml(notice)}</p>` : ""}
-        ${isLive && chosen && !isClosedNow ? `<div>${stateTag(chosen, state.lang)}</div>` : ""}
-        ${isLive && chosen ? keyTime(view) : ""}
+        ${tag || time ? `<div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">${time ? `<div class="space-y-1">${time}</div>` : ""}${tag}</div>` : ""}
         ${isLive ? doctorHtml(view) : ""}
-        ${isLive && isOneService ? updatedLine([chosen], view) : ""}
-        ${isLive && f.note ? `<p class="rounded-xl bg-oro-light px-4 py-3 break-words">${escapeHtml(f.note)}</p>` : ""}
-        ${actionsHtml(view)}`;
-}
-
-// Lets the person say where they are without leaving the panel. The time to leave depends on it.
-function placeHtml({ state, isOneService, t, x }) {
-    if (!isOneService) return "";
-    const { origin } = state;
-    const picked = origin?.kind === "barangay" ? origin.label : "";
-    return `
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <label for="details-origin" class="font-semibold text-pine">${hasPoint(origin) ? t.from : x.where}</label>
-            <select id="details-origin" data-key="origin" class="field min-w-0 flex-1 basis-36 sm:max-w-[260px]">
-                <option value="">${origin?.kind === "gps" ? t.yourLocation : t.pick}</option>${placeOptions(picked, state.lang)}
-            </select>
-        </div>
-        ${hasPoint(origin) ? "" : `<p class="text-stone-600">${t.placeHint}</p>`}`;
+        ${isLive && f.note ? `<p class="flex gap-2.5 rounded-xl bg-oro-light px-3.5 py-3">${icon("info", "h-6 w-6 text-oro-dark")}<span class="min-w-0 break-words">${escapeHtml(f.note)}</span></p>` : ""}
+        ${isLive && isOneService ? updatedLine([chosen], view) : ""}`;
 }
 
 function distanceText(km, { f, state, t }) {
     if (!hasPoint(state.origin)) return t.fromPlace(formatKm(km), f.shortName);
-    return state.origin.kind === "gps" ? t.fromYou(formatKm(km)) : t.fromPlace(formatKm(km), state.origin.label);
+    return t.fromYou(formatKm(km));
 }
 
 function otherPlaceRow({ facility, status, km }, view) {
@@ -175,7 +193,7 @@ function otherPlaceRow({ facility, status, km }, view) {
     const id = escapeHtml(facility.id);
     const where = [distanceText(km, view), facility.type === "Private" ? t.fees : ""].filter(Boolean).join(" · ");
     return `
-        <li class="flex items-center justify-between gap-4 rounded-xl bg-white p-4">
+        <li class="flex items-center justify-between gap-4 rounded-xl bg-paper p-4">
             <div class="min-w-0">
                 <p class="font-semibold leading-snug">${escapeHtml(facility.name)}</p>
                 <div class="mt-1">${stateTag(status, state.lang)}</div>
@@ -195,8 +213,8 @@ function otherPlacesHtml(view) {
     });
     if (!places.length) return "";
     return `
-        <div class="space-y-3 rounded-2xl bg-pine-light p-4">
-            ${heading(t.elsewhere)}
+        <div class="space-y-3">
+            ${heading(t.elsewhere, "pin")}
             <ul class="space-y-3">${places.map((place) => otherPlaceRow(place, view)).join("")}</ul>
         </div>`;
 }
@@ -205,9 +223,9 @@ function bringHtml({ state }) {
     const bring = bringFor(state.service, state.lang);
     if (!bring) return "";
     return `
-        ${heading(bring.title)}
-        <ul class="list-disc space-y-1.5 pl-5 marker:text-pine">${bring.items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
-        <p class="text-stone-600">${escapeHtml(bring.confirm)}</p>`;
+        ${heading(bring.title, "bag")}
+        <ul class="grid gap-x-5 gap-y-3 sm:grid-cols-2">${bring.items.map((item) => `<li class="flex gap-2.5">${icon("check", "mt-0.5 h-5 w-5 text-oro-dark")}<span class="min-w-0">${escapeHtml(item)}</span></li>`).join("")}</ul>
+        <p class="border-t border-stoneborder pt-3 text-[15px] text-stone-600">${escapeHtml(bring.confirm)}</p>`;
 }
 
 function serviceRow(row, { state, t }) {
@@ -242,20 +260,12 @@ function updatedLine(rows, { state, t }) {
 }
 
 function servicesHtml(view) {
-    const { f, facilities, state, isOneService, t } = view;
+    const { f, state, isOneService, t } = view;
     const rows = offeredServices(f, "all");
-    if (!rows.length) return "";
-    if (isOneService) {
-        const hasOthers = facilities.some((other) => other !== f && offers(other, state.service));
-        return `
-        <div class="grid gap-3">
-            ${hasOthers ? `<button type="button" data-key="places" data-action="places" class="btn">${escapeHtml(t.otherPlaces(serviceLabel(state.service, state.lang)))}</button>` : ""}
-            <button type="button" data-key="all" data-action="all" class="btn">${escapeHtml(t.allHere(f.shortName))}</button>
-        </div>`;
-    }
+    if (!rows.length || isOneService) return "";
     const hasTime = hasAnswer(state) && rows.some((row) => row.cutoff && row.today !== "unavailable" && !isClosed(row.cutoff));
     return `
-        ${heading(t.services)}
+        ${heading(t.services, "list")}
         <div>
             ${hasTime ? `<p class="pr-7 text-right text-stone-600">${t.cutoff}</p>` : ""}
             <ul class="divide-y divide-stoneborder">${rows.map((row) => serviceRow(row, view)).join("")}</ul>
@@ -263,11 +273,8 @@ function servicesHtml(view) {
         ${updatedLine(rows, view)}`;
 }
 
-const phoneLink = ({ tel, phone, name }) =>
-    `<a href="tel:${escapeHtml(tel)}" data-key="tel-${escapeHtml(tel)}" class="${LINK_CLASS}">${escapeHtml(name ? `${name}: ${phone}` : phone)}</a>`;
-
 const webLink = (url, label, t) =>
-    `<a href="${escapeHtml(url)}" data-key="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="${LINK_CLASS}">${escapeHtml(label)}<span class="sr-only"> (${t.newTab})</span></a>`;
+    `<a href="${escapeHtml(url)}" data-key="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="${ROW_CLASS}"><span class="min-w-0 flex-1">${escapeHtml(label)}<span class="sr-only"> (${t.newTab})</span></span>${icon("out", "h-5 w-5")}</a>`;
 
 function siteLabel(link, { f, state, t }) {
     if (link.kind === "service") return t.serviceAt(serviceLabel(state.service, state.lang), f.shortName);
@@ -275,29 +282,38 @@ function siteLabel(link, { f, state, t }) {
     return /hospital|medical center/i.test(f.name) ? t.hospitalSite : t.officialSite;
 }
 
-function contactHtml(view) {
+// How to book, and the pages to do it on
+function bookingHtml(view) {
     const { f, state, t } = view;
     const booking = f.booking || {};
     const how = { call: t.byCall, walkin: t.byWalkin }[booking.method] || t.byUnknown;
-    const phones = [callTarget(f), ...(booking.morePhones || [])].filter(Boolean).map(phoneLink);
     const site = resolveBookingLink(booking, state.service);
     const links = [
         site && webLink(site.url, siteLabel(site, view), t),
+        booking.website && booking.website !== site?.url && webLink(booking.website, siteLabel({ kind: "website" }, view), t),
         booking.facebook && booking.facebook !== site?.url && webLink(booking.facebook, "Facebook", t),
     ].filter(Boolean);
-    const row = (items) => (items.length ? `<div class="flex flex-wrap gap-x-6">${items.join("")}</div>` : "");
     return `
-        ${heading(t.contact)}
-        <p>${how}${f.tel ? "" : ` ${t.noNumber}`}</p>
-        <div>${row(phones)}${row(links)}</div>
-        <p>${escapeHtml(f.landmark)}</p>
-        ${f.services.some((service) => /\bER\b/.test(service)) ? `<p class="font-semibold text-pine">${t.er}</p>` : ""}`;
+        ${heading(t.booking, "calendar")}
+        <p>${how}</p>
+        ${links.length ? `<div class="divide-y divide-stoneborder border-t border-stoneborder">${links.join("")}</div>` : ""}`;
 }
 
-const saveHtml = ({ t }) => `<button type="button" data-key="save" data-action="save" class="btn-quiet -ml-2 sm:-ml-3">${t.save}</button>`;
+// Everything else, as one quiet list
+function moreHtml({ f, facilities, state, isOneService, t }) {
+    const row = (action, label) => `<button type="button" data-key="${action}" data-action="${action}" class="${ROW_CLASS}"><span class="min-w-0 flex-1">${escapeHtml(label)}</span>${chevron("h-4 w-4")}</button>`;
+    const hasOthers = facilities.some((other) => other !== f && offers(other, state.service));
+    return `
+        <div class="-my-2 divide-y divide-stoneborder">
+            ${isOneService && hasOthers ? row("places", t.otherPlaces(serviceLabel(state.service, state.lang))) : ""}
+            ${isOneService ? row("all", t.allHere(f.shortName)) : ""}
+            ${row("save", t.save)}
+        </div>`;
+}
 
-const BODY_PARTS = { visit: visitHtml, place: placeHtml, others: otherPlacesHtml, bring: bringHtml, services: servicesHtml, contact: contactHtml, save: saveHtml };
-const PARTS = { header: headerHtml, ...BODY_PARTS };
+// In the order people ask: can I go, where is it, what do I bring, how do I book, and then the rest
+const BODY_PARTS = { visit: visitHtml, others: otherPlacesHtml, place: placeHtml, bring: bringHtml, services: servicesHtml, booking: bookingHtml, more: moreHtml };
+const PARTS = { header: headerHtml, ...BODY_PARTS, actions: actionsHtml };
 
 // Everything the builders need for one facility. service = show only that one, whatever is chosen on the page.
 function createView(f, facilities, pageState, service) {
@@ -320,14 +336,15 @@ export function buildDetails(f, facilities, state, service = null) {
 }
 
 const SHELL = `
-    <header data-part="header" class="flex shrink-0 items-start justify-between gap-4 border-b border-stoneborder px-5 py-4 sm:px-7"></header>
-    <div data-scroller class="flex min-h-0 flex-auto flex-col gap-9 overflow-y-auto overscroll-contain px-5 pt-6 pb-10 sm:px-7">
-        ${Object.keys(BODY_PARTS).map((name) => `<section data-part="${name}" class="shrink-0 space-y-3 empty:hidden"></section>`).join("")}
-    </div>`;
+    <header data-part="header" class="flex shrink-0 items-start justify-between gap-4 border-b border-stoneborder bg-white px-5 py-4 sm:px-6"></header>
+    <div data-scroller class="flex min-h-0 flex-auto flex-col gap-3.5 overflow-y-auto overscroll-contain bg-paper p-3.5 sm:p-5">
+        ${Object.keys(BODY_PARTS).map((name) => `<section data-part="${name}" class="shrink-0 space-y-3.5 rounded-2xl border border-stoneborder bg-white p-4 empty:hidden sm:p-5"></section>`).join("")}
+    </div>
+    <footer data-part="actions" class="shrink-0 border-t border-stoneborder bg-white px-3.5 py-3 sm:px-5"></footer>`;
 
 // dialog is an empty <dialog aria-labelledby="details-title">. The callbacks get a facility id, and the one service
-// shown here or null. onShowPlaces gets only the service. onOrigin gets a barangay or null, like in service-panel.js.
-export function createFacilityDetails(dialog, { getState, getFacilities, onDirections, onShowOther, onShowPlaces, onOrigin, onSave }) {
+// shown here or null. onShowPlaces gets only the service.
+export function createFacilityDetails(dialog, { getState, getFacilities, onDirections, onShowOther, onShowPlaces, onSave }) {
     let openId = null;
     let openService = null;
     let opener = null;
@@ -397,11 +414,6 @@ export function createFacilityDetails(dialog, { getState, getFacilities, onDirec
         if (e.target === dialog) return dialog.close();
         const button = e.target.closest("[data-action]");
         if (button) actions[button.dataset.action](button);
-    });
-
-    dialog.addEventListener("change", (e) => {
-        if (e.target.dataset.key !== "origin") return;
-        onOrigin(originNamed(e.target.value));
     });
 
     // Also runs after Esc. This event comes a moment after close(), so by now onShowOther may have opened another

@@ -70,7 +70,20 @@ export function visitOrder(points) {
 }
 
 const LAND = CITY_DETAIL.map((p) => project(...p));
-const RIVERS = RIVER.map((line) => line.map((p) => project(...p)));
+const RIVER_HALF = 0.8;
+
+// One long shape per river. Drawing it piece by piece took most of the time of every frame.
+function toRibbon(line, half) {
+    const sides = line.map((p, i) => {
+        const [a, b] = [line[Math.max(0, i - 1)], line[Math.min(line.length - 1, i + 1)]];
+        const long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+        return [(-(b[1] - a[1]) / long) * half, ((b[0] - a[0]) / long) * half];
+    });
+    const left = line.map((p, i) => [p[0] + sides[i][0], p[1] + sides[i][1]]);
+    const right = line.map((p, i) => [p[0] - sides[i][0], p[1] - sides[i][1]]);
+    return [...left, ...right.reverse()];
+}
+const RIVERS = RIVER.map((line) => toRibbon(line.map((p) => project(...p)), RIVER_HALF));
 const COLORS = { sea: "#BDE8D8", land: "#F7FDFA", coast: "#0E5A47", river: "#8FD8BF", grid: "#D3ECE2", path: "#F5B27E", oro: "#F0802B", pine: "#0E5A47" };
 const MARKER = `<svg xmlns="http://www.w3.org/2000/svg" width="298" height="354" viewBox="26 12 149 177"><path fill="#fff" stroke="#fff" stroke-width="30" stroke-linejoin="round" d="M108 24.500A60 60 0 0 0 40 84C40 124 82 148 100 172C118 148 160 124 160 84C160 50 138 26 108 24.500Z"/><path fill="none" stroke="#2FA67C" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" d="M108 24.500A60 60 0 0 0 40 84C40 124 82 148 100 176C118 148 160 124 160 84H138L126 106L109 62L98 84H82"/><path fill="#F0802B" stroke="#F0802B" stroke-width="4" stroke-linejoin="round" d="M143 20h12v13h13v12h-13v13h-12V45h-13V33h13Z"/></svg>`;
 const PAUSE_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M2 1h3v10H2zM7 1h3v10H7z"/></svg>`;
@@ -131,6 +144,10 @@ export function planTrip(points, focus) {
 }
 
 const TURN_MS = 3500;
+const MAX_DOTS = 1.3e6;
+const SLOW_FRAME = 0.04; // seconds, so under 25 pictures a second
+const SLOW_COUNT = 15;
+const MAX_STEP = 0.5; // seconds. A slow computer skips ahead, so the trip never turns into slow motion.
 
 // For phones: one tilted view, as close as it can be with every pin inside the free part of the hero.
 // Returns the camera and the free part, moved so that the pins are in the middle.
@@ -212,16 +229,28 @@ function clipNear(seen) {
     return kept;
 }
 
-function createPainter(g, lens) {
+function createPainter(g, lens, { width, height }) {
     const { see, toScreen, zoom } = lens;
-    function area(points, fill, stroke) {
+    // Most of the grid is past the edges, and leaving that out saves a lot of time
+    const isOutside = (spots) =>
+        spots.every(([x]) => x < 0) || spots.every(([x]) => x > width) || spots.every(([, y]) => y < 0) || spots.every(([, y]) => y > height);
+    function trace(points) {
         const shape = clipNear(points.map(see));
         if (shape.length < 3) return;
-        g.beginPath();
-        shape.forEach((p, i) => g[i ? "lineTo" : "moveTo"](...toScreen(p)));
+        const spots = shape.map(toScreen);
+        if (isOutside(spots)) return;
+        spots.forEach((spot, i) => g[i ? "lineTo" : "moveTo"](...spot));
         g.closePath();
+    }
+    // Everything of one color goes to the screen in one step. Hundreds of small steps are slow on wide screens.
+    function fillAll(fill, traceAll) {
+        g.beginPath();
+        traceAll();
         g.fillStyle = fill;
         g.fill();
+    }
+    function area(points, fill, stroke) {
+        fillAll(fill, () => trace(points));
         if (!stroke) return;
         g.strokeStyle = stroke;
         g.lineWidth = 2;
@@ -229,20 +258,33 @@ function createPainter(g, lens) {
     }
     return {
         area,
-        strip(a, b, half, fill) {
-            const long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-            const x = (-(b[1] - a[1]) / long) * half;
-            const y = ((b[0] - a[0]) / long) * half;
-            area([[a[0] + x, a[1] + y], [b[0] + x, b[1] + y], [b[0] - x, b[1] - y], [a[0] - x, a[1] - y]], fill);
+        // From high up the strips are thinner than a dot. Plain lines look the same there and are many times faster.
+        strips(lines, half, fill, distance) {
+            const wide = (2 * half * zoom) / distance;
+            if (wide < 1.1) {
+                g.beginPath();
+                for (const [a, b] of lines) {
+                    const ends = clipNear([see(a), see(b)]);
+                    const spots = ends.map(toScreen);
+                    if (spots.length < 2 || isOutside(spots)) continue;
+                    g.moveTo(...spots[0]);
+                    g.lineTo(...spots[1]);
+                }
+                g.strokeStyle = fill;
+                g.lineWidth = wide;
+                return g.stroke();
+            }
+            fillAll(fill, () => lines.forEach((line) => trace(toRibbon(line, half))));
         },
-        disc(point, radius, fill) {
-            const seen = see(point);
-            if (seen[2] < NEAR) return;
-            const size = (zoom * radius) / seen[2];
-            g.beginPath();
-            g.ellipse(...toScreen(seen), size, size * Math.max(0.12, lens.eyeZ / Math.hypot(...seen)), 0, 0, FULL_TURN);
-            g.fillStyle = fill;
-            g.fill();
+        discs(points, radius, fill) {
+            fillAll(fill, () => points.forEach((point) => {
+                const seen = see(point);
+                if (seen[2] < NEAR) return;
+                const size = (zoom * radius) / seen[2];
+                const [x, y] = toScreen(seen);
+                g.moveTo(x + size, y);
+                g.ellipse(x, y, size, size * Math.max(0.12, lens.eyeZ / Math.hypot(...seen)), 0, 0, FULL_TURN);
+            }));
         },
     };
 }
@@ -257,13 +299,16 @@ function drawGrid(g, painter, camera, size, lens) {
     const count = Math.ceil(reach / GRID_STEP);
     const midX = Math.round(camera.x / GRID_STEP);
     const midY = Math.round(camera.y / GRID_STEP);
-    for (let i = -count; i <= count; i++) {
-        const x = (midX + i) * GRID_STEP;
-        const y = (midY + i) * GRID_STEP;
-        g.globalAlpha = (midX + i) % 2 ? inBetween : 1;
-        if (g.globalAlpha) painter.strip([x, camera.y - reach], [x, camera.y + reach], half, COLORS.grid);
-        g.globalAlpha = (midY + i) % 2 ? inBetween : 1;
-        if (g.globalAlpha) painter.strip([camera.x - reach, y], [camera.x + reach, y], half, COLORS.grid);
+    const steps = Array.from({ length: 2 * count + 1 }, (_, i) => i - count);
+    const across = (n) => [[n * GRID_STEP, camera.y - reach], [n * GRID_STEP, camera.y + reach]];
+    const along = (n) => [[camera.x - reach, n * GRID_STEP], [camera.x + reach, n * GRID_STEP]];
+    for (const [middle, line] of [[midX, across], [midY, along]]) {
+        const all = steps.map((i) => middle + i);
+        g.globalAlpha = 1;
+        painter.strips(all.filter((n) => n % 2 === 0).map(line), half, COLORS.grid, camera.distance);
+        if (!inBetween) continue;
+        g.globalAlpha = inBetween;
+        painter.strips(all.filter((n) => n % 2 !== 0).map(line), half, COLORS.grid, camera.distance);
     }
     g.globalAlpha = 1;
 }
@@ -294,24 +339,21 @@ function drawSky(g, { horizon, lowness }, { width, height }) {
     g.globalAlpha = 1;
 }
 
-function drawGround(g, painter, camera, size, lens, stops) {
+function drawGround(g, painter, camera, size, lens, stops, hasGrid = true) {
     g.fillStyle = COLORS.sea;
     g.fillRect(0, 0, size.width, size.height);
     painter.area(LAND, COLORS.land, COLORS.coast);
-    drawGrid(g, painter, camera, size, lens);
-    for (const line of RIVERS) {
-        for (let i = 1; i < line.length; i++) {
-            painter.strip(line[i - 1], line[i], 0.8, COLORS.river);
-            painter.disc(line[i], 0.8, COLORS.river);
-        }
-    }
+    if (hasGrid) drawGrid(g, painter, camera, size, lens);
+    for (const river of RIVERS) painter.area(river, COLORS.river);
+    const path = [];
     for (let i = 1; i < stops.length; i++) {
         const [a, b] = [stops[i - 1].point, stops[i].point];
         const dots = Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.1);
         for (let n = 1; n < dots; n++) {
-            painter.disc([mix(a[0], b[0], n / dots), mix(a[1], b[1], n / dots)], mix(0.24, 0.13, lens.lowness), COLORS.path);
+            path.push([mix(a[0], b[0], n / dots), mix(a[1], b[1], n / dots)]);
         }
     }
+    painter.discs(path, mix(0.24, 0.13, lens.lowness), COLORS.path);
 }
 
 function drawRing(g, x, y, size, flatness, alpha) {
@@ -351,7 +393,7 @@ function drawPin(g, logo, lens, focus, { index, seen }, camera, seconds) {
     const tall = size * squash;
     const wide = size * 0.84 * (2 - squash);
     const above = (1 - fallen * fallen) * (y + size);
-    if (logo.complete) g.drawImage(logo, x - wide / 2, y - above - tall * 0.95, wide, tall);
+    if (logo.width) g.drawImage(logo, x - wide / 2, y - above - tall * 0.95, wide, tall);
     g.globalAlpha = 1;
     return isStop ? { x, y: y - tall - 12 } : null;
 }
@@ -379,15 +421,18 @@ export function createCityMap(facilities) {
     const stops = visitOrder(places.map(pointOf)).map((i) => ({ id: places[i].id, point: pointOf(places[i]), name: places[i].shortName || places[i].name }));
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
     const phone = window.matchMedia("(max-width: 767px)"); // the same width as in styles.css
-    const logo = new Image();
-    logo.src = `data:image/svg+xml;utf8,${encodeURIComponent(MARKER)}`;
+    // Kept as a ready picture, because Firefox works an SVG out again each time it is drawn
+    const logo = document.createElement("canvas");
+    logo.width = 0;
+    const logoSource = new Image();
+    logoSource.src = `data:image/svg+xml;utf8,${encodeURIComponent(MARKER)}`;
 
     const el = document.createElement("div");
     el.className = "city-map";
     el.setAttribute("role", "img");
     el.innerHTML = `<canvas></canvas>${stops.map(() => `<span class="city-pin">${MARKER}</span>`).join("")}`;
     const [canvas, ...pins] = el.children;
-    const g = canvas.getContext("2d");
+    const g = canvas.getContext("2d", { alpha: false });
     const pauseButton = document.createElement("button");
     pauseButton.type = "button";
     pauseButton.className = "city-pause";
@@ -401,7 +446,10 @@ export function createCityMap(facilities) {
     let lang = "en";
     let seconds = 0;
     let lastFrame = null;
+    let savings = 0; // 0 = full detail, 1 = less sharp, 2 = also without the grid. Goes up on a computer that cannot keep up.
+    let slowFrames = 0;
     let isPaused = false;
+    let hasPressedPlay = false; // someone who asked their device for less motion can still choose to watch the map
     let frame = 0;
     let turnTimer = 0;
     let turnIndex = 0;
@@ -418,21 +466,24 @@ export function createCityMap(facilities) {
         }
         focus = { left, top, width: slot.offsetWidth, height: slot.offsetHeight };
         trip = planTrip(stops.map(({ point }) => point), focus);
-        const sharpness = Math.min(2, window.devicePixelRatio || 1);
+        // A wide, sharp screen has more dots than a laptop can fill 60 times a second
+        const sharpness = Math.min(2, window.devicePixelRatio || 1, Math.max(1, Math.sqrt(MAX_DOTS / (size.width * size.height)))) * (savings ? 0.7 : 1);
         canvas.width = Math.round(size.width * sharpness);
         canvas.height = Math.round(size.height * sharpness);
         g.setTransform(sharpness, 0, 0, sharpness, 0, 0);
         draw();
     }
 
+    const isCalm = () => calm.matches && !hasPressedPlay && !phone.matches;
+
     function draw() {
         if (!trip) return;
         if (phone.matches) return drawPhone();
         // Without movement: the tilted city with every pin down
-        const time = calm.matches ? trip.moves[0].seconds - 0.01 : seconds;
+        const time = isCalm() ? trip.moves[0].seconds - 0.01 : seconds;
         const camera = cameraAt(trip, time);
         const lens = createLens(camera, focus);
-        drawGround(g, createPainter(g, lens), camera, size, lens, stops);
+        drawGround(g, createPainter(g, lens, size), camera, size, lens, stops, savings < 2);
         drawSky(g, lens, size);
 
         let label = null;
@@ -447,7 +498,7 @@ export function createCityMap(facilities) {
     function drawPhone() {
         const view = phoneView(stops.map(({ point }) => point), focus);
         const lens = createLens(view.camera, view.focus);
-        drawGround(g, createPainter(g, lens), view.camera, size, lens, stops);
+        drawGround(g, createPainter(g, lens, size), view.camera, size, lens, stops);
         // Only the shadows are drawn here. The pins are page elements, so that one can float without drawing the map again.
         g.fillStyle = "rgba(12,42,34,0.22)";
         stops.forEach(({ point }, index) => {
@@ -481,10 +532,23 @@ export function createCityMap(facilities) {
         return hero.contains(document.elementFromPoint(box.left + focus.left + focus.width / 2, box.top + focus.top + focus.height / 3));
     }
 
+    // One slow moment is normal, for example while the page loads, so it takes several in a row
+    function saveWork(frameSeconds) {
+        slowFrames = frameSeconds > SLOW_FRAME ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+        if (slowFrames < SLOW_COUNT || savings === 2) return;
+        savings++;
+        slowFrames = 0;
+        measure();
+    }
+
     function tick(now) {
         // Nobody is looking, so wait and save the battery
         if (isSeen()) {
-            if (lastFrame !== null) seconds += Math.min(0.1, (now - lastFrame) / 1000);
+            if (lastFrame !== null) {
+                const passed = (now - lastFrame) / 1000;
+                seconds += Math.min(MAX_STEP, passed);
+                saveWork(passed);
+            }
             lastFrame = now;
             draw();
         } else lastFrame = null;
@@ -500,25 +564,38 @@ export function createCityMap(facilities) {
             if (!isPaused) turnTimer = setInterval(nextTurn, TURN_MS);
             return draw();
         }
-        if (isPaused || calm.matches) draw();
+        if (isPaused || isCalm()) draw();
         else frame = requestAnimationFrame(tick);
     }
 
     function updateLabels() {
         const x = finderText(lang);
+        const isStill = isPaused || isCalm();
         el.setAttribute("aria-label", x.mapLabel(places.length));
-        pauseButton.setAttribute("aria-label", isPaused ? x.mapPlay : x.mapPause);
-        pauseButton.firstElementChild.innerHTML = isPaused ? PLAY_ICON : PAUSE_ICON;
+        pauseButton.setAttribute("aria-label", isStill ? x.mapPlay : x.mapPause);
+        pauseButton.firstElementChild.innerHTML = isStill ? PLAY_ICON : PAUSE_ICON;
+    }
+
+    function refresh() {
+        updateLabels();
+        updateMotion();
     }
 
     pauseButton.addEventListener("click", () => {
-        isPaused = !isPaused;
-        updateLabels();
-        updateMotion();
+        if (isCalm()) {
+            hasPressedPlay = true;
+            isPaused = false;
+        } else isPaused = !isPaused;
+        refresh();
     });
-    calm.addEventListener("change", updateMotion);
-    phone.addEventListener("change", updateMotion);
-    logo.addEventListener("load", draw);
+    calm.addEventListener("change", refresh);
+    phone.addEventListener("change", refresh);
+    logoSource.addEventListener("load", () => {
+        logo.width = logoSource.width;
+        logo.height = logoSource.height;
+        logo.getContext("2d").drawImage(logoSource, 0, 0);
+        draw();
+    });
     // Also runs when the map is first put on the page
     const sizes = new ResizeObserver(measure);
 
@@ -528,13 +605,12 @@ export function createCityMap(facilities) {
             hero = newHero;
             slot = hero.querySelector("#hero-map");
             lang = newLang;
-            updateLabels();
             hero.prepend(el);
             slot.append(pauseButton);
             sizes.disconnect();
             sizes.observe(el);
             sizes.observe(slot);
-            updateMotion();
+            refresh();
         },
     };
 }

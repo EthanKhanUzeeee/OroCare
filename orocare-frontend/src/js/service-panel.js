@@ -5,28 +5,28 @@ import { escapeHtml } from "./escape-html.js";
 import { currentCopy, DIALOG_CLASS } from "./facility-details.js";
 import { finderText } from "./finder-text.js";
 import { hasPoint } from "./geo.js";
+import { isLocating, locationWords } from "./nearby-section.js";
 import { bestMatch, hasAnswer, isClosed, liveNotice, offeredServices, offers, serviceLabel, stateTag, timeBox, whereLine } from "./patientView.js";
-import { originNamed, placeOptions } from "./place-options.js";
 import { groupOf, orderPlaces, tripMinutes } from "./recommend.js";
 import { serviceArt } from "./service-art.js";
 import { doctorToday, serviceStatus } from "./service-status.js";
 
 // Bisaya and Filipino are drafts for a native speaker to check.
-// New here: from, hint, canGo, callFirst, closed. The rest keeps wording used elsewhere on the page.
+// New here: hint, canGo, callFirst, closed. The rest keeps wording used elsewhere on the page.
 const TEXT = {
     en: {
-        close: "Close", noDoctor: "No doctor today", pick: "Barangay", yourLocation: "Your location",
-        from: "From", hint: "Choose your barangay to see distance and when to leave.",
+        close: "Close", noDoctor: "No doctor today",
+        hint: "Share your location to see distance and when to leave.",
         canGo: "Can go now", callFirst: "Call first", closed: "Too late or not available",
     },
     bis: {
-        close: "Isira", noDoctor: "Walay doktor karon", pick: "Barangay", yourLocation: "Imong lokasyon",
-        from: "Gikan sa", hint: "Pilia ang imong barangay aron makita ang gilay-on ug kanus-a molakaw.",
+        close: "Isira", noDoctor: "Walay doktor karon",
+        hint: "Ipaambit ang imong lokasyon aron makita ang gilay-on ug kanus-a molakaw.",
         canGo: "Pwede nang adtoan karon", callFirst: "Tawag una", closed: "Ulahi na o walay serbisyo",
     },
     fil: {
-        close: "Isara", noDoctor: "Walang doktor ngayon", pick: "Barangay", yourLocation: "Iyong lokasyon",
-        from: "Mula sa", hint: "Piliin ang iyong barangay para makita ang layo at kung kailan aalis.",
+        close: "Isara", noDoctor: "Walang doktor ngayon",
+        hint: "Ibahagi ang iyong lokasyon para makita ang layo at kung kailan aalis.",
         canGo: "Pwede nang puntahan ngayon", callFirst: "Tumawag muna", closed: "Huli na o walang serbisyo",
     },
 };
@@ -51,13 +51,13 @@ function headerHtml({ list, state, t, x }) {
         <button type="button" data-key="close" data-action="close" class="btn-quiet shrink-0">${t.close}</button>`;
 }
 
-const labelHtml = ({ state, t, x }) => (hasPoint(state.origin) ? t.from : x.where);
-const hintHtml = ({ state, t }) => (hasPoint(state.origin) ? "" : t.hint);
-
-function optionsHtml({ state, t }) {
-    const { origin } = state;
-    const picked = origin?.kind === "barangay" ? origin.label : "";
-    return `<option value="">${origin?.kind === "gps" ? t.yourLocation : t.pick}</option>${placeOptions(picked, state.lang)}`;
+// Only until the location is known. After that every row shows its distance.
+function placeHtml({ state, t }) {
+    if (hasPoint(state.origin)) return "";
+    const { button, message } = locationWords(state);
+    return `
+        <button type="button" data-key="locate" data-action="locate" aria-disabled="${isLocating()}" class="btn min-h-[48px] w-full aria-disabled:opacity-60">${button}</button>
+        <p role="status" class="mt-2 ${message ? "font-semibold" : "text-stone-600"}">${escapeHtml(message || t.hint)}</p>`;
 }
 
 function noticeHtml({ state }) {
@@ -124,7 +124,7 @@ function listHtml(view) {
     return [t.canGo, t.callFirst, t.closed].map((title, i) => groupHtml(title, groups[i], view)).join("");
 }
 
-const PARTS = { header: headerHtml, label: labelHtml, options: optionsHtml, hint: hintHtml, notice: noticeHtml, list: listHtml };
+const PARTS = { header: headerHtml, place: placeHtml, notice: noticeHtml, list: listHtml };
 
 // Everything the builders need. The page's search and type filters do not apply here.
 function createView(facilities, state) {
@@ -144,24 +144,17 @@ export function buildServicePanel(facilities, state) {
     return Object.fromEntries(Object.entries(PARTS).map(([name, build]) => [name, build(view).trim()]));
 }
 
-// The select itself is never replaced, only its options, so it keeps the focus after a choice
 const SHELL = `
     <header data-part="header" class="flex shrink-0 items-start justify-between gap-3 border-b border-stoneborder px-4 py-4 sm:px-7"></header>
     <div data-scroller class="flex min-h-0 flex-auto flex-col gap-6 overflow-y-auto overscroll-contain px-4 pt-5 pb-10 sm:px-7">
-        <div class="shrink-0">
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <label data-part="label" for="service-panel-origin" class="font-semibold text-pine"></label>
-                <select id="service-panel-origin" data-part="options" data-key="origin" aria-describedby="service-panel-hint" class="field min-w-0 flex-1 basis-36 sm:max-w-[260px]"></select>
-            </div>
-            <p data-part="hint" id="service-panel-hint" class="mt-2 text-stone-600 empty:hidden"></p>
-        </div>
+        <div data-part="place" class="shrink-0 empty:hidden"></div>
         <div data-part="notice" class="shrink-0 empty:hidden"></div>
         <div data-part="list" class="shrink-0 space-y-8 empty:hidden"></div>
     </div>`;
 
 // dialog is an empty <dialog aria-labelledby="service-panel-title">. onDetails gets a facility id and the service, and opens on top.
-// onOrigin gets { lat, lng, label, kind } or null, and must save it to state.origin.
-export function createServicePanel(dialog, { getState: getPageState, getFacilities, onDetails, onOrigin }) {
+// onLocate() finds the phone's location and refreshes this panel.
+export function createServicePanel(dialog, { getState: getPageState, getFacilities, onDetails, onLocate }) {
     let ownService = null; // set when the panel shows another service than the one chosen on the page
     const getState = () => (ownService ? { ...getPageState(), service: ownService } : getPageState());
     let opener = null;
@@ -209,6 +202,7 @@ export function createServicePanel(dialog, { getState: getPageState, getFaciliti
 
     const actions = {
         close: () => dialog.close(),
+        locate: () => onLocate(),
         details(button) {
             pressedKey = button.dataset.key;
             button.focus({ preventScroll: true }); // Safari does not focus a button that is tapped
@@ -221,12 +215,6 @@ export function createServicePanel(dialog, { getState: getPageState, getFaciliti
         if (e.target === dialog) return dialog.close();
         const button = e.target.closest("[data-action]");
         if (button) actions[button.dataset.action](button);
-    });
-
-    dialog.addEventListener("change", (e) => {
-        if (e.target.dataset.key !== "origin") return;
-        onOrigin(originNamed(e.target.value));
-        refresh();
     });
 
     // Another dialog closed on top of this one. The browser cannot give the focus back to a row that was redrawn

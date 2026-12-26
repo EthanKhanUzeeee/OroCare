@@ -1,5 +1,4 @@
 import "../css/styles.css";
-import "../css/place-picker.css";
 import { initialFacilities } from "../data/facilities.js";
 import { createCityMap } from "./city-map.js";
 import { onEachMinute } from "./clock.js";
@@ -7,9 +6,8 @@ import { createComparison, renderCompareView } from "./compare-view.js";
 import { escapeHtml } from "./escape-html.js";
 import { distanceKm, hasPoint } from "./geo.js";
 import { createFacilityDetails } from "./facility-details.js";
-import { cancelLocate } from "./nearby-section.js";
+import { findLocation } from "./nearby-section.js";
 import { downloadSummary, renderPatientView } from "./patientView.js";
-import { createPlacePicker } from "./place-picker.js";
 import { renderPlanView } from "./plan-view.js";
 import { setupPrivacyNotice } from "./privacy-notice.js";
 import { createRouteMap } from "./route-map.js";
@@ -43,7 +41,7 @@ const state = {
     travelMins: null, // null = the person has not said how long their trip is
     travelOther: false, // true when they chose to type the minutes
     travelCustom: "", // what is typed in the custom minutes box
-    origin: null, // where the trip starts: the phone's location or a barangay. Never saved.
+    origin: null, // where the trip starts: the phone's location. Never saved.
     comparison: null, // set while the compare screen is open
     planning: false, // true while "Plan my visit" is open
     plan: null, // the answers and the plan. Kept until the page is closed, never saved.
@@ -75,7 +73,6 @@ const details = createFacilityDetails(document.getElementById("facility-details"
     onDirections: openDirections,
     onShowOther: (id, service) => details.open(id, service),
     onShowPlaces: (service) => servicePanel.open(service),
-    onOrigin: changeOrigin,
     onSave: (id, service) => downloadSummary(facilities.find((f) => f.id === id), service ? { ...state, service } : state),
 });
 
@@ -83,12 +80,11 @@ const servicePanel = createServicePanel(document.getElementById("service-panel")
     getState: () => state,
     getFacilities: () => facilities,
     onDetails: (id, service) => details.open(id, service),
-    onOrigin: changeOrigin,
+    onLocate: () => findLocation(state, changeOrigin),
 });
 
-// A barangay picked inside a panel
+// A location found from inside a panel or the plan
 function changeOrigin(origin) {
-    cancelLocate();
     state.origin = origin;
     refreshTimes();
 }
@@ -118,11 +114,6 @@ const routeMap = createRouteMap(document.getElementById("route-map"), {
     },
 });
 
-const placePicker = createPlacePicker(document.getElementById("place-picker"), {
-    getLang: () => state.lang,
-    getFacilities: () => facilities,
-});
-
 function updateTabs() {
     const isPatient = state.view === "patient";
     patientSection.classList.toggle("hidden", !isPatient);
@@ -139,17 +130,14 @@ function updateTabs() {
 function render() {
     updateTabs();
 
-    if (state.planning) refreshScreen = renderPlanView(patientSection, facilities, state, closePlan);
+    if (state.planning) refreshScreen = renderPlanView(patientSection, facilities, state, { onClose: closePlan, onLocate: () => findLocation(state, changeOrigin) });
     else if (state.comparison) refreshScreen = renderCompareView(patientSection, facilities, state, closeCompare);
     else refreshScreen = renderPatient();
 }
 
 function openPlan() {
     // Start with what the person already chose on the page
-    if (!state.plan) {
-        state.plan = createPlan(STOPS.filter((stop) => stop === state.service));
-        if (state.origin?.kind === "barangay") state.plan.barangay = state.origin.label;
-    }
+    if (!state.plan) state.plan = createPlan(STOPS.filter((stop) => stop === state.service));
     state.planning = true;
     render();
     window.scrollTo(0, 0);
@@ -202,7 +190,6 @@ function renderPatient() {
         state.origin = origin;
         refreshTimes();
         },
-        onOpenPlaces: (options) => placePicker.open(options),
         onOpenEr: openEr,
         onDetails: (id, service) => details.open(id, service),
         onDirections: openDirections,

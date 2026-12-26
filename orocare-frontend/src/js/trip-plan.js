@@ -1,19 +1,21 @@
 // "Plan my visit": turns the patient's answers and the live statuses into facts for the planning rules (plan-route.js).
 // No page code here. "now" is always passed in, as minutes since midnight.
-import { BARANGAYS } from "../data/barangays.js";
 import { parseTime } from "./cutoff.js";
 import { distanceKm, estimateMinutes, hasPoint } from "./geo.js";
 import { planRoute } from "./plan-route.js";
 import { manilaDate, realNow, serviceStatus } from "./service-status.js";
 
-export const STOPS = ["consultation", "lab", "refill", "medcert"];
+export const STOPS = ["consultation", "refill", "lab", "medcert"];
 export const STAY_MINUTES = [30, 45, 60, 90, 120];
 export const OTHER_CLINIC = "other"; // the registered clinic is not in the list, or the patient is not sure
 const START = "start";
 
 // null = not answered yet. A question about health or papers never gets an answer the patient did not give.
 export const createPlan = (stops = []) => ({
-    step: 1, stops, barangay: "", leaveAt: null, minutesPerStop: 60,
+    step: 1, stops,
+    spot: null, // where the phone is, { lat, lng }. Never saved.
+    withoutSpot: false, // true when the patient plans without a location. leaveAt is then the time they reach the first place.
+    leaveAt: null, minutesPerStop: 60,
     hasLabRequest: null, hasPrescription: null, waitForResults: null, usesFreeBenefit: null, registeredClinicId: "",
     done: [], // finished stops, oldest first: { stop, facilityId, doneAt }
     result: null,
@@ -24,7 +26,7 @@ export const questionsFor = ({ stops, usesFreeBenefit, done }) => {
     const has = (stop) => stops.includes(stop);
     const canUseBenefit = has("consultation") || has("lab") || has("refill");
     return [
-        "barangay",
+        "spot",
         !done.length && "leaveAt", // already on the way
         "minutesPerStop",
         has("lab") && "hasLabRequest",
@@ -47,6 +49,7 @@ export function parseClock(text) {
 // Questions that still need an answer. leaveAt is in the list when that time has passed.
 export function missingAnswers(plan, now) {
     return questionsFor(plan).filter((name) => {
+        if (name === "spot") return !hasPoint(plan.spot) && !plan.withoutSpot;
         if (name === "leaveAt") return plan.leaveAt !== null && plan.leaveAt < now;
         return plan[name] === null || plan[name] === "";
     });
@@ -76,10 +79,11 @@ export function planTrip(facilities, plan, offers, now) {
     const yes = (name) => asked.includes(name) && plan[name] === true;
     const lastDone = plan.done.at(-1);
     const leaveAt = lastDone ? now : Math.max(plan.leaveAt ?? defaultLeaveAt(now), now);
-    const start = { ...BARANGAYS.find(({ name }) => name === plan.barangay), id: START };
+    const travel = travelTable([{ ...plan.spot, id: START }, ...facilities]);
+    if (!hasPoint(plan.spot) && plan.withoutSpot) travel[START] = Object.fromEntries(facilities.map(({ id }) => [id, 0]));
     const places = facilities.map((facility) => plannerFacility(facility, offers));
 
-    const result = planRoute(places, travelTable([start, ...facilities]), {
+    const result = planRoute(places, travel, {
         date: manilaDate(realNow()),
         stops: plan.stops, originId: START, leaveAt, minutesPerStop: plan.minutesPerStop,
         hasLabRequest: yes("hasLabRequest"), hasPrescription: yes("hasPrescription"), waitForResults: yes("waitForResults"),

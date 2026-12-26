@@ -56,7 +56,7 @@ To try the Staff Desk, sign in with a beta account. They are listed in `backend/
 - If the phrase sounds like an emergency, it shows a button to call 911 and the emergency contacts.
 - See first if a service is confirmed **today**, then how busy it is, the walk-in cutoff and when staff updated it.
 - A crowd level disappears after 2 hours and becomes "Line unknown".
-- Find the nearest suitable places from a location or a barangay, with a map.
+- Find the nearest suitable places from your location, with a map.
 - See "Try another place" when a service is Very Busy, closed or not available today.
 - Check if they will make the cutoff, and compare two trips side by side.
 - Plan one trip with up to four stops with "Plan my visit": which place, in which order, and what has to wait.

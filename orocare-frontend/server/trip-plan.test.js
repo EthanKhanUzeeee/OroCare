@@ -20,7 +20,7 @@ const live = (labToday = "confirmed", labCutoff = "11:00 AM") => withStatus(DIRE
 });
 
 const answered = (changes = {}) => ({
-    ...createPlan(["consultation", "lab", "refill"]), barangay: "Carmen", leaveAt: 480,
+    ...createPlan(["consultation", "lab", "refill"]), spot: HERE, leaveAt: 480,
     hasLabRequest: false, hasPrescription: false, waitForResults: false, usesFreeBenefit: false, ...changes,
 });
 const trip = (plan = answered(), facilities = live(), now = 470) => planTrip(facilities, plan, offers, now);
@@ -57,7 +57,7 @@ test("a clinic that is not in the list is never replaced", () => {
 });
 
 test("shows only the questions that apply", () => {
-    const base = ["barangay", "leaveAt", "minutesPerStop"];
+    const base = ["spot", "leaveAt", "minutesPerStop"];
     const ask = (stops, changes) => questionsFor({ ...createPlan(stops), ...changes });
     assert.deepEqual(ask(["medcert"]), base);
     assert.deepEqual(ask(["lab"]), [...base, "hasLabRequest", "usesFreeBenefit"]);
@@ -75,9 +75,19 @@ test("an old answer to a hidden question does not count", () => {
 });
 
 test("finds missing answers and a time that has passed", () => {
-    assert.deepEqual(missingAnswers(createPlan(["lab"]), 610), ["barangay", "hasLabRequest", "usesFreeBenefit"]);
+    assert.deepEqual(missingAnswers(createPlan(["lab"]), 610), ["spot", "hasLabRequest", "usesFreeBenefit"]);
     assert.deepEqual(missingAnswers(answered(), 470), []);
     assert.deepEqual(missingAnswers(answered(), 481), ["leaveAt"]);
+});
+
+test("someone can plan without a location", () => {
+    const plan = answered({ spot: null, withoutSpot: true });
+    assert.deepEqual(missingAnswers(plan, 470), []);
+    assert.deepEqual(missingAnswers({ ...plan, withoutSpot: false }, 470), ["spot"]);
+    // leaveAt is the time they reach the first place
+    const { today, message } = trip(plan);
+    assert.equal(message, "ready");
+    assert.equal(today[0].arriveAt, 480);
 });
 
 test("the time to leave", () => {

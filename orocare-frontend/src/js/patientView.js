@@ -178,9 +178,9 @@ export const LIVE_NOTICE_CLASS = "empty:hidden mb-3 rounded-xl border-2 border-[
 
 const SERVICES = SERVICE_CATEGORIES.map(({ key }) => key).filter((key) => key !== "all");
 
-// Grid order. The "View all services" tile always sits between these two groups (row 2, column 3).
-const MAIN_SERVICES = ["consultation", "prenatal", "vaccination", "dental", "refill"];
-const EXTRA_SERVICES = ["lab", "medcert", "all"];
+// Grid order. The "View all services" tile comes first (top left), then these. The extra ones show after it is pressed.
+const MAIN_SERVICES = ["consultation", "refill", "lab", "medcert", "vaccination"];
+const EXTRA_SERVICES = ["prenatal", "dental", "all"];
 
 const MORE_LABELS = {
     en: { more: "View all services", less: "Show less" },
@@ -656,8 +656,7 @@ const isFiltered = (state) => state.service !== "all" || state.type !== "all" ||
 function resultsTitle(state) {
     const x = finderText(state.lang);
     const what = state.service === "all" ? x.all : serviceLabel(state.service, state.lang);
-    if (!hasPoint(state.origin)) return x.inCity(what);
-    return state.origin.kind === "gps" ? x.nearYou(what) : x.near(what, state.origin.label);
+    return hasPoint(state.origin) ? x.nearYou(what) : x.inCity(what);
 }
 
 function resultsNote(count, state) {
@@ -750,8 +749,8 @@ export function renderPatientView(container, facilities, state, callbacks) {
                 </form>
 
                 <div role="group" aria-labelledby="finder-title" class="tiles mt-4">
-                    ${MAIN_SERVICES.map((key) => serviceTile(key, state)).join("")}
                     ${moreTile(state)}
+                    ${MAIN_SERVICES.map((key) => serviceTile(key, state)).join("")}
                     <div id="extra-services" class="${state.servicesExpanded ? "contents" : "hidden"}">${EXTRA_SERVICES.map((key) => serviceTile(key, state)).join("")}</div>
                 </div>
 
@@ -999,7 +998,7 @@ export function renderPatientView(container, facilities, state, callbacks) {
         setTravel(parseTripMinutes(customInput.value), customInput.value);
     });
 
-    bindLocation(container, state, callbacks.onOrigin, callbacks.onOpenPlaces);
+    bindLocation(container, state, callbacks.onOrigin);
     $("#btn-plan").addEventListener("click", callbacks.onOpenPlan);
 
     const compareEl = $("#compare-bar");

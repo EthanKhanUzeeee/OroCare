@@ -14,9 +14,8 @@ const MAP_TEXT = {
         summary: (km, min) => `Estimate: about ${km} km, around ${min} min by car`,
         noOrigin: "Share your location to see the way there.", useLocation: "Use my location", here: "My location",
         locating: "Finding your location...",
-        denied: "Location is turned off for this site. Close this map and choose your barangay instead.",
-        unavailable: "We could not find your location. Close this map and choose your barangay instead.",
-        fromMiddle: (name) => `The way starts from the middle of ${name}.`,
+        denied: "Location is turned off for this site. You can still tap Start in Google Maps.",
+        unavailable: "We could not find your location. You can still tap Start in Google Maps.",
         google: "Start in Google Maps", newTab: "opens in a new tab", call: "Call",
     },
     bis: {
@@ -25,9 +24,8 @@ const MAP_TEXT = {
         summary: (km, min) => `Banabana: mga ${km} km, mga ${min} min kung mag-sakyanan`,
         noOrigin: "Ipaambit ang imong lokasyon aron makita ang dalan.", useLocation: "Gamita ang akong lokasyon", here: "Akong lokasyon",
         locating: "Gipangita ang imong lokasyon...",
-        denied: "Wala gitugotan ang lokasyon para ani nga site. Isira kini nga mapa ug pilia ang imong barangay.",
-        unavailable: "Wala namo makit-i ang imong lokasyon. Isira kini nga mapa ug pilia ang imong barangay.",
-        fromMiddle: (name) => `Ang dalan magsugod sa tunga sa ${name}.`,
+        denied: "Wala gitugotan ang lokasyon para ani nga site. Pwede gihapon nimo pinduton ang Sugdi sa Google Maps.",
+        unavailable: "Wala namo makit-i ang imong lokasyon. Pwede gihapon nimo pinduton ang Sugdi sa Google Maps.",
         google: "Sugdi sa Google Maps", newTab: "moabli sa bag-ong tab", call: "Tawag",
     },
     fil: {
@@ -36,9 +34,8 @@ const MAP_TEXT = {
         summary: (km, min) => `Tantiya: mga ${km} km, mga ${min} min kung sasakyan`,
         noOrigin: "Ibahagi ang iyong lokasyon para makita ang daan.", useLocation: "Gamitin ang lokasyon ko", here: "Lokasyon ko",
         locating: "Hinahanap ang iyong lokasyon...",
-        denied: "Hindi pinayagan ang lokasyon para sa site na ito. Isara ang mapang ito at piliin ang iyong barangay.",
-        unavailable: "Hindi namin mahanap ang iyong lokasyon. Isara ang mapang ito at piliin ang iyong barangay.",
-        fromMiddle: (name) => `Nagsisimula ang daan sa gitna ng ${name}.`,
+        denied: "Hindi pinayagan ang lokasyon para sa site na ito. Pwede mo pa ring pindutin ang Simulan sa Google Maps.",
+        unavailable: "Hindi namin mahanap ang iyong lokasyon. Pwede mo pa ring pindutin ang Simulan sa Google Maps.",
         google: "Simulan sa Google Maps", newTab: "magbubukas sa bagong tab", call: "Tawagan",
     },
 };
@@ -121,7 +118,6 @@ export function createRouteMap(dialogElement, { getLang, getOrigin, onOrigin }) 
 
         const hadFocus = part("actions").contains(document.activeElement);
         part("actions").innerHTML = `
-            ${origin?.kind === "barangay" ? `<p class="text-base text-stone-700">${escapeHtml(x.fromMiddle(origin.label))}</p>` : ""}
             ${phase === "ready" ? "" : `<button type="button" data-route-locate aria-disabled="${phase === "locating"}" class="${MAIN_BUTTON}">${x.useLocation}</button>`}
             <div class="grid gap-2 sm:grid-flow-col sm:auto-cols-fr">
                 <a href="${escapeHtml(googleMapsUrl(f, origin))}" target="_blank" rel="noopener" class="${phase === "ready" ? MAIN_BUTTON : SECOND_BUTTON}"><span>${x.google} <span class="sr-only">(${x.newTab})</span></span></a>

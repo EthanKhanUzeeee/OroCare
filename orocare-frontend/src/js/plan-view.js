@@ -3,8 +3,10 @@
 import { nowMinutes } from "./clock.js";
 import { formatTime } from "./cutoff.js";
 import { escapeHtml } from "./escape-html.js";
+import { hasPoint } from "./geo.js";
+import { showMyLocation } from "./my-location.js";
+import { isLocating, locationWords } from "./nearby-section.js";
 import { bringFor, callTarget, hasAnswer, LIVE_NOTICE_CLASS, liveNotice, offers, serviceLabel, showNotice, todayLine } from "./patientView.js";
-import { placeOptions } from "./place-options.js";
 import { planText } from "./plan-text.js";
 import { googleMapsUrl } from "./route-map.js";
 import { serviceArt } from "./service-art.js";
@@ -48,12 +50,11 @@ function needHtml({ plan, lang }, facilities, t) {
 
 // Step 2
 
-function fieldHtml(name, { plan, lang }, facilities, t) {
+function fieldHtml(name, { plan }, facilities, t) {
     const attributes = `id="plan-${name}" name="${name}" aria-describedby="plan-error-${name}" class="field"`;
     const option = (value, label) => `<option value="${escapeHtml(String(value))}" ${String(value) === String(plan[name]) ? "selected" : ""}>${escapeHtml(label)}</option>`;
     if (name === "leaveAt") return `<input type="time" ${attributes} value="${clockValue(plan.leaveAt ?? defaultLeaveAt(nowMinutes()))}" />`;
     const options = {
-        barangay: () => option("", t.pickBarangay) + placeOptions(plan.barangay, lang),
         minutesPerStop: () => STAY_MINUTES.map((n) => option(n, t.minutes(n))).join(""),
         registeredClinicId: () => option("", t.pickClinic) +
             facilities.filter((f) => offers(f, "consultation")).map((f) => option(f.id, f.name)).join("") + option(OTHER_CLINIC, t.otherClinic),
@@ -61,8 +62,20 @@ function fieldHtml(name, { plan, lang }, facilities, t) {
     return `<select ${attributes}>${options}</select>`;
 }
 
+// Filled in by showSpot, so the button keeps its focus while the phone looks for the location
+const spotHtml = (state, error, t) => `
+    <div data-question="spot" role="group" aria-labelledby="plan-spot-label">
+        <p id="plan-spot-label" class="mb-2 font-semibold">${t.ask.spot}</p>
+        <button type="button" data-go="locate" aria-describedby="plan-spot-message plan-error-spot" class="btn min-h-[48px] w-full aria-disabled:opacity-60 sm:w-auto sm:min-w-[260px]">${locationWords(state).button}</button>
+        <p id="plan-spot-message" role="status" class="mt-2 empty:hidden"></p>
+        <div data-spot-here role="status"></div>
+        <button type="button" data-go="withoutSpot" class="btn-text hidden">${t.withoutSpot}</button>
+        ${error}
+    </div>`;
+
 function questionHtml(name, state, facilities, t) {
     const error = `<p id="plan-error-${name}" data-error="${name}" class="${ERROR}"></p>`;
+    if (name === "spot") return spotHtml(state, error, t);
     if (!YES_NO.includes(name)) {
         return `<div data-question="${name}"><label for="plan-${name}" class="mb-2 block font-semibold">${t.ask[name]}</label>${fieldHtml(name, state, facilities, t)}${error}</div>`;
     }
@@ -78,7 +91,7 @@ function questionHtml(name, state, facilities, t) {
         </fieldset>`;
 }
 
-const QUESTIONS = ["barangay", "leaveAt", "minutesPerStop", ...YES_NO, "registeredClinicId"];
+const QUESTIONS = ["spot", "leaveAt", "minutesPerStop", ...YES_NO, "registeredClinicId"];
 
 function askHtml(state, facilities, t) {
     return `
@@ -223,7 +236,7 @@ function planHtml(state, facilities, t) {
     }
     const [title, detail] = t.message[result.message];
     const [look, icon] = MESSAGE_LOOK[result.message];
-    const from = lastDone ? facilities.find(({ id }) => id === lastDone.facilityId).name : plan.barangay;
+    const from = lastDone ? facilities.find(({ id }) => id === lastDone.facilityId).name : "";
     return `
         ${changesHtml(state, facilities, t)}
         <div class="mt-5 flex items-start gap-3 rounded-2xl border-2 p-4 ${look}">
@@ -233,7 +246,7 @@ function planHtml(state, facilities, t) {
         <p class="mt-3 text-sm font-semibold text-[#8F5200]">${t.sample}</p>
         ${doneList}
         ${result.today.length ? `
-            <p class="mt-5 font-semibold">${t.leave(formatTime(result.leaveAt), escapeHtml(from))}</p>
+            ${plan.withoutSpot && !lastDone ? "" : `<p class="mt-5 font-semibold">${t.leave(formatTime(result.leaveAt), escapeHtml(from))}</p>`}
             <ol class="mt-3 space-y-4">${result.today.map((stop, i) => stopHtml(stop, i, state, facilities, t)).join("")}</ol>
             <p class="mt-4 font-semibold">${t.finish(formatTime(result.endsAt))}</p>
             <p class="mt-1">${t.guide}</p>` : ""}
@@ -252,8 +265,9 @@ function planHtml(state, facilities, t) {
 const STEPS = { 1: [needHtml, "needTitle"], 2: [askHtml, "askTitle"], 3: [planHtml, "planTitle"] };
 
 // state.plan comes from createPlan and is changed here as the person answers. onClose() goes back to the patient page.
+// onLocate() finds the phone's location, saves it to state.origin and refreshes this screen.
 // Returns a function that refreshes the statuses in place. Give it the facilities again when their status changed.
-export function renderPlanView(container, facilities, state, onClose) {
+export function renderPlanView(container, facilities, state, { onClose, onLocate }) {
     const t = planText(state.lang);
     const $ = (selector) => container.querySelector(selector);
 
@@ -291,6 +305,25 @@ export function renderPlanView(container, facilities, state, onClose) {
         QUESTIONS.forEach((name) => $(`[data-question="${name}"]`).classList.toggle("hidden", !asked.includes(name)));
     }
 
+    // The location question. A location found anywhere on the site counts.
+    function showSpot() {
+        const { plan } = state;
+        const isFound = hasPoint(state.origin);
+        plan.spot = isFound ? state.origin : null;
+        if (isFound) plan.withoutSpot = false;
+        const { message } = locationWords(state);
+        const hasFailed = !isFound && !isLocating() && message !== "";
+        const text = isLocating() ? message : isFound ? "" : plan.withoutSpot ? t.withoutSpotOn : hasFailed ? t.noSpot : t.spotHint;
+        const line = $("#plan-spot-message");
+        // Setting the same text again would make screen readers repeat it
+        if (line.textContent !== text) line.textContent = text;
+        $('[data-go="locate"]').setAttribute("aria-disabled", String(isLocating()));
+        $('[data-go="withoutSpot"]').classList.toggle("hidden", !hasFailed || plan.withoutSpot);
+        $('label[for="plan-leaveAt"]').textContent = plan.withoutSpot ? t.ask.arriveAt : t.ask.leaveAt;
+        showMyLocation($("[data-spot-here]"), state.origin, state.lang);
+        if (isFound || plan.withoutSpot) setError("spot", "");
+    }
+
     function makePlan() {
         const { plan } = state;
         // The answers are new, so there is no earlier plan to compare with
@@ -322,13 +355,14 @@ export function renderPlanView(container, facilities, state, onClose) {
         const missing = missingAnswers(state.plan, nowMinutes());
         QUESTIONS.forEach((name) => setError(name, missing.includes(name) ? (name === "leaveAt" ? t.passed : t.missing) : ""));
         setError("status", !missing.length && !hasAnswer(state) ? t.noStatus : "");
-        if (missing.length) $(`[data-question="${missing[0]}"]`).querySelector("input, select").focus();
+        if (missing.length) $(`[data-question="${missing[0]}"]`).querySelector("input, select, button").focus();
         else if (hasAnswer(state)) makePlan();
     }
 
     function refresh() {
         showNotice($("#plan-live-notice"), state);
         const { plan } = state;
+        if (plan.step === 2) showSpot();
         if (plan.step === 2 && plan.leaveAt === null && document.activeElement?.id !== "plan-leaveAt") {
             $("#plan-leaveAt").value = clockValue(defaultLeaveAt(nowMinutes()));
         }
@@ -347,6 +381,12 @@ export function renderPlanView(container, facilities, state, onClose) {
         ask: () => (state.plan.stops.length ? goTo(2) : setError("stops", t.needNone)),
         change: () => goTo(2),
         update: () => replan("#plan-title"),
+        locate: onLocate,
+        withoutSpot() {
+            state.plan.withoutSpot = true;
+            showSpot();
+            $('[data-go="locate"]').focus(); // the button that was pressed is gone
+        },
         restart() {
             state.plan = createPlan();
             goTo(1);
