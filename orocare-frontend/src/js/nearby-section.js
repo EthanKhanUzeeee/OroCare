@@ -3,6 +3,7 @@ import { BARANGAYS } from "../data/barangays.js";
 import { escapeHtml } from "./escape-html.js";
 import { finderText } from "./finder-text.js";
 import { locate } from "./geo.js";
+import { loadShapes, showMyLocation } from "./my-location.js";
 
 // Bisaya and Filipino are drafts for a native speaker to check.
 const NEARBY_TEXT = {
@@ -61,7 +62,8 @@ export function buildLocation(state) {
                 <select id="nearby-barangay" class="field"><option value="">${x.pick}</option>${options}</select>
                 <button type="button" data-nearby-locate aria-disabled="${locateStatus === "locating"}" class="btn min-h-[48px] !px-2 aria-disabled:opacity-60">${x.useLocation}</button>
             </div>`,
-        message: `<p data-nearby-message role="status" class="mt-3 font-semibold empty:hidden">${escapeHtml(messageFor(state))}</p>`,
+        message: `<p data-nearby-message role="status" class="mt-3 font-semibold empty:hidden">${escapeHtml(messageFor(state))}</p>
+            <div data-nearby-here role="status" class="scroll-mt-24"></div>`,
         notes: `${finderText(state.lang).safety}`,
     };
 }
@@ -74,6 +76,7 @@ export function refreshLocation(container, state) {
     if (line.textContent !== message) line.textContent = message;
     container.querySelector("#nearby-barangay").value = pickedBarangay(state);
     container.querySelector("[data-nearby-locate]").setAttribute("aria-disabled", String(locateStatus === "locating"));
+    return showMyLocation(container.querySelector("[data-nearby-here]"), state.origin, state.lang);
 }
 
 // Call once after each time buildLocation's HTML is put on the page.
@@ -84,6 +87,7 @@ export function bindLocation(container, state, onOrigin) {
         if (locateStatus === "locating") return;
         const run = ++locateRun;
         locateStatus = "locating";
+        loadShapes().catch(() => {}); // Starts early, so the map is ready with the location. The card handles a failure.
         onOrigin(state.origin); // Same origin, only to redraw the message
         let origin = null;
         let status = "";
@@ -96,6 +100,9 @@ export function bindLocation(container, state, onOrigin) {
         locateStatus = status;
         failedOrigin = state.origin || null;
         onOrigin(origin || state.origin);
+        if (!origin) return;
+        await refreshLocation(container, state); // Waits until the card is drawn
+        container.querySelector("[data-nearby-here]").scrollIntoView({ block: "nearest" });
     });
 
     container.querySelector("#nearby-barangay").addEventListener("change", (e) => {

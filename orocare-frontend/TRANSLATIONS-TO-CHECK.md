@@ -579,3 +579,14 @@ These replace older wording above for the same places on the site.
 | Can go now | Pwede nang puntahan ngayon | Pwede nang adtoan karon |
 | Call first | Tumawag muna | Tawag una |
 | Too late or not available | Huli na o walang serbisyo | Ulahi na o walay serbisyo |
+| You are in Carmen | Nasa Carmen ka | Naa ka sa Carmen |
+| You are near Carmen | Malapit ka sa Carmen | Duol ka sa Carmen |
+| We only found your rough area | Tantiyang lugar mo lang ang nahanap namin | Ang banabana ra sa imong lugar ang among nakita |
+| You are outside Cagayan de Oro | Nasa labas ka ng Cagayan de Oro | Naa ka sa gawas sa Cagayan de Oro |
+| We found your location | Nahanap na ang iyong lokasyon | Nakita na ang imong lokasyon |
+| Accurate to about 40 m. | Mga 40 m ang posibleng pagkakaiba. | Mga 40 m ang posible nga kalainan. |
+| This can be off by about 900 m. If it looks wrong, choose your barangay. | Maaaring magkamali nang mga 900 m. Kung mali, piliin ang iyong barangay. | Mahimong masayop og mga 900 m. Kung dili sakto, pilia ang imong barangay. |
+| The map could not load. | Hindi ma-load ang mapa. | Wala ma-load ang mapa. |
+| You (on the map) | Ikaw | Ikaw |
+| See it on Google Maps | Tingnan sa Google Maps | Tan-awa sa Google Maps |
+| City centre (on the map) | Sentro ng lungsod | Sentro sa lungsod |

@@ -2,6 +2,12 @@
 
 Run it with the backend: `npm run beta` in `backend`. Steps are in `../README.md`. `npm run dev` alone also opens the site, but it says that live status is not available.
 
+## 26 Dec 2026: "Use my location" shows where you are
+- After it finds you, a card shows the name of your barangay, how accurate that is, and a small map with you in the middle and the health facilities around you.
+- When the phone or computer is not sure, the card says "near", or "rough area" when it can be off by more than 5 km. Computers are often less exact than phones.
+- The map is drawn in the browser. The location goes to Google only when someone taps "See it on Google Maps".
+- Where to edit: the card and its words in `src/js/my-location.js`, the borders in `src/data/barangay-shapes.js`.
+
 ## 26 Dec 2026: moving map in the hero
 - Computers and tablets: the map fills the whole hero. The camera goes low from pin to pin, rises to the view from above, and repeats (`src/js/city-map.js`).
 - Phones: a shorter hero made for slow phones. The map is drawn once and stays still. The pins take turns floating up, 3.5 seconds each, and the bar under the map shows how busy that place is. Tap the bar to open the place.

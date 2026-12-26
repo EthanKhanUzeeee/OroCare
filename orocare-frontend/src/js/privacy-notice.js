@@ -8,7 +8,7 @@ const WORDS = {
         points: [
             "OroCare does not ask for your name or contact details.",
             "What you type in the search box stays in your browser and is not saved.",
-            "If you share your location or pick a barangay, it is used only to sort nearby places. OroCare does not save it. Opening a map sends it to Google Maps.",
+            "If you share your location or pick a barangay, it is used only to show where you are and sort nearby places. OroCare does not save it. Opening a map sends it to Google Maps.",
             "Opening Google Maps, a facility's website, Facebook page or a phone link takes you out of OroCare. They have their own privacy rules.",
             "A saved visit summary or a printed comparison can reveal the health service you chose. Keep it private.",
             "Staff accounts store a name, a work email and a record of the changes they make.",
@@ -23,7 +23,7 @@ const WORDS = {
         points: [
             "Ang OroCare dili mangayo sa imong ngalan o contact details.",
             "Ang imong gi-type sa search box magpabilin sa imong browser ug dili i-save.",
-            "Kung imong ipaambit ang imong lokasyon o mopili ka og barangay, gamiton lang kini sa paghan-ay sa duol nga mga lugar. Dili kini i-save sa OroCare. Kung moabli ka og mapa, ipadala kini sa Google Maps.",
+            "Kung imong ipaambit ang imong lokasyon o mopili ka og barangay, gamiton lang kini sa pagpakita kung asa ka ug sa paghan-ay sa duol nga mga lugar. Dili kini i-save sa OroCare. Kung moabli ka og mapa, ipadala kini sa Google Maps.",
             "Kung moabli ka sa Google Maps, website sa pasilidad, Facebook page o link sa telepono, mogawas ka sa OroCare. Aduna silay kaugalingong mga lagda sa privacy.",
             "Ang na-save nga summary sa bisita o giimprinta nga pagtandi mahimong magpakita sa serbisyo sa panglawas nga imong gipili. Ayaw kini ipakita sa uban.",
             "Ang mga account sa staff nagtipig og ngalan, email sa trabaho ug rekord sa mga kausaban nga ilang gihimo.",
@@ -38,7 +38,7 @@ const WORDS = {
         points: [
             "Hindi hinihingi ng OroCare ang iyong pangalan o contact details.",
             "Ang tina-type mo sa search box ay nananatili sa iyong browser at hindi sine-save.",
-            "Kung ibabahagi mo ang iyong lokasyon o pipili ka ng barangay, gagamitin lang ito para ayusin ang mga kalapit na lugar. Hindi ito sine-save ng OroCare. Kapag nagbukas ka ng mapa, ipapadala ito sa Google Maps.",
+            "Kung ibabahagi mo ang iyong lokasyon o pipili ka ng barangay, gagamitin lang ito para ipakita kung nasaan ka at ayusin ang mga kalapit na lugar. Hindi ito sine-save ng OroCare. Kapag nagbukas ka ng mapa, ipapadala ito sa Google Maps.",
             "Kapag binuksan mo ang Google Maps, website ng pasilidad, Facebook page o link sa telepono, lalabas ka sa OroCare. May sarili silang mga patakaran sa privacy.",
             "Maaaring makita sa na-save na buod ng pagbisita o naka-print na paghahambing ang serbisyong pangkalusugan na pinili mo. Panatilihin itong pribado.",
             "Ang mga account ng staff ay nagtatago ng pangalan, email sa trabaho at talaan ng mga pagbabagong ginawa nila.",

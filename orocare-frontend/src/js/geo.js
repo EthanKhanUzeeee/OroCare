@@ -25,13 +25,13 @@ export function estimateMinutes(km) {
 // Straight-line km -> estimated road km as text, like "3.3". Never shows "0.0".
 export const formatKm = (km) => Math.max(0.1, km * ROAD_FACTOR).toFixed(1);
 
-// Asks the phone for its location. The error's code is "denied" or "unavailable".
+// Asks the phone for its location. accuracy is in metres. The error's code is "denied" or "unavailable".
 export function locate() {
     return new Promise((resolve, reject) => {
         const fail = (code) => reject(Object.assign(new Error(`Location ${code}`), { code }));
         if (!globalThis.navigator?.geolocation) return fail("unavailable");
         navigator.geolocation.getCurrentPosition(
-            ({ coords }) => resolve({ lat: coords.latitude, lng: coords.longitude }),
+            ({ coords }) => resolve({ lat: coords.latitude, lng: coords.longitude, accuracy: coords.accuracy }),
             (error) => fail(error.code === 1 ? "denied" : "unavailable"),
             { enableHighAccuracy: true, timeout: WAIT_MS, maximumAge: 60000 }
         );
