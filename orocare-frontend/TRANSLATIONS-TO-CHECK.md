@@ -602,6 +602,13 @@ Code file: `src/js/plan-text.js`. `{1}` is a time or a number. In "Leave ... at 
 | {service}: fits today, at {facility}. | {service}: kasya na ngayong araw, sa {facility}. | {service}: maabot na karong adlawa, sa {facility}. |
 | {service}: moved to another day. | {service}: inilipat sa ibang araw. | {service}: gibalhin sa laing adlaw. |
 | The order of your stops is different. | Nagbago ang ayos ng iyong mga pupuntahan. | Nausab ang han-ay sa imong mga adtoan. |
+| You did it! | Nagawa mo! | Nahuman nimo! |
+| You finished everything on your list. | Natapos mo na ang lahat sa iyong listahan. | Nahuman na nimo ang tanan sa imong lista. |
+| Well done for taking care of your health. Keep your papers and receipts in a safe place. | Magaling at inalagaan mo ang iyong kalusugan. Itago nang maayos ang iyong mga papel at resibo. | Maayo kaayo nga giatiman nimo ang imong panglawas. Tipigi og maayo ang imong mga papel ug resibo. |
+| Get directions | Tingnan ang daan | Tan-awa ang dalan |
+| opens Google Maps | magbubukas ang Google Maps | moabli ang Google Maps |
+| You are already here. This stop is in the same place. | Nandito ka na. Nasa parehong lugar ang pupuntahang ito. | Naa na ka dinhi. Pareha ra og lugar kini nga adtoan. |
+| Later, around {1} | Mamaya, bandang {1} | Unya, mga {1} |
 | Update my plan | I-update ang aking plano | I-update ang akong plano |
 | Start over | Magsimula ulit | Sugod pag-usab |
 | Step {1} of 3 | Hakbang {1} ng 3 | Lakang {1} sa 3 |
@@ -637,8 +644,6 @@ Code file: `src/js/plan-text.js`. `{1}` is a time or a number. In "Leave ... at 
 | See "Another day" below. | Tingnan ang "Ibang araw" sa ibaba. | Tan-awa ang "Laing adlaw" sa ubos. |
 | Do not go yet | Huwag munang umalis | Ayaw una lakaw |
 | No stop fits today. | Walang kasya ngayong araw. | Walay maabot karong adlawa. |
-| All done | Tapos na ang lahat | Humana ang tanan |
-| You finished every stop. | Natapos mo na ang lahat ng pupuntahan. | Nahuman na nimo ang tanan nga adtoan. |
 | No more stops today | Wala nang pupuntahan ngayong araw | Wala nay adtoan karong adlawa |
 | See "Another day" below. | Tingnan ang "Ibang araw" sa ibaba. | Tan-awa ang "Laing adlaw" sa ubos. |
 | Sample data. The opening hours, cutoffs and statuses are made up. | Sample na datos. Gawa-gawa lang ang oras ng pagbubukas, cutoff at status. | Sampol nga datos. Himo-himo lang ang oras sa pag-abli, cutoff ug status. |

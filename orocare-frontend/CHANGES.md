@@ -2,6 +2,14 @@
 
 Run it with the backend: `npm run beta` in `backend`. Steps are in `../README.md`. `npm run dev` alone also opens the site, but it says that live status is not available.
 
+## 26 Dec 2026: directions in "Plan my visit"
+- The plan opens one stop at a time. Later stops are short cards, with "What to bring" one tap away.
+- "Get directions" opens Google Maps in a new tab. It is only a link, so it needs no key and costs nothing. Google Maps starts from where the phone is.
+- "Done" finishes the stop and opens the next one. When that is in the same place, it says so and shows no directions.
+- "Not done yet" is only on the newest finished stop.
+- After the last stop, a card says "You did it!" with confetti for a few seconds. With reduced motion on, there is no confetti.
+- Where to edit: the cards in `src/js/plan-view.js`, the words in `src/js/plan-text.js`.
+
 ## 26 Dec 2026: find your barangay on a map
 - "Where are you?" now opens a full screen with a map, a search box and a list of 111 places: all 80 barangays, 24 places in Uptown, and 7 bordering towns and cities, Iligan among them.
 - The lists in the service window, the details window and "Plan my visit" have the same places, in the same groups.

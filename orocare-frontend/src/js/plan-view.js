@@ -6,6 +6,7 @@ import { escapeHtml } from "./escape-html.js";
 import { bringFor, callTarget, hasAnswer, LIVE_NOTICE_CLASS, liveNotice, offers, serviceLabel, showNotice, todayLine } from "./patientView.js";
 import { placeOptions } from "./place-options.js";
 import { planText } from "./plan-text.js";
+import { googleMapsUrl } from "./route-map.js";
 import { serviceArt } from "./service-art.js";
 import { serviceStatus } from "./service-status.js";
 import {
@@ -24,7 +25,6 @@ const MESSAGE_LOOK = {
     doNotGo: ["border-[#B3261E] bg-[#FBE6E3] text-[#B3261E]", '<path d="M8.5 8.5l7 7M15.5 8.5l-7 7" />'],
 };
 
-MESSAGE_LOOK.finished = MESSAGE_LOOK.ready;
 MESSAGE_LOOK.restAnotherDay = MESSAGE_LOOK.partial;
 
 const clockValue = (minutes) => `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
@@ -115,7 +115,8 @@ function changesHtml({ plan, lang }, facilities, t) {
         </div>` : "";
 }
 
-function doneHtml({ stop, facilityId, doneAt }, { lang }, facilities, t) {
+// Only the newest finished stop can be undone, so the stops stay in the order they really happened
+function doneHtml({ stop, facilityId, doneAt }, isNewest, { lang }, facilities, t) {
     const name = serviceLabel(stop, lang);
     return `
         <li class="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border border-stoneborder bg-[#E3F5EB] p-4 sm:px-6">
@@ -125,10 +126,16 @@ function doneHtml({ stop, facilityId, doneAt }, { lang }, facilities, t) {
                 <p>${escapeHtml(facilities.find(({ id }) => id === facilityId).name)}</p>
                 <p class="font-semibold text-[#17734A]">${t.doneAt(formatTime(doneAt))}</p>
             </div>
-            <button type="button" data-undo="${stop}" aria-label="${t.undo}: ${name}" class="btn-text max-sm:basis-full max-sm:justify-start">${t.undo}</button>
+            ${isNewest ? `<button type="button" data-undo="${stop}" aria-label="${t.undo}: ${name}" class="btn-text max-sm:basis-full max-sm:justify-start">${t.undo}</button>` : ""}
         </li>`;
 }
 
+// No starting point in the link, so Google Maps starts from where the phone really is
+function directionsHtml(f, t) {
+    return `<a href="${escapeHtml(googleMapsUrl(f))}" target="_blank" rel="noopener" class="btn">${t.directions} <span class="sr-only">(${t.opensMaps})</span></a>`;
+}
+
+// The first stop is open. The later ones are short until it is their turn.
 function stopHtml(stop, index, state, facilities, t) {
     const { plan, lang } = state;
     const f = facilities.find(({ id }) => id === stop.facilityId);
@@ -138,8 +145,40 @@ function stopHtml(stop, index, state, facilities, t) {
     const isChanged = plan.changes.some((change) => change.stop === stop.stop);
     const number = plan.done.length + index + 1;
     const notes = [paper, ...stop.warnings.map((code) => t.warning[code])].filter(Boolean);
+    const isCurrent = index === 0;
+    const isHere = isCurrent && plan.done.at(-1)?.facilityId === f.id;
+    const notesHtml = notes.map((note) => `<p class="mt-3 border-l-4 border-oro pl-3 font-semibold">${note}</p>`).join("");
+    const bringList = `<ul class="mt-1 list-disc pl-5">${bring.items.map((item) => `<li>${item}</li>`).join("")}</ul>
+            <p class="mt-1 text-sm text-stone-600">${bring.confirm}</p>
+            <p class="mt-3"><span class="font-semibold">${t.cost}:</span> ${t.unknown}</p>`;
+    const border = isChanged ? "!border-2 !border-oro-dark" : isCurrent ? "!border-2 !border-pine" : "";
+    // Papers for a later stop have to leave home too, so they are one tap away
+    const body = isCurrent ? `
+            <div class="mt-4 rounded-xl bg-paper px-4 py-3">
+                ${isHere ? "" : `<p class="font-serif text-xl font-semibold">${t.arrive(formatTime(stop.arriveAt))}</p>`}
+                ${stop.startAt > stop.arriveAt ? `<p>${t.opens(formatTime(stop.startAt))}</p>` : ""}
+                <p class="font-semibold">${t.before(formatTime(stop.cutoffAt))}</p>
+            </div>
+            <div data-status="${index}" class="mt-3"></div>
+            ${notesHtml}
+            <h4 class="mt-4 font-semibold">${bring.title}</h4>
+            ${bringList}
+            ${isHere ? `<p class="mt-4 rounded-xl bg-pine-light px-4 py-3 font-semibold text-pine-dark">${t.here}</p>` : ""}
+            <div class="mt-4 grid gap-2.5 sm:grid-cols-2">
+                ${isHere ? "" : directionsHtml(f, t)}
+                ${callHtml(f, t)}
+                <button type="button" data-done="${stop.stop}" aria-label="${t.done}: ${serviceLabel(stop.stop, lang)}" class="btn btn-main min-h-[48px] sm:col-span-2">${t.done}</button>
+            </div>` : `
+            <p class="mt-3 font-semibold">${t.later(formatTime(stop.arriveAt))}</p>
+            <div data-status="${index}" class="mt-2"></div>
+            <details class="mt-2">
+                <summary class="flex min-h-[44px] cursor-pointer items-center font-semibold text-pine underline underline-offset-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-pine">${bring.title}</summary>
+                ${bringList}
+                ${notesHtml}
+                <div class="mt-4 grid">${callHtml(f, t)}</div>
+            </details>`;
     return `
-        <li class="${CARD} ${isChanged ? "!border-2 !border-oro-dark" : ""}">
+        <li class="${CARD} ${border}">
             ${isChanged ? `<p class="mb-3 inline-block rounded-full bg-oro-dark px-3 py-1 text-sm font-semibold text-white">${t.isChanged}</p>` : ""}
             <div class="flex items-start gap-3">
                 <span aria-hidden="true" class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-pine font-serif text-lg font-semibold text-white">${number}</span>
@@ -149,30 +188,41 @@ function stopHtml(stop, index, state, facilities, t) {
                     <p class="text-stone-600">${escapeHtml(f.landmark)}, ${escapeHtml(f.barangay)}</p>
                 </div>
             </div>
-            <div class="mt-4 rounded-xl bg-paper px-4 py-3">
-                <p class="font-serif text-xl font-semibold">${t.arrive(formatTime(stop.arriveAt))}</p>
-                ${stop.startAt > stop.arriveAt ? `<p>${t.opens(formatTime(stop.startAt))}</p>` : ""}
-                <p class="font-semibold">${t.before(formatTime(stop.cutoffAt))}</p>
-            </div>
-            <div data-status="${index}" class="mt-3"></div>
-            ${notes.map((note) => `<p class="mt-3 border-l-4 border-oro pl-3 font-semibold">${note}</p>`).join("")}
-            <h4 class="mt-4 font-semibold">${bring.title}</h4>
-            <ul class="mt-1 list-disc pl-5">${bring.items.map((item) => `<li>${item}</li>`).join("")}</ul>
-            <p class="mt-1 text-sm text-stone-600">${bring.confirm}</p>
-            <p class="mt-3"><span class="font-semibold">${t.cost}:</span> ${t.unknown}</p>
-            <div class="mt-4 grid gap-2.5 sm:grid-cols-2">
-                ${callHtml(f, t)}
-                <button type="button" data-done="${stop.stop}" aria-label="${t.done}: ${serviceLabel(stop.stop, lang)}" class="btn btn-main">${t.done}</button>
-            </div>
+            ${body}
         </li>`;
+}
+
+const CONFETTI = 18;
+
+// Shown when every stop is done. The confetti is only decoration, and stays away for people who asked for less motion.
+function finishedHtml(t) {
+    const [title, detail] = t.message.finished;
+    const pieces = Array.from({ length: CONFETTI }, (_, i) => `<i style="--i:${i}; left:${(i * 37 + 5) % 100}%"></i>`).join("");
+    return `
+        <div class="plan-finished mt-5 rounded-2xl border-2 border-brand bg-pine-light px-5 py-8 text-center">
+            <div aria-hidden="true" class="confetti">${pieces}</div>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="plan-finished-check mx-auto h-20 w-20 rounded-full bg-pine p-4 text-white"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+            <h2 id="plan-finished" tabindex="-1" class="mt-4 scroll-mt-72 text-[32px] font-semibold leading-tight text-pine focus:outline-none">${title}</h2>
+            <p class="mt-2 text-lg font-semibold">${detail}</p>
+            <p class="mx-auto mt-2 max-w-md">${t.care}</p>
+            <button type="button" data-go="home" class="btn btn-main mt-5 min-h-[48px] w-full sm:w-auto sm:min-w-[240px]">${t.backHome}</button>
+        </div>`;
 }
 
 function planHtml(state, facilities, t) {
     const { plan, lang } = state;
     const { result } = plan;
+    const lastDone = plan.done.at(-1);
+    const doneList = plan.done.length ? `<ul class="mt-5 space-y-3">${plan.done.map((stop) => doneHtml(stop, stop === lastDone, state, facilities, t)).join("")}</ul>` : "";
+    if (result.message === "finished") {
+        return `
+        ${finishedHtml(t)}
+        ${doneList}
+        <button type="button" data-go="restart" class="btn-text mt-4">${t.restart}</button>
+        <p class="mt-4 text-sm text-stone-600">${t.private}</p>`;
+    }
     const [title, detail] = t.message[result.message];
     const [look, icon] = MESSAGE_LOOK[result.message];
-    const lastDone = plan.done.at(-1);
     const from = lastDone ? facilities.find(({ id }) => id === lastDone.facilityId).name : plan.barangay;
     return `
         ${changesHtml(state, facilities, t)}
@@ -181,7 +231,7 @@ function planHtml(state, facilities, t) {
             <div><p class="font-serif text-xl font-semibold leading-tight">${title}</p><p class="mt-1 text-ink">${detail}</p></div>
         </div>
         <p class="mt-3 text-sm font-semibold text-[#8F5200]">${t.sample}</p>
-        ${plan.done.length ? `<ul class="mt-5 space-y-3">${plan.done.map((stop) => doneHtml(stop, state, facilities, t)).join("")}</ul>` : ""}
+        ${doneList}
         ${result.today.length ? `
             <p class="mt-5 font-semibold">${t.leave(formatTime(result.leaveAt), escapeHtml(from))}</p>
             <ol class="mt-3 space-y-4">${result.today.map((stop, i) => stopHtml(stop, i, state, facilities, t)).join("")}</ol>
@@ -193,7 +243,7 @@ function planHtml(state, facilities, t) {
                 `<li class="${CARD}"><p class="font-semibold">${serviceLabel(stop, lang)}</p><p class="mt-1">${t.reason[reason]}</p></li>`).join("")}</ul>` : ""}
         <div class="mt-6 flex flex-col gap-2.5 sm:flex-row">
             <button type="button" data-go="update" class="btn btn-main min-h-[48px]">${t.update}</button>
-            <button type="button" data-go="change" class="btn min-h-[48px]">${t.change}</button>
+            <button type="button" data-go="change" class="btn min-h-[48px]">${t.changeAnswers}</button>
             <button type="button" data-go="restart" class="btn-text">${t.restart}</button>
         </div>
         <p class="mt-4 text-sm text-stone-600">${t.private}</p>`;
@@ -260,7 +310,7 @@ export function renderPlanView(container, facilities, state, onClose) {
     function finish(stop) {
         state.plan = markDone(state.plan, stop, nowMinutes());
         const next = state.plan.result.today.find((planned) => !state.plan.done.some((d) => d.stop === planned.stop));
-        replan(next ? `[data-heading="${next.stop}"]` : "#plan-title");
+        replan(next ? `[data-heading="${next.stop}"]` : "#plan-finished");
     }
 
     function undo(stop) {
@@ -293,6 +343,7 @@ export function renderPlanView(container, facilities, state, onClose) {
 
     const actions = {
         back: () => (state.plan.step === 1 ? onClose() : goTo(state.plan.step - 1)),
+        home: onClose,
         ask: () => (state.plan.stops.length ? goTo(2) : setError("stops", t.needNone)),
         change: () => goTo(2),
         update: () => replan("#plan-title"),
