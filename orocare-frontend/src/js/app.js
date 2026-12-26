@@ -69,7 +69,6 @@ const details = createFacilityDetails(document.getElementById("facility-details"
     onDirections: openDirections,
     onShowOther: (id, service) => details.open(id, service),
     onShowPlaces: (service) => servicePanel.open(service),
-    onOrigin: changeOrigin,
     onSave: (id, service) => downloadSummary(facilities.find((f) => f.id === id), service ? { ...state, service } : state),
 });
 

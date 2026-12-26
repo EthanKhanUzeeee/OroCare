@@ -2,6 +2,13 @@
 
 Run it with the backend: `npm run beta` in `backend`. Steps are in `../README.md`. `npm run dev` alone also opens the site, but it says that live status is not available.
 
+## 26 Dec 2026: simpler details of a place
+- The Call button now shows the phone number itself, next to Directions. Only the first number of a place shows. The others stay in `src/data/facilities.js` (`morePhones`).
+- The address and "Emergency room open 24/7" are above these buttons.
+- "Contact and location" became "Booking": how to book, and the links to the doctors, the website and Facebook.
+- "Where are you?" is gone from this window. The main page still asks it.
+- Where to edit: `src/js/facility-details.js`.
+
 ## 26 Dec 2026: "Use my location" shows where you are
 - After it finds you, a card shows the name of your barangay, how accurate that is, and a small map with you in the middle and the health facilities around you.
 - When the phone or computer is not sure, the card says "near", or "rough area" when it can be off by more than 5 km. Computers are often less exact than phones.

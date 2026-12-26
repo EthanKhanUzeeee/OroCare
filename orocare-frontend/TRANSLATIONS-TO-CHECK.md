@@ -548,7 +548,7 @@ These replace older wording above for the same places on the site.
 | Set my travel time | Ilagay ang oras ng biyahe | Ibutang ang oras sa biyahe |
 | In an emergency, call 911. OroCare does not save your location. | Kung emergency, tumawag sa 911. Hindi sine-save ng OroCare ang iyong lokasyon. | Kung emergency, tawag sa 911. Dili i-save sa OroCare ang imong lokasyon. |
 | All services today | Lahat ng serbisyo ngayong araw | Tanang serbisyo karong adlawa |
-| Contact and location | Contact at lokasyon | Kontak ug lokasyon |
+| Booking | Pag-book | Pag-book |
 | Oldest update: | Pinakalumang update: | Pinakakaraan nga update: |
 | Enter your minutes to each place, with waiting and walking. | Ilagay ang iyong minuto papunta sa bawat lugar, kasama ang paghihintay at paglalakad. | Ibutang ang imong minuto padulong sa matag lugar, apil ang paghulat ug paglakaw. |
 | Sample data. Nothing is reserved. Not for care decisions. | Halimbawa lang ito. Walang nakareserba. Hindi para sa mga desisyon sa pagpapagamot. | Pananglitan lang kini. Walay gireserba. Dili para sa mga desisyon sa pagpatambal. |
@@ -573,9 +573,6 @@ These replace older wording above for the same places on the site.
 | Now choose your barangay to see where to go. | Piliin ngayon ang iyong barangay para makita kung saan pupunta. | Pilia karon ang imong barangay aron makita kung asa moadto. |
 | Go here now | Dito pumunta ngayon | Adto dinhi karon |
 | No good match right now. See the places below, and call before you go. | Walang magandang tugma ngayon. Tingnan ang mga lugar sa ibaba, at tumawag muna bago umalis. | Walay haom kaayo karon. Tan-awa ang mga lugar sa ubos, ug tawag una sa dili pa molakaw. |
-| Your location | Iyong lokasyon | Imong lokasyon |
-| From | Mula sa | Gikan sa |
-| Choose your barangay to see distance and when to leave. | Piliin ang iyong barangay para makita ang layo at kung kailan aalis. | Pilia ang imong barangay aron makita ang gilay-on ug kanus-a molakaw. |
 | Can go now | Pwede nang puntahan ngayon | Pwede nang adtoan karon |
 | Call first | Tumawag muna | Tawag una |
 | Too late or not available | Huli na o walang serbisyo | Ulahi na o walay serbisyo |

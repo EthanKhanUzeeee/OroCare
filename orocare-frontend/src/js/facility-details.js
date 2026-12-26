@@ -1,7 +1,6 @@
 // The details panel of one facility: a full screen on phones, a window on larger screens.
 // With a service it shows only that service here. Without one it shows the whole facility.
 // Most important first, in short groups with a heading each, because people scan headings before they read.
-import { BARANGAYS } from "../data/barangays.js";
 import { nowMinutes } from "./clock.js";
 import { checkTrip, formatTime, leaveBy } from "./cutoff.js";
 import { escapeHtml } from "./escape-html.js";
@@ -13,7 +12,7 @@ import { serviceArt } from "./service-art.js";
 import { doctorToday, updatedAt, updatedText } from "./service-status.js";
 
 // Bisaya and Filipino are drafts for a native speaker to check.
-// New here: services, contact, oldest. The rest keeps the wording of the old facility cards and the privacy notice.
+// New here: services, booking, oldest. The rest keeps the wording of the old facility cards and the privacy notice.
 const TEXT = {
     en: {
         close: "Close", isPublic: "Public", fees: "Private, fees apply",
@@ -23,11 +22,10 @@ const TEXT = {
         call: "Call", callOther: "Call",
         elsewhere: "Try another place", see: "See this place", fromYou: (km) => `about ${km} km from you`, fromPlace: (km, place) => `about ${km} km from ${place}`,
         services: "All services today", updated: "Updated", oldest: "Oldest update:",
-        contact: "Contact and location",
+        booking: "Booking",
         byCall: "Call to arrange a visit.", byWalkin: "Walk in at the outpatient desk (OPD).", byUnknown: "Booking details not confirmed yet.", noNumber: "No confirmed number.",
         serviceAt: (service, name) => `${service} at ${name}`, doctors: "Find a doctor", hospitalSite: "Visit hospital website", officialSite: "Visit official website", newTab: "opens in a new tab",
         er: "Emergency room open 24/7", save: "Save visit summary",
-        from: "From", pick: "Barangay", yourLocation: "Your location", placeHint: "Choose your barangay to see distance and when to leave.",
         allHere: (name) => `All services at ${name}`, otherPlaces: (service) => `Other places with ${service}`,
     },
     bis: {
@@ -38,11 +36,10 @@ const TEXT = {
         call: "Tawag", callOther: "Tawag sa",
         elsewhere: "Sulayi ang laing lugar", see: "Tan-awa kini nga lugar", fromYou: (km) => `mga ${km} km gikan nimo`, fromPlace: (km, place) => `mga ${km} km gikan sa ${place}`,
         services: "Tanang serbisyo karong adlawa", updated: "Gi-update", oldest: "Pinakakaraan nga update:",
-        contact: "Kontak ug lokasyon",
+        booking: "Pag-book",
         byCall: "Tawag aron magpa-iskedyul og bisita.", byWalkin: "Adto diretso sa outpatient desk (OPD).", byUnknown: "Wala pa makumpirma kung unsaon pag-book.", noNumber: "Walay kumpirmadong numero.",
         serviceAt: (service, name) => `${service} sa ${name}`, doctors: "Pangita og doktor", hospitalSite: "Adto sa website sa ospital", officialSite: "Adto sa opisyal nga website", newTab: "moabli sa bag-ong tab",
         er: "Bukas ang ER 24/7", save: "I-save ang summary sa bisita",
-        from: "Gikan sa", pick: "Barangay", yourLocation: "Imong lokasyon", placeHint: "Pilia ang imong barangay aron makita ang gilay-on ug kanus-a molakaw.",
         allHere: (name) => `Tanang serbisyo sa ${name}`, otherPlaces: (service) => `Ubang lugar nga adunay ${service}`,
     },
     fil: {
@@ -53,11 +50,10 @@ const TEXT = {
         call: "Tawagan", callOther: "Tawagan ang",
         elsewhere: "Subukan ang ibang lugar", see: "Tingnan ang lugar na ito", fromYou: (km) => `mga ${km} km mula sa iyo`, fromPlace: (km, place) => `mga ${km} km mula sa ${place}`,
         services: "Lahat ng serbisyo ngayong araw", updated: "Na-update", oldest: "Pinakalumang update:",
-        contact: "Contact at lokasyon",
+        booking: "Pag-book",
         byCall: "Tumawag para mag-iskedyul ng pagbisita.", byWalkin: "Pumunta nang direkta sa outpatient desk (OPD).", byUnknown: "Hindi pa kumpirmado kung paano mag-book.", noNumber: "Walang kumpirmadong numero.",
         serviceAt: (service, name) => `${service} sa ${name}`, doctors: "Maghanap ng doktor", hospitalSite: "Bisitahin ang website ng ospital", officialSite: "Bisitahin ang opisyal na website", newTab: "magbubukas sa bagong tab",
         er: "Bukas ang ER 24/7", save: "I-save ang buod ng pagbisita",
-        from: "Mula sa", pick: "Barangay", yourLocation: "Iyong lokasyon", placeHint: "Piliin ang iyong barangay para makita ang layo at kung kailan aalis.",
         allHere: (name) => `Lahat ng serbisyo sa ${name}`, otherPlaces: (service) => `Ibang lugar na may ${service}`,
     },
 };
@@ -124,13 +120,30 @@ function doctorHtml({ f, canGo, t }) {
     return doctor === null && canGo ? `<p class="text-stone-700">${t.doctorUnknown}</p>` : "";
 }
 
+const PHONE_ICON = `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 shrink-0"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z" /></svg>`;
+
+// The number itself is the button. name is the office that answers for this place, or "".
+function callButton({ tel, phone, name }, t) {
+    const label = `${name ? `${t.callOther} ${name}` : t.call}, ${phone}`;
+    return `
+        <a href="tel:${escapeHtml(tel)}" data-key="tel-${escapeHtml(tel)}" aria-label="${escapeHtml(label)}" class="btn btn-main gap-2 !px-2">
+            ${PHONE_ICON}<span class="leading-tight">${name ? `<span class="block text-sm">${escapeHtml(name)}</span>` : ""}<span class="whitespace-nowrap tabular-nums">${escapeHtml(phone)}</span></span>
+        </a>`;
+}
+
+// Where it is, then one number and the directions. More than one number only confuses people.
 function actionsHtml({ f, t, x }) {
     const target = callTarget(f);
-    const callLabel = target && (target.name ? `${t.callOther} ${target.name}` : t.call);
+    const hasEmergencyRoom = f.services.some((service) => /\bER\b/.test(service));
     return `
-        <div class="grid gap-3 ${target ? "grid-cols-2" : ""}">
-            ${target ? `<a href="tel:${escapeHtml(target.tel)}" data-key="call" aria-label="${escapeHtml(`${callLabel}, ${target.phone}`)}" class="btn btn-main">${escapeHtml(callLabel)}</a>` : ""}
-            <button type="button" data-key="directions" data-action="directions" class="btn">${x.directions}</button>
+        <div>
+            <p>${escapeHtml(f.landmark)}</p>
+            ${hasEmergencyRoom ? `<p class="font-semibold text-pine">${t.er}</p>` : ""}
+            ${target ? "" : `<p>${t.noNumber}</p>`}
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+            ${target ? callButton(target, t) : ""}
+            <button type="button" data-key="directions" data-action="directions" class="btn ${target ? "" : "col-span-2"}">${x.directions}</button>
         </div>`;
 }
 
@@ -148,22 +161,6 @@ function visitHtml(view) {
         ${isLive && isOneService ? updatedLine([chosen], view) : ""}
         ${isLive && f.note ? `<p class="rounded-xl bg-oro-light px-4 py-3 break-words">${escapeHtml(f.note)}</p>` : ""}
         ${actionsHtml(view)}`;
-}
-
-// Lets the person say where they are without leaving the panel. The time to leave depends on it.
-function placeHtml({ state, isOneService, t, x }) {
-    if (!isOneService) return "";
-    const { origin } = state;
-    const picked = origin?.kind === "barangay" ? origin.label : "";
-    const options = BARANGAYS.map(({ name }) => `<option value="${escapeHtml(name)}" ${name === picked ? "selected" : ""}>${escapeHtml(name)}</option>`);
-    return `
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <label for="details-origin" class="font-semibold text-pine">${hasPoint(origin) ? t.from : x.where}</label>
-            <select id="details-origin" data-key="origin" class="field min-w-0 flex-1 basis-36 sm:max-w-[260px]">
-                <option value="">${origin?.kind === "gps" ? t.yourLocation : t.pick}</option>${options.join("")}
-            </select>
-        </div>
-        ${hasPoint(origin) ? "" : `<p class="text-stone-600">${t.placeHint}</p>`}`;
 }
 
 function distanceText(km, { f, state, t }) {
@@ -264,9 +261,6 @@ function servicesHtml(view) {
         ${updatedLine(rows, view)}`;
 }
 
-const phoneLink = ({ tel, phone, name }) =>
-    `<a href="tel:${escapeHtml(tel)}" data-key="tel-${escapeHtml(tel)}" class="${LINK_CLASS}">${escapeHtml(name ? `${name}: ${phone}` : phone)}</a>`;
-
 const webLink = (url, label, t) =>
     `<a href="${escapeHtml(url)}" data-key="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="${LINK_CLASS}">${escapeHtml(label)}<span class="sr-only"> (${t.newTab})</span></a>`;
 
@@ -276,28 +270,26 @@ function siteLabel(link, { f, state, t }) {
     return /hospital|medical center/i.test(f.name) ? t.hospitalSite : t.officialSite;
 }
 
-function contactHtml(view) {
+// How to book, and the pages to do it on
+function bookingHtml(view) {
     const { f, state, t } = view;
     const booking = f.booking || {};
     const how = { call: t.byCall, walkin: t.byWalkin }[booking.method] || t.byUnknown;
-    const phones = [callTarget(f), ...(booking.morePhones || [])].filter(Boolean).map(phoneLink);
     const site = resolveBookingLink(booking, state.service);
     const links = [
         site && webLink(site.url, siteLabel(site, view), t),
+        booking.website && booking.website !== site?.url && webLink(booking.website, siteLabel({ kind: "website" }, view), t),
         booking.facebook && booking.facebook !== site?.url && webLink(booking.facebook, "Facebook", t),
     ].filter(Boolean);
-    const row = (items) => (items.length ? `<div class="flex flex-wrap gap-x-6">${items.join("")}</div>` : "");
     return `
-        ${heading(t.contact)}
-        <p>${how}${f.tel ? "" : ` ${t.noNumber}`}</p>
-        <div>${row(phones)}${row(links)}</div>
-        <p>${escapeHtml(f.landmark)}</p>
-        ${f.services.some((service) => /\bER\b/.test(service)) ? `<p class="font-semibold text-pine">${t.er}</p>` : ""}`;
+        ${heading(t.booking)}
+        <p>${how}</p>
+        ${links.length ? `<div class="flex flex-wrap gap-x-6">${links.join("")}</div>` : ""}`;
 }
 
 const saveHtml = ({ t }) => `<button type="button" data-key="save" data-action="save" class="btn-quiet -ml-2 sm:-ml-3">${t.save}</button>`;
 
-const BODY_PARTS = { visit: visitHtml, place: placeHtml, others: otherPlacesHtml, bring: bringHtml, services: servicesHtml, contact: contactHtml, save: saveHtml };
+const BODY_PARTS = { visit: visitHtml, others: otherPlacesHtml, bring: bringHtml, services: servicesHtml, booking: bookingHtml, save: saveHtml };
 const PARTS = { header: headerHtml, ...BODY_PARTS };
 
 // Everything the builders need for one facility. service = show only that one, whatever is chosen on the page.
@@ -327,8 +319,8 @@ const SHELL = `
     </div>`;
 
 // dialog is an empty <dialog aria-labelledby="details-title">. The callbacks get a facility id, and the one service
-// shown here or null. onShowPlaces gets only the service. onOrigin gets a barangay or null, like in service-panel.js.
-export function createFacilityDetails(dialog, { getState, getFacilities, onDirections, onShowOther, onShowPlaces, onOrigin, onSave }) {
+// shown here or null. onShowPlaces gets only the service.
+export function createFacilityDetails(dialog, { getState, getFacilities, onDirections, onShowOther, onShowPlaces, onSave }) {
     let openId = null;
     let openService = null;
     let opener = null;
@@ -398,12 +390,6 @@ export function createFacilityDetails(dialog, { getState, getFacilities, onDirec
         if (e.target === dialog) return dialog.close();
         const button = e.target.closest("[data-action]");
         if (button) actions[button.dataset.action](button);
-    });
-
-    dialog.addEventListener("change", (e) => {
-        if (e.target.dataset.key !== "origin") return;
-        const barangay = BARANGAYS.find(({ name }) => name === e.target.value);
-        onOrigin(barangay ? { lat: barangay.lat, lng: barangay.lng, label: barangay.name, kind: "barangay" } : null);
     });
 
     // Also runs after Esc. This event comes a moment after close(), so by now onShowOther may have opened another
