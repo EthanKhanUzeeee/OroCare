@@ -3,11 +3,17 @@ import { checkTrip, formatTime } from "./cutoff.js";
 import { escapeHtml } from "./escape-html.js";
 import { finderText } from "./finder-text.js";
 import { distanceKm, formatKm, hasPoint } from "./geo.js";
+import { bindGuide, buildGuide } from "./guide.js";
 import { bindLocation, buildLocation, refreshLocation } from "./nearby-section.js";
+import { bindPinTag } from "./phone-hero.js";
 import { matchPhrase } from "./phrase-search.js";
 import { orderPlaces, recommend } from "./recommend.js";
 import { serviceArt } from "./service-art.js";
 import { doctorToday, manilaDate, manilaTime, realNow, serviceStatus, updatedAt, updatedText } from "./service-status.js";
+
+// Phones get shorter cards and a shorter list. The same width as in styles.css. Missing in the tests, which have no browser.
+const phone = globalThis.matchMedia?.("(max-width: 767px)");
+const isPhone = () => Boolean(phone?.matches);
 
 const SERVICE_CATEGORIES = [
     {
@@ -56,6 +62,7 @@ const TRANSLATIONS = {
     en: {
         headline: "Check before you go.",
         subtitle: "See which clinics and hospitals in Cagayan de Oro are open, how busy they are, and when walk-ins end.",
+        phoneSubtitle: "See how busy consultations are before you leave home.",
         searchPlaceholder: "Hospital or symptom",
         searchBtn: "Search",
         filterNotBusy: "Not Busy",
@@ -73,6 +80,7 @@ const TRANSLATIONS = {
     bis: {
         headline: "Susiha una ka molakaw.",
         subtitle: "Tan-awa kung asa nga klinika ug ospital sa Cagayan de Oro ang bukas, unsa ka busy, ug kanus-a mahuman ang walk-in.",
+        phoneSubtitle: "Tan-awa kung unsa ka busy ang konsulta sa dili pa ka molakaw.",
         searchPlaceholder: "Ospital o gibati",
         searchBtn: "Pangita",
         filterNotBusy: "Dili busy",
@@ -90,6 +98,7 @@ const TRANSLATIONS = {
     fil: {
         headline: "Alamin bago umalis.",
         subtitle: "Tingnan kung aling klinika at ospital sa Cagayan de Oro ang bukas, gaano ka-busy, at kung kailan matatapos ang walk-in.",
+        phoneSubtitle: "Tingnan kung gaano ka-busy ang konsultasyon bago ka umalis.",
         searchPlaceholder: "Ospital o sintomas",
         searchBtn: "Hanapin",
         filterNotBusy: "Hindi busy",
@@ -255,9 +264,9 @@ function filterFacilities(facilities, state) {
 
 // Bisaya and Filipino are drafts for a native speaker to check.
 const CARD_TEXT = {
-    en: { fees: "Private, fees apply", call: "Call", noDoctor: "No doctor today", shortClosed: "Closed today", confirmCall: "Call to confirm" },
-    bis: { fees: "Pribado, adunay bayad", call: "Tawag", noDoctor: "Walay doktor karon", shortClosed: "Sirado na", confirmCall: "Tawag aron masiguro" },
-    fil: { fees: "Pribado, may bayad", call: "Tawagan", noDoctor: "Walang doktor ngayon", shortClosed: "Sarado na", confirmCall: "Tumawag para makasiguro" },
+    en: { fees: "Private, fees apply", call: "Call", noDoctor: "No doctor today", shortClosed: "Closed today", confirmCall: "Call to confirm", andMore: (n) => `+${n} more` },
+    bis: { fees: "Pribado, adunay bayad", call: "Tawag", noDoctor: "Walay doktor karon", shortClosed: "Sirado na", confirmCall: "Tawag aron masiguro", andMore: (n) => `+${n} pa` },
+    fil: { fees: "Pribado, may bayad", call: "Tawagan", noDoctor: "Walang doktor ngayon", shortClosed: "Sarado na", confirmCall: "Tumawag para makasiguro", andMore: (n) => `+${n} pa` },
 };
 
 // Bisaya and Filipino are drafts for a native speaker to check.
@@ -361,23 +370,25 @@ function busyTile(f, row, isChosen, lang) {
         </li>`;
 }
 
-// Phones: the place on the map now, with the chosen service, or its first one when it does not have that service
-function placeBar(f, state) {
-    const row = offeredServices(f, state.service)[0] || offeredServices(f, "all")[0];
-    if (!row) return { service: null, html: "" };
+// How busy one service is, in a few words
+function shortState(row, state) {
     const { isLive, off } = busyNow(row, state.lang);
+    return isLive ? stateTag(row, state.lang) : `<span class="crowd crowd-0">${off}</span>`;
+}
+
+// Phones: one line instead of a tile per service. With no service chosen, it names the services with the shortest line.
+function busyLine(f, state) {
+    if (!hasAnswer(state)) return "";
+    const rows = offeredServices(f, state.service);
+    if (state.service !== "all") return rows[0] ? shortState(rows[0], state) : "";
+    const c = CARD_TEXT[state.lang] || CARD_TEXT.en;
     const { names } = TILE_TEXT[state.lang] || TILE_TEXT.en;
-    const level = isLive ? stateTag(row, state.lang) : `<span class="crowd crowd-0">${off}</span>`;
-    return {
-        service: row.cat.key,
-        html: `
-            <span class="min-w-0 flex-1">
-                <span class="place-bar-name">${escapeHtml(f.shortName || f.name)}</span><span class="sr-only">, </span>
-                <span class="block truncate text-sm text-pine-light">${escapeHtml(names[row.cat.key] || serviceLabel(row.cat.key, state.lang))}</span>
-            </span>
-            ${hasAnswer(state) ? `<span class="place-bar-level">${level}</span>` : ""}
-            ${chevron("h-4 w-4 !text-white")}`,
-    };
+    const live = rows.filter((row) => busyNow(row, state.lang).isLive);
+    const level = Object.keys(LEVEL_TILE).find((crowd) => live.some((row) => row.crowd === crowd));
+    if (!level) return `<span class="crowd crowd-0">${c.confirmCall}</span>`;
+    const same = live.filter((row) => row.crowd === level);
+    const some = same.slice(0, 2).map(({ cat }) => names[cat.key] || serviceLabel(cat.key, state.lang)).join(", ");
+    return `${stateTag(same[0], state.lang)}<span class="block text-[15px] text-stone-600">${some}${same.length > 2 ? ` ${c.andMore(same.length - 2)}` : ""}</span>`;
 }
 
 // Every service here and how busy it is, the chosen one first
@@ -421,7 +432,8 @@ function buildFacilityRows(list, state, t) {
         `;
     }
     const best = bestMatch(list, state);
-    return list.map((f) => buildCard(f, best?.facility === f ? best : null, state, t)).join("");
+    const build = isPhone() ? buildPhoneCard : buildCard;
+    return list.map((f) => build(f, best?.facility === f ? best : null, state, t)).join("");
 }
 
 export const bestMatch = (list, state) => recommend(list, state.service, state.origin, nowMinutes(), offers, 1)[0] || null;
@@ -462,6 +474,41 @@ function buildCard(f, best, state, t) {
                 </div>
                 ${target?.name ? `<p class="mt-2 text-sm text-stone-600">${b.answers(target.name)}</p>` : ""}
             </div>
+        </article>`;
+}
+
+// Phones: the whole top of the card opens the details, so four or five places fit where one did
+function buildPhoneCard(f, best, state, t) {
+    const c = CARD_TEXT[state.lang] || CARD_TEXT.en;
+    const x = finderText(state.lang);
+    const b = BOOKING_TEXT[state.lang] || BOOKING_TEXT.en;
+    const chosen = state.service === "all" ? null : offeredServices(f, state.service)[0];
+    const target = callTarget(f);
+    const action = (word) => `aria-label="${escapeHtml(`${word}: ${f.name}`)}"`;
+    const pause = '<span class="sr-only">, </span>';
+
+    return `
+        <article data-facility-card="${f.id}" tabindex="-1" aria-labelledby="facility-${f.id}" class="place ${best ? "is-best" : ""}">
+            <div data-live>${best ? `<p class="place-why">${x.best}</p>` : ""}</div>
+            <h3>
+                <button type="button" data-details="${f.id}" aria-haspopup="dialog" class="slim">
+                    <img src="${f.image}" alt="" class="slim-photo" onerror="this.style.visibility='hidden'" />
+                    <span class="min-w-0 flex-1">
+                        <span id="facility-${f.id}" class="block font-serif text-[17px] font-semibold leading-tight">${f.name}</span>${pause}
+                        <span data-live class="mt-0.5 block text-[15px] text-stone-600">${whereLine(f, state, t, c)}</span>${pause}
+                        <span data-live class="block font-semibold text-[#B3261E] empty:hidden">${doctorToday(f) === false ? c.noDoctor : ""}</span>
+                        <span data-live class="mt-1.5 block empty:hidden">${busyLine(f, state)}</span>${pause}
+                        <span data-live class="slim-time">${timeBox(f, chosen, state)}</span>
+                    </span>
+                    ${chevron("h-4 w-4")}
+                </button>
+            </h3>
+            <div class="slim-acts">
+                ${target ? `<a href="tel:${target.tel}" aria-label="${escapeHtml(`${c.call}: ${target.name || f.name}, ${target.phone}`)}">${c.call}</a>` : ""}
+                <button type="button" data-directions="${f.id}" ${action(x.directions)}>${x.directions}</button>
+                <label><input type="checkbox" data-pick="${f.id}" ${action(x.compare)} class="h-[18px] w-[18px] accent-pine" ${state.picks.includes(f.id) ? "checked" : ""} /><span>${x.compare}</span></label>
+            </div>
+            ${target?.name ? `<p class="border-t border-stoneborder px-4 py-2 text-sm text-stone-600">${b.answers(target.name)}</p>` : ""}
         </article>`;
 }
 
@@ -644,6 +691,8 @@ function answerPanel(list, state) {
     const x = finderText(state.lang);
     const hint = (text) => `<p class="answer-hint">${text}</p>`;
     if (!hasAnswer(state)) return hint(liveNotice(state));
+    // On phones the tiles and the location button are right above, so nothing needs saying before the first choice
+    if (state.service === "all" && isPhone() && !hasPoint(state.origin)) return "";
     if (state.service === "all") return hint(hasPoint(state.origin) ? x.askService : x.askBoth);
     if (!hasPoint(state.origin)) return hint(x.askPlace);
 
@@ -674,13 +723,13 @@ function answerPanel(list, state) {
 }
 
 // The best few come first, so a long list opens only when asked for.
-// Without a service there is no order of merit, and a search is already narrow, so those show in full.
+// Without a service there is no order of merit, so wider screens show them all. A search is already narrow, so it shows in full.
 const TOP_COUNT = 3;
 
 const OVERLAP_PX = 112; // how far the sheet sits over the hero before any scrolling (-mt-28 in styles.css)
 
 function visiblePart(list, state) {
-    const isShort = state.service !== "all" && !state.searchQuery.trim() && !state.showAll && list.length > TOP_COUNT + 1;
+    const isShort = (isPhone() || state.service !== "all") && !state.searchQuery.trim() && !state.showAll && list.length > TOP_COUNT + 1;
     return isShort ? list.slice(0, TOP_COUNT) : list;
 }
 
@@ -692,25 +741,26 @@ export function renderPatientView(container, facilities, state, callbacks) {
     const chip = (attribute, isOn, label) => `<button type="button" ${attribute} aria-pressed="${isOn}" class="chip whitespace-nowrap">${label}</button>`;
 
     container.innerHTML = `
-        <div id="hero" class="hero bg-pine-light pt-4 pb-[122px] md:pt-12 md:pb-36">
+        <div id="hero" class="hero bg-pine-light pt-[22px] pb-28 md:pt-12 md:pb-36">
             <div class="wrap hero-grid relative">
                 <div>
-                    <h1 class="font-semibold text-[30px] sm:text-[40px] md:text-[58px] leading-[1.04] tracking-[-0.025em] text-pine">${t.headline}</h1>
+                    <h1 class="hero-title">${t.headline}</h1>
+                    <p class="hero-lead md:hidden">${t.phoneSubtitle}</p>
                     <p class="mt-3 hidden max-w-[30em] text-lg md:block">${t.subtitle}</p>
                     <p class="mt-3 hidden md:block">${x.mapCount(callbacks.mapCount)}</p>
                 </div>
                 <div class="relative min-w-0">
                     <div id="hero-map"></div>
-                    <p class="absolute bottom-2 right-12 w-fit rounded-md bg-white/80 px-2 py-0.5 text-xs text-[#3F6257] md:static md:ml-auto md:mt-1.5"><span class="hidden md:inline">Map data </span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" class="underline underline-offset-2">OpenStreetMap contributors</a></p>
+                    <p class="absolute bottom-1.5 left-0 w-fit rounded bg-white/80 px-1.5 text-[11px] text-[#3F6257] md:static md:px-2 md:py-0.5 md:text-xs md:ml-auto md:mt-1.5"><span class="hidden md:inline">Map data </span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" class="underline underline-offset-2">OpenStreetMap contributors</a></p>
                 </div>
-                <!-- Phones only: the place the map is showing now -->
-                <button type="button" id="place-bar" aria-haspopup="dialog" class="place-bar"></button>
             </div>
+            <!-- Phones only: the name of the pin that is up now (phone-hero.js) -->
+            <span id="pin-tag" aria-hidden="true" class="pin-tag"></span>
         </div>
 
         <div class="sheet"><div class="wrap">
             <section class="finder" aria-labelledby="finder-title">
-                <h2 id="finder-title" class="mb-4 text-xl font-semibold text-pine">${x.title}</h2>
+                <h2 id="finder-title" class="mb-3 text-[22px] font-semibold text-pine md:mb-4 md:text-xl">${x.title}</h2>
                 <form id="hero-search-form">
                     <div class="flex gap-2">
                         <input id="service-search" type="search" value="${escapeHtml(state.searchQuery)}" placeholder="${t.searchPlaceholder}" aria-label="${t.searchPlaceholder}" class="field min-w-0 flex-1 placeholder:text-stone-500" />
@@ -727,15 +777,18 @@ export function renderPatientView(container, facilities, state, callbacks) {
                     <div id="extra-services" class="${state.servicesExpanded ? "contents" : "hidden"}">${EXTRA_SERVICES.map((key) => serviceTile(key, state)).join("")}</div>
                 </div>
 
-                <div class="mt-8">
+                <div class="finder-where">
                     ${place.controls}
                     ${place.message}
                 </div>
-                <div id="answer" role="status" class="mt-5"></div>
+                <div id="answer" role="status" class="mt-4 empty:mt-0 md:mt-5"></div>
                 <p class="mt-4 text-sm text-stone-600">${place.notes}</p>
             </section>
 
-            <section id="results" aria-labelledby="results-title" class="mt-12 min-w-0 scroll-mt-24 pb-28">
+        </div>
+        ${buildGuide(state.lang)}
+        <div class="wrap">
+            <section id="results" aria-labelledby="results-title" class="mt-10 md:mt-12 min-w-0 scroll-mt-24 pb-28">
                 <div class="flex items-start justify-between gap-4">
                     <h2 id="results-title" class="text-2xl sm:text-[28px] font-semibold leading-tight text-pine"></h2>
                     <button type="button" id="btn-reset-top" class="btn-text shrink-0">${t.clearFilters}</button>
@@ -780,26 +833,11 @@ export function renderPatientView(container, facilities, state, callbacks) {
     hero.addEventListener("focusin", (e) => {
         if (e.target.matches(":focus-visible")) window.scrollTo(0, 0);
     });
-    // city-map.js says which place it is at
-    const barEl = $("#place-bar");
-    let barPlace = null;
-    let barService = null;
-    let barShown = "";
-    const updateBar = () => {
-        const f = facilities.find(({ id }) => id === barPlace);
-        if (!f) return;
-        const { service, html } = placeBar(f, state);
-        barService = service;
-        if (html !== barShown) barEl.innerHTML = barShown = html;
-    };
-    hero.addEventListener("mapplace", (e) => {
-        barPlace = e.detail;
-        updateBar();
-    });
-    barEl.addEventListener("click", () => {
-        if (!barPlace) return;
-        barEl.focus({ preventScroll: true }); // Safari does not focus a button that is tapped
-        callbacks.onDetails(barPlace, barService);
+    // The hero says "consultations", so the tag is about that one also when another service is chosen
+    const updateTag = bindPinTag(hero, (id) => {
+        const f = facilities.find((place) => place.id === id);
+        const row = f && (offeredServices(f, "consultation")[0] || offeredServices(f, "all")[0]);
+        return row && { name: f.shortName || f.name, level: hasAnswer(state) ? shortState(row, state) : "" };
     });
     const listEl = $("#facility-list");
 
@@ -907,7 +945,6 @@ export function renderPatientView(container, facilities, state, callbacks) {
         });
         updateSearchHelp();
         updateListOnly();
-        updateBar();
         updateCompare();
     };
     container.querySelectorAll("[data-service]").forEach((tile) => {
@@ -947,6 +984,19 @@ export function renderPatientView(container, facilities, state, callbacks) {
     });
 
     bindLocation(container, state, callbacks.onOrigin);
+
+    bindGuide(container, state.lang, (where) => {
+        const isCalm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const target = where === "finder" ? $(".finder") : $("#results");
+        target.scrollIntoView({ behavior: isCalm ? "auto" : "smooth", block: "start" });
+    });
+
+    // The other kind of card, when a phone is turned or a window is resized
+    const redrawList = () => {
+        if (!listEl.isConnected) return phone.removeEventListener("change", redrawList); // the page was drawn again
+        updateListOnly();
+    };
+    phone.addEventListener("change", redrawList);
 
     const compareEl = $("#compare-bar");
     function updateCompare(note = "") {
@@ -1005,7 +1055,7 @@ export function renderPatientView(container, facilities, state, callbacks) {
 
     function refreshTimes(latest = facilities) {
         facilities = latest;
-        updateBar();
+        updateTag();
         showNotice($("#live-notice"), state);
         refreshLocation(container, state);
 

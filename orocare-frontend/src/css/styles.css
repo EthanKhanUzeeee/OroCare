@@ -47,32 +47,82 @@ h3 {
     .city-map { @apply absolute inset-0 overflow-hidden; }
     .city-map canvas { @apply block h-full w-full; }
     /* Keeps the words easy to read when a pin passes behind them */
-    .city-map::after { content: ""; @apply absolute inset-0; background: linear-gradient(rgba(220, 244, 234, 0.85) 40px, rgba(220, 244, 234, 0) 84px); }
-    #hero-map { @apply relative h-[156px] md:h-[380px]; }
+    .city-map::after { content: ""; @apply absolute inset-0; background: linear-gradient(rgba(220, 244, 234, 0.96) 130px, rgba(220, 244, 234, 0) 200px); }
+    #hero-map { @apply relative mt-11 h-[186px] md:mt-0 md:h-[380px]; }
+    .hero-title { @apply text-[36px] min-[360px]:text-[42px] md:text-[58px] font-semibold leading-[1.02] md:leading-[1.04] tracking-[-0.03em] md:tracking-[-0.025em] text-pine; }
+    .hero-lead { @apply mt-2.5 max-w-[17em] text-[17px] leading-snug; }
     .city-pause { @apply absolute bottom-0 right-0 grid h-11 w-11 place-items-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-pine; }
     .city-pause span { @apply grid h-9 w-9 place-items-center rounded-full bg-white text-pine shadow; }
     .city-pause svg { @apply h-3 w-3; }
-    /* Phones: the pins take turns floating over their own shadow, and the bar is about that place.
+    /* Phones: the pins take turns floating over their own shadow, and the tag names that place.
        Only transform moves, which is cheap on slow phones. */
     .city-map { isolation: isolate; }
     .city-pin { @apply absolute md:hidden; }
-    .city-pin svg { @apply absolute; width: 20px; height: 24px; left: -10px; top: -23px; transform-origin: 50% 100%; transition: transform 0.5s ease-out; }
+    .city-pin svg { @apply absolute; width: 26px; height: 31px; left: -13px; top: -30px; transform-origin: 50% 100%; transition: transform 0.5s ease-out; }
     .city-pin.is-up svg { transform: translateY(-7px) scale(1.3); animation: city-float 1.2s 0.5s ease-in-out infinite alternate; }
     .city-map.is-paused .city-pin svg { animation-play-state: paused; }
-    .place-bar { @apply relative flex min-h-[60px] w-full items-center gap-3 rounded-2xl bg-pine px-4 py-2 text-left text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-pine focus-visible:ring-offset-2 md:hidden; }
-    .place-bar-name { @apply block truncate font-serif text-lg font-semibold leading-tight; }
-    .place-bar-level { @apply shrink-0 rounded-full bg-white px-3 py-1; }
-    .place-bar .crowd i { @apply max-[359px]:hidden; }
+    .pin-tag { @apply pointer-events-none absolute z-10 flex items-center gap-2 whitespace-nowrap rounded-full bg-pine py-1 pl-3.5 pr-1 text-[15px] font-semibold text-white empty:hidden md:hidden; transform: translate(-50%, -100%); }
+    .pin-tag .crowd { @apply rounded-full bg-white px-2.5 py-0.5 text-sm; }
+    .pin-tag .crowd i { @apply hidden; }
 
     /* Finder: one card at the top of the sheet, over the bottom of the hero */
-    .finder { @apply relative rounded-[18px] bg-white p-5 sm:p-8; box-shadow: 0 10px 30px rgba(14, 90, 71, 0.12); }
+    .finder { @apply relative scroll-mt-20 rounded-[18px] bg-white px-4 py-[18px] sm:p-8; box-shadow: 0 10px 30px rgba(14, 90, 71, 0.12); }
     .tiles { @apply grid grid-cols-3 auto-rows-fr gap-2 sm:gap-2.5; }
-    .tile { @apply flex min-w-0 flex-col items-center gap-2 rounded-[14px] border-2 border-transparent bg-paper px-1 sm:px-3 py-3.5 sm:py-4 text-[13px] sm:text-[15px] font-semibold leading-tight text-center transition-colors hover:bg-pine-light aria-pressed:border-pine aria-pressed:bg-pine-light focus:outline-none focus-visible:ring-2 focus-visible:ring-pine focus-visible:ring-offset-2; }
+    .tile svg { @apply max-sm:h-[46px] max-sm:w-[46px]; }
+    .tile { @apply flex min-w-0 flex-col items-center gap-1.5 sm:gap-2 rounded-[14px] border-2 border-transparent bg-paper px-1 sm:px-3 py-2.5 sm:py-4 text-[13px] sm:text-[15px] font-semibold leading-tight text-center transition-colors hover:bg-pine-light aria-pressed:border-pine aria-pressed:bg-pine-light focus:outline-none focus-visible:ring-2 focus-visible:ring-pine focus-visible:ring-offset-2; }
+
+    .finder-where { @apply mt-3.5 md:mt-8; }
+
+    /* "How to use OroCare", phones only (src/js/guide.js). The next card always peeks in, so people see there is more. */
+    .guide { @apply mt-10 border-y border-stoneborder bg-white py-9 md:hidden print:hidden; }
+    .swipe { @apply flex snap-x snap-mandatory gap-3 overflow-x-auto px-3.5 pb-1; scroll-padding-inline: 14px; scrollbar-width: none; }
+    .swipe::-webkit-scrollbar { display: none; }
+    .swipe li { @apply flex shrink-0 snap-start; width: min(78%, 300px); }
+    .swipe-card { @apply flex w-full flex-col justify-start overflow-hidden rounded-2xl border border-stoneborder bg-white text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-pine; }
+    .swipe-card > span { @apply w-full; }
+    .swipe-arrow { @apply grid h-11 w-11 shrink-0 place-items-center rounded-full border-[1.5px] border-pine text-pine transition-opacity aria-disabled:opacity-30 focus:outline-none focus-visible:ring-2 focus-visible:ring-pine focus-visible:ring-offset-2; }
+    .swipe-dots { @apply mt-4 flex justify-center gap-2; }
+    .swipe-dots i { @apply h-2 w-2 rounded-full bg-stoneborder transition-all; }
+    .swipe-dots i.is-on { @apply w-6 bg-pine; }
+    .guide-sheet { @apply m-0 mt-auto max-h-[85dvh] w-full max-w-none overflow-y-auto rounded-t-[20px] bg-white p-0 text-ink backdrop:bg-[#0C2A22]/60; }
+    .guide-row { @apply flex min-h-[48px] cursor-pointer items-center justify-between font-semibold text-pine focus:outline-none focus-visible:ring-2 focus-visible:ring-pine; }
+    .guide-row::-webkit-details-marker { display: none; }
+    .guide-row::after { content: "+"; @apply text-2xl font-normal; }
+    details[open] > .guide-row::after { content: "\2212"; }
+
+    /* The pictures on the cards */
+    .show { @apply flex h-[168px] flex-col justify-center overflow-hidden; }
+    .show-line { @apply gap-2 bg-pine-light px-5; }
+    .show-row { @apply flex min-h-[40px] items-center whitespace-nowrap rounded-lg bg-white px-3.5; }
+    .show-row .crowd { @apply gap-2.5 text-[17px] min-[360px]:gap-3.5; }
+    .show-row .crowd i span { @apply h-2.5 w-4 min-[360px]:w-6; }
+    .show-time { @apply bg-pine px-5 text-pine-light; }
+    .show-time b { @apply font-serif text-[52px] font-semibold leading-[1.1] tracking-tight text-white tabular-nums; }
+    .show-time small { @apply text-2xl; }
+    .show-bar { @apply mt-3 block h-2 rounded-full bg-white/20; }
+    .show-bar i { @apply block h-full w-[72%] rounded-full bg-brand; }
+    .show-ends { @apply mt-1.5 flex justify-between text-sm; }
+    .show-two { @apply flex-row gap-[3px] bg-white; }
+    .show-two > span { @apply relative flex-1; }
+    .show-two img { @apply h-full w-full object-cover; }
+    .show-two em { @apply absolute inset-x-0 bottom-0 bg-pine-dark/80 px-3 py-1.5 text-[15px] font-semibold not-italic text-white; }
+    .show-list { @apply gap-3 bg-[#FBF6EC] px-5 text-[17px] font-medium; }
+    .show-tick { @apply flex items-center gap-3; }
+    .show-tick svg { @apply h-6 w-6 shrink-0 rounded-md border-2 border-pine bg-white; }
+    .show-tick svg.is-on { @apply bg-pine text-white; }
 
     /* Facility cards. .is-best is the "Best match" look of the same card. */
     .place { @apply overflow-hidden rounded-2xl border border-stoneborder bg-white scroll-mt-20 focus:outline-none focus-visible:ring-2 focus-visible:ring-pine; }
     .place.is-best { @apply border-2 border-brand; }
     .is-best .btn-call { @apply bg-brand border-brand text-pine-dark hover:bg-[#7FD9B6]; }
+    /* Phones */
+    .slim { @apply flex w-full items-center gap-3 p-4 text-left font-sans text-base font-normal focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-pine; }
+    .slim-photo { @apply h-14 w-14 shrink-0 self-start rounded-xl bg-pine-light object-cover; }
+    .slim-time { @apply mt-1 flex flex-wrap items-baseline gap-x-1.5 text-[15px] text-stone-600 empty:hidden; }
+    .slim-time b { @apply font-semibold tabular-nums text-ink; }
+    .slim-time b.is-bad { @apply text-[#B3261E]; }
+    .slim-acts { @apply grid auto-cols-fr grid-flow-col divide-x divide-stoneborder border-t border-stoneborder; }
+    .slim-acts > * { @apply flex min-h-[48px] cursor-pointer items-center justify-center gap-2 text-[15px] font-semibold text-pine hover:bg-pine-light has-[:checked]:bg-pine-light focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-pine has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-inset has-[:focus-visible]:ring-pine; }
     .place-why { @apply bg-brand px-5 py-2 font-serif font-semibold text-pine-dark; }
     .place-body { @apply p-5; }
     .place-top { @apply grid gap-x-4 gap-y-4 items-center; grid-template-columns: 60px minmax(0, 1fr); }
@@ -146,6 +196,28 @@ h3 {
     .city-map::after { background: linear-gradient(90deg, rgba(220, 244, 234, 0.8) 34%, rgba(220, 244, 234, 0) 56%); }
 }
 
+@media (max-width: 767px) {
+    /* The words rise in once, and stay full size when the page slides over them */
+    .hero-title, .hero-lead { animation: hero-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+    .hero-lead { animation-delay: 0.1s; }
+    .is-tucked .hero-grid > * { transform: none; opacity: 1; }
+}
+
+/* Very small phones: keeps the logo and the language menu apart */
+@media (max-width: 359px) {
+    #brand-link { gap: 6px; }
+    #brand-link img { height: 32px; }
+    #brand-name > :first-child { font-size: 17px; }
+    #brand-name > :last-child { font-size: 10px; }
+    #lang-select { font-size: 15px; padding-left: 4px; padding-right: 22px; }
+    #lang-select + svg { right: 4px; }
+    .btn-er { font-size: 15px; padding-inline: 10px; }
+}
+
+@keyframes hero-rise {
+    from { opacity: 0; transform: translateY(14px); }
+}
+
 @keyframes city-float {
     from { transform: translateY(-7px) scale(1.3); }
     to { transform: translateY(-12px) scale(1.3); }
@@ -153,6 +225,7 @@ h3 {
 
 @media (prefers-reduced-motion: reduce) {
     .city-pin svg { transition: none; animation: none !important; }
+    .hero-title, .hero-lead { animation: none; }
     .hero-grid > * { transform: none !important; opacity: 1 !important; transition: none !important; }
 }
 

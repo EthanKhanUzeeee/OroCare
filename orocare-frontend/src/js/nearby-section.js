@@ -46,7 +46,7 @@ export const locationWords = (state) => ({ button: textFor(state.lang).useLocati
 export function buildLocation(state) {
     return {
         controls: `
-            <h3 class="mb-3 font-serif text-xl font-semibold text-pine">${finderText(state.lang).where}</h3>
+            <h3 class="mb-3 hidden font-serif text-xl font-semibold text-pine md:block">${finderText(state.lang).where}</h3>
             <button type="button" data-nearby-locate aria-disabled="${isLocating()}" class="btn min-h-[48px] w-full aria-disabled:opacity-60">${textFor(state.lang).useLocation}</button>`,
         message: `<p data-nearby-message role="status" class="mt-3 font-semibold empty:hidden">${escapeHtml(messageFor(state))}</p>
             <div data-nearby-here role="status" class="scroll-mt-24"></div>`,

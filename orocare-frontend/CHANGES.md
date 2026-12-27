@@ -2,6 +2,15 @@
 
 Run it with the backend: `npm run beta` in `backend`. Steps are in `../README.md`. `npm run dev` alone also opens the site, but it says that live status is not available.
 
+## 27 Dec 2026: new phone design
+Phones only (narrower than 768px). Computers keep the look they had.
+- Top: a bigger title and a roomier city map. The pins take turns, and a name tag shows the place and how busy its consultations are (`src/js/phone-hero.js`). It replaces the green bar, which opened the place when tapped. The tag is not a button.
+- "What do you need today?" is more compact. The small map under "Use my location" is hidden, so the best match shows sooner.
+- New "How to use OroCare": four cards to swipe, each with a short explanation (`src/js/guide.js`). The 4:00 PM on one card is an example.
+- Shorter cards for places. Tapping the top of a card opens the details. Three places show first, then "Show all".
+- The logo and the language menu no longer touch on very small phones.
+- New Bisaya and Filipino wording is a draft. See `TRANSLATIONS-TO-CHECK.md`.
+
 ## 27 Dec 2026: comparing places is simpler
 - Every card has a "Compare" tick box under its name. There is no "Compare places" mode to switch on first.
 - The bar at the bottom names the places picked. It says "Pick 1 more place", then shows "Compare" and "Clear all". The ✕ removes one place.

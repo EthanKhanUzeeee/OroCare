@@ -137,12 +137,13 @@ function cardHtml(origin, data, width, lang) {
     const { title, note } = describe(origin, area, lang);
     const google = `https://www.google.com/maps/search/?api=1&query=${origin.lat},${origin.lng}`;
     // Outside every border there is nothing to draw around the dot
-    const map = data && area ? `
+    // Phones show only the words, because this map would push the answer off the screen
+    const map = data && area ? `<div class="hidden md:block">
         ${mapSvg(origin, origin.accuracy > TOO_ROUGH_M ? null : area, data, width, x)}
         <p class="flex flex-wrap items-center gap-x-3 border-t border-stoneborder px-4 py-1.5 text-xs text-stone-600">
             <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-pine"></span>${x.facility}</span>
             <span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" class="underline underline-offset-2">OpenStreetMap</a>, PSA</span>
-        </p>` : "";
+        </p></div>` : "";
     return `
         <div class="mt-4 overflow-hidden rounded-xl border-[1.5px] border-stoneborder bg-white">
             <div class="px-4 pt-3 pb-1">

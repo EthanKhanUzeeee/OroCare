@@ -513,7 +513,7 @@ export function createCityMap(facilities) {
         showTurn();
     }
 
-    // The page fills in the bar
+    // phone-hero.js puts a name tag over the pin
     function showTurn() {
         pins.forEach((pin, index) => pin.classList.toggle("is-up", index === turnIndex));
         hero.dispatchEvent(new CustomEvent("mapplace", { detail: stops[turnIndex].id }));

@@ -1,6 +1,6 @@
 # Translations to check
 
-These are drafts. Please have a native Filipino speaker and a native Bisaya speaker correct them. This list covers all the translated wording on the site. Last matched to the code on 26 Dec 2026.
+These are drafts. Please have a native Filipino speaker and a native Bisaya speaker correct them. This list covers all the translated wording on the site. Last matched to the code on 27 Dec 2026.
 
 - Words in `{ }` are filled in by the site: `{service}` is a service and `{facility}` is a facility's short name. Keep them as they are.
 - Numbers are examples. The site puts in the real ones.
@@ -572,3 +572,40 @@ These replace older wording above for the same places on the site.
 | English | Filipino | Bisaya |
 |---|---|---|
 | Share your location to see how far each place is. | Ibahagi ang iyong lokasyon para makita kung gaano kalayo ang bawat lugar. | Ipaambit ang imong lokasyon aron makita kung unsa kalayo ang matag lugar. |
+
+## Added 27 Dec 2026: phone design
+
+Code file: `src/js/patientView.js`
+
+| English | Filipino | Bisaya |
+|---|---|---|
+| See how busy consultations are before you leave home. | Tingnan kung gaano ka-busy ang konsultasyon bago ka umalis. | Tan-awa kung unsa ka busy ang konsulta sa dili pa ka molakaw. |
+| +2 more | +2 pa | +2 pa |
+
+Code file: `src/js/guide.js`
+
+| English | Filipino | Bisaya |
+|---|---|---|
+| How to use OroCare | Paano gamitin ang OroCare | Unsaon paggamit ang OroCare |
+| Previous card | Nakaraang card | Miaging kard |
+| Next card | Susunod na card | Sunod nga kard |
+| Show me how | Ipakita kung paano | Ipakita kung unsaon |
+| Close | Isara | Isira |
+| Choose a service | Pumili ng serbisyo | Pili og serbisyo |
+| Browse places | Tingnan ang mga lugar | Tan-awa ang mga lugar |
+| Opens | Bukas | Abli |
+| Cutoff | Cutoff | Cutoff |
+| See the line | Tingnan ang pila | Tan-awa ang linya |
+| Check how busy a place is before you leave home. | Alamin kung gaano ka-busy ang lugar bago ka umalis. | Susiha kung unsa ka busy ang lugar sa dili pa ka molakaw. |
+| Staff at each place update this during the day. | Ang staff ng bawat lugar ang nag-a-update nito sa buong araw. | Ang mga staff sa matag lugar ang mag-update ani sulod sa adlaw. |
+| Know the cutoff | Alamin ang cutoff | Hibaloi ang cutoff |
+| See when each place stops taking walk-ins. | Tingnan kung kailan tumitigil ang walk-in sa bawat lugar. | Tan-awa kung kanus-a mohunong ang walk-in sa matag lugar. |
+| Places stop taking walk-ins before they close. Arrive before the time shown. | Tumitigil ang walk-in bago magsara ang lugar. Dumating bago ang oras na nakalagay. | Mohunong ang walk-in sa dili pa mosira ang lugar. Abot sa dili pa ang oras nga gipakita. |
+| Compare places | Ikumpara ang mga lugar | Itandi ang mga lugar |
+| Put two places side by side and pick one. | Pagtabihin ang dalawang lugar at pumili ng isa. | Itapad ang duha ka lugar ug pili og usa. |
+| In the list of places, tap Compare on two of them. Then tap Compare at the bottom of the screen. | Sa listahan ng mga lugar, pindutin ang Ikumpara sa dalawa. Pagkatapos, pindutin ang Ikumpara sa ibaba ng screen. | Sa lista sa mga lugar, pinduta ang Itandi sa duha niini. Unya pinduta ang Itandi sa ubos sa screen. |
+| What to bring | Mga dadalhin | Unsay dad-on |
+| Get the list of papers for your visit. | Tingnan ang listahan ng mga papeles para sa iyong pagbisita. | Tan-awa ang lista sa mga papeles para sa imong bisita. |
+| Good time to go | Magandang pumunta | Maayo nga moadto |
+| Expect to wait | Asahang maghintay | Lagmit maghulat |
+| Try another place | Subukan ang ibang lugar | Sulayi ang laing lugar |
