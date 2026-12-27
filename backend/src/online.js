@@ -8,7 +8,7 @@ import { closeServer, createApi, listen } from "./server.js";
 import { newPassword } from "./validate.js";
 import { readWebsite } from "./website-files.js";
 
-const HOUR = 60 * 60 * 1000;
+const SAMPLES_EVERY = 15 * 60 * 1000;
 const START_LOCK = 20261226; // any fixed number, so two starts never change the tables at the same time
 
 function readAddress(databaseUrl) {
@@ -40,7 +40,7 @@ async function withOwner(databaseUrl, work) {
 }
 
 // databaseUrl: the database owner. It is used only to prepare the database. Requests use the limited orocare_app.
-// demo: sample statuses, refreshed each hour, and the 10:10 AM cutoff clock.
+// demo: sample statuses, refreshed every 15 minutes, and the 10:10 AM cutoff clock.
 // staffPassword: adds the pretend staff accounts with this password. Their usual passwords are public, so never those.
 export async function startOnline({ databaseUrl, websiteFolder, port, host, demo = false, staffPassword, geminiKey }) {
     const address = readAddress(databaseUrl);
@@ -69,10 +69,10 @@ export async function startOnline({ databaseUrl, websiteFolder, port, host, demo
         // Longer than the host's own proxy keeps a connection, or some visitors would see an error page
         server.keepAliveTimeout = 120000;
         const usedPort = await listen(server, port, host);
-        // Crowd levels disappear after 2 hours, and "confirmed today" ends at midnight
+        // "In a Rush" only counts levels from the last hour, and "confirmed today" ends at midnight
         const timer = demo && setInterval(() => {
             refreshSamples().catch((error) => console.error(`Sample data not refreshed: ${error.message}`));
-        }, HOUR);
+        }, SAMPLES_EVERY);
         return {
             port: usedPort,
             async stop() {
