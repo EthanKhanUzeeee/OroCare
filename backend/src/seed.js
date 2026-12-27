@@ -1,5 +1,6 @@
 // Fills the database with sample statuses and pretend accounts. Refuses another computer unless online.js asks for it.
-import { BETA_ACCOUNTS } from "./beta-accounts.js";
+import { randomBytes } from "node:crypto";
+import { BETA_ACCOUNTS, OPEN_DESK } from "./beta-accounts.js";
 import { hashPassword, verifyPassword } from "./passwords.js";
 import { levelFor, manilaMidnight } from "./rules.js";
 import { SAMPLE_FACILITIES } from "./sample-data.js";
@@ -46,6 +47,19 @@ export async function seedSamples(client, { now = new Date(), all = false, onlin
         await client.query("rollback");
         throw error;
     }
+}
+
+// The person behind the beta's hospital picker: staff at every facility. Nobody knows the password, because none is needed.
+export async function seedOpenDesk(client) {
+    requireThisComputer(client);
+    const password = await hashPassword(randomBytes(32).toString("base64url"));
+    await client.query(`
+        insert into staff_users (email, name, password_hash) values ($1, $2, $3)
+        on conflict (lower(email)) do nothing`, [OPEN_DESK.email, OPEN_DESK.name, password]);
+    await client.query(`
+        insert into staff_members (user_id, facility, role)
+        select u.id, f.code, 'staff' from staff_users u cross join facilities f where u.email = $1
+        on conflict (user_id, facility) do nothing`, [OPEN_DESK.email]);
 }
 
 // Adds missing accounts only, so a changed password or a disabled account stays that way.

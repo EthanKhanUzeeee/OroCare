@@ -4,7 +4,7 @@ import { connect } from "node:net";
 import { API_PORT, DATA_FOLDER, POSTGRES_PORT, WEBSITE_FOLDER, WEBSITE_PORT } from "./beta-settings.js";
 import { createPool, refusePowerfulRole } from "./db.js";
 import { openLocalPostgres } from "./local-postgres.js";
-import { seedAccounts, seedSamples } from "./seed.js";
+import { seedAccounts, seedOpenDesk, seedSamples } from "./seed.js";
 import { closeServer, createApi, listen } from "./server.js";
 import { startWebsite } from "./website.js";
 
@@ -58,6 +58,7 @@ async function start() {
     await postgres.prepare();
     await postgres.withOwner(async (client) => {
         await seedAccounts(client);
+        await seedOpenDesk(client);
         await seedSamples(client);
     });
 
@@ -66,6 +67,7 @@ async function start() {
     await refusePowerfulRole(pool);
     const server = createApi({
         pool, geminiKey: process.env.GEMINI_API_KEY, demoClock: process.env.OROCARE_DEMO_CLOCK === "1",
+        openDesk: true, // only here: this API answers this computer only
     });
     await listen(server, API_PORT);
     cleanups.push(() => closeServer(server));

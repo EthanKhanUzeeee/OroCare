@@ -1,5 +1,6 @@
 // Contact details checked against public sources on 2026-12-23, not yet confirmed by phone.
 // Crowd, doctor, cutoff and "updatedAt" values are still sample data.
+// SAMPLE: every "opens" time (when the services start) is made up too. "Plan my visit" uses it.
 // SAMPLE: every "closes" time (when the service ends) is made up for the demo. Replace each one with the
 // time the facility gives you. Keep it at or after the facility's walk-in cutoffs.
 // "lat", "lng" and "placeId" (the Google Maps ID) were looked up on 2026-12-25. Open each facility's map once to
@@ -19,6 +20,7 @@ export const initialFacilities = [
         doctorIn: true,
         cutoff: "4:00 PM",
         cutoff24: "16:00",
+        opens: "8:00 AM", // SAMPLE
         closes: "6:00 PM", // SAMPLE
         phone: "(088) 855-0635",
         tel: "+63888550635",
@@ -56,6 +58,7 @@ export const initialFacilities = [
         doctorIn: true,
         cutoff: "3:00 PM",
         cutoff24: "15:00",
+        opens: "8:00 AM", // SAMPLE
         closes: "6:00 PM", // SAMPLE
         phone: "(088) 856-4147",
         tel: "+63888564147",
@@ -89,6 +92,7 @@ export const initialFacilities = [
         doctorIn: true,
         cutoff: "4:30 PM",
         cutoff24: "16:30",
+        opens: "8:00 AM", // SAMPLE
         closes: "5:00 PM", // SAMPLE
         phone: "(088) 880-3199",
         tel: "+63888803199",
@@ -114,6 +118,7 @@ export const initialFacilities = [
         doctorIn: true,
         cutoff: "4:00 PM",
         cutoff24: "16:00",
+        opens: "8:00 AM", // SAMPLE
         closes: "5:00 PM", // SAMPLE
         phone: "",
         tel: "",
@@ -140,6 +145,7 @@ export const initialFacilities = [
         doctorIn: true,
         cutoff: "6:00 PM",
         cutoff24: "18:00",
+        opens: "8:00 AM", // SAMPLE
         closes: "7:00 PM", // SAMPLE
         phone: "(088) 858-4105",
         tel: "+63888584105",
@@ -174,6 +180,7 @@ export const initialFacilities = [
         doctorIn: true,
         cutoff: "5:30 PM",
         cutoff24: "17:30",
+        opens: "8:00 AM", // SAMPLE
         closes: "7:00 PM", // SAMPLE
         phone: "0956 466 7839",
         tel: "+639564667839",
@@ -200,6 +207,7 @@ export const initialFacilities = [
         doctorIn: true,
         cutoff: "6:00 PM",
         cutoff24: "18:00",
+        opens: "8:00 AM", // SAMPLE
         closes: "7:00 PM", // SAMPLE
         phone: "0917 717 4215",
         tel: "+639177174215",
@@ -238,6 +246,7 @@ export const initialFacilities = [
         doctorIn: true,
         cutoff: "5:00 PM",
         cutoff24: "17:00",
+        opens: "8:00 AM", // SAMPLE
         closes: "7:00 PM", // SAMPLE
         phone: "0927 688 0314",
         tel: "+639276880314",
@@ -272,6 +281,7 @@ export const initialFacilities = [
         doctorIn: true,
         cutoff: "5:00 PM",
         cutoff24: "17:00",
+        opens: "8:00 AM", // SAMPLE
         closes: "7:00 PM", // SAMPLE
         phone: "(088) 881-0548",
         tel: "+63888810548",

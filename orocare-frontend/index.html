@@ -14,35 +14,41 @@
     <!-- Beta banner. src/js/privacy-notice.js changes its words with the language -->
     <p id="beta-banner" class="print:hidden bg-oro-light border-b border-stoneborder px-3.5 sm:px-5 py-1.5 text-center text-xs sm:text-sm font-semibold text-ink">Beta with sample data. Do not use it to decide where to go for care.</p>
 
-    <header class="print:hidden sticky top-0 z-40 bg-white border-b border-stoneborder">
-        <div class="wrap flex items-center gap-1 sm:gap-2.5 h-[62px] sm:h-[68px]">
+    <!-- Floats over the page. Only the bar itself can be pressed, not the space around it. -->
+    <header class="topbar print:hidden">
+        <div class="topbar-bar">
 
-        <a href="#" id="brand-link" class="flex items-center gap-2.5 mr-auto min-w-0 rounded-lg">
-            <img src="/images/logo-mark.svg" alt="" width="37" height="44" class="h-[38px] sm:h-11 w-auto shrink-0" />
-            <span id="brand-name" class="leading-none">
-            <span class="block font-brand font-semibold text-xl sm:text-2xl tracking-tight text-brand-dark leading-none">OroCare</span>
-            <span class="block font-brand text-[11px] sm:text-xs text-ink mt-1 leading-none whitespace-nowrap">CDO Health</span>
+        <a href="#" id="brand-link" class="flex items-center gap-2.5 mr-auto min-w-0 rounded-xl focus:outline-none">
+            <span class="grid h-10 w-10 sm:h-11 sm:w-11 shrink-0 place-items-center rounded-[14px] bg-white"><img src="/images/logo-mark.svg" alt="" width="37" height="44" class="h-7 sm:h-8 w-auto" /></span>
+            <span id="brand-name" class="leading-none max-[539px]:sr-only">
+            <span class="block font-brand font-semibold text-xl sm:text-2xl tracking-tight leading-none">OroCare</span>
+            <span class="block font-brand text-[11px] sm:text-xs text-brand mt-1 leading-none whitespace-nowrap">CDO Health</span>
             </span>
         </a>
 
-        <!-- Only the way to the other page shows. On phones, patients find the Staff Desk in the footer (updateTabs in app.js) -->
-        <nav aria-label="Pages" class="flex">
-            <button type="button" id="tab-patient" class="btn-quiet hidden">Patient page</button>
-            <button type="button" id="tab-staff" class="btn-quiet hidden sm:inline-flex">Staff Desk</button>
-        </nav>
-
-        <div class="relative inline-flex items-center shrink-0">
-            <select id="lang-select" aria-label="Language" class="btn-quiet appearance-none bg-transparent pr-7 cursor-pointer">
+        <!-- A setting, so it is quieter than the two buttons after it. The select lies invisible over the globe, so phones still open their own list -->
+        <div class="topbar-btn relative hover:bg-white/10 max-sm:w-11 max-sm:!px-0 sm:mr-2">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-5 w-5 sm:h-4 sm:w-4 shrink-0"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c5 5.500 5 12.500 0 18M12 3c-5 5.500-5 12.500 0 18" /></svg>
+            <span id="lang-name" aria-hidden="true" class="hidden sm:inline">English</span>
+            <select id="lang-select" aria-label="Language" class="absolute inset-0 h-full w-full cursor-pointer appearance-none text-base text-ink opacity-0">
                 <option value="en">English</option>
                 <option value="bis">Bisaya</option>
                 <option value="fil">Filipino</option>
             </select>
-            <svg aria-hidden="true" class="w-3.5 h-3.5 text-pine absolute right-2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-            </svg>
         </div>
 
-        <button type="button" id="btn-er-modal" aria-haspopup="dialog" class="btn-er shrink-0">Emergency</button>
+        <!-- One of these shows (updateTabs in app.js). The Staff Desk has no button: add #staff to the address. -->
+        <button type="button" id="tab-patient" class="topbar-btn bg-white/15 hover:bg-white/25 hidden">Patient page</button>
+        <button type="button" id="btn-rush" aria-haspopup="dialog" class="topbar-btn bg-brand text-pine-dark hover:bg-[#7FD9B6]">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" class="bolt h-4 w-4 shrink-0 max-[359px]:hidden"><path d="M13.500 2 4.500 13.500h6L9.500 22l10-12.500h-6.500z" /></svg>
+            <span id="rush-label">In a Rush</span>
+        </button>
+
+        <button type="button" id="btn-er-modal" aria-haspopup="dialog" class="topbar-btn bg-white text-[#B3261E] hover:bg-[#FBE6E3]">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 shrink-0"><path d="M12 3.500 2.500 20h19z" /><path d="M12 10v4.500M12 17.300v.01" /></svg>
+            <!-- The triangle alone reads as "warning", so phones keep a short word -->
+            <span class="sm:hidden" aria-hidden="true">ER</span><span class="max-sm:sr-only">Emergency</span>
+        </button>
         </div>
     </header>
 
@@ -57,7 +63,6 @@
         <p class="sm:mr-auto">OroCare does not issue queue numbers. Call the facility before leaving home.</p>
         <div class="flex gap-x-6">
         <button type="button" id="btn-privacy" aria-haspopup="dialog" class="btn-text">Privacy notice</button>
-        <button type="button" id="footer-staff" class="btn-text sm:hidden">Staff Desk</button>
         </div>
         </div>
     </footer>
@@ -65,8 +70,8 @@
     <!-- Shift handoff window for staff (src/js/shift-handoff.js) -->
     <dialog id="shift-handoff" aria-labelledby="handoff-title" class="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl border border-stoneborder bg-surface text-ink p-0 backdrop:bg-ink/60"></dialog>
 
-    <!-- Every place with the chosen service (src/js/service-panel.js). The details open on top of it. -->
-    <dialog id="service-panel" aria-labelledby="service-panel-title"></dialog>
+    <!-- "In a Rush" (src/js/rush-panel.js). The details and the map open on top of it. -->
+    <dialog id="rush-panel" aria-labelledby="rush-title"></dialog>
 
     <!-- Facility details (src/js/facility-details.js). Before the map, which opens on top of it. -->
     <dialog id="facility-details" aria-labelledby="details-title"></dialog>

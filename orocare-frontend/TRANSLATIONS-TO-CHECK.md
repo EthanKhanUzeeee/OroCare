@@ -1,6 +1,6 @@
 # Translations to check
 
-These are drafts. Please have a native Filipino speaker and a native Bisaya speaker correct them. This list covers all the translated wording on the site. Last matched to the code on 27 Dec 2026.
+These are drafts. Please have a native Filipino speaker and a native Bisaya speaker correct them. This list covers all the translated wording on the site. The sections added on 27 Dec 2026 are at the end. Older sections were last matched to the code on 26 Dec 2026, so some of their rows, such as those about comparing or "Best match", are not on the site anymore.
 
 - Words in `{ }` are filled in by the site: `{service}` is a service and `{facility}` is a facility's short name. Keep them as they are.
 - Numbers are examples. The site puts in the real ones.
@@ -19,7 +19,7 @@ Code file: `src/js/patientView.js`
 | English | Filipino | Bisaya |
 |---|---|---|
 | Check before you go. | Alamin bago umalis. | Susiha una ka molakaw. |
-| See which clinics and hospitals in Cagayan de Oro are open, how busy they are, and when walk-ins end. | Tingnan kung aling klinika at ospital sa Cagayan de Oro ang bukas, gaano ka-busy, at kung kailan matatapos ang walk-in. | Tan-awa kung asa nga klinika ug ospital sa Cagayan de Oro ang bukas, unsa ka busy, ug kanus-a mahuman ang walk-in. |
+| See which clinics and hospitals in Cagayan de Oro are open, how busy they are, and when walk-ins end. | Tingnan kung aling klinika at ospital sa Cagayan de Oro ang bukas, gaano ka-busy, at kung kailan natatapos ang walk-in. | Tan-awa kung asa nga klinika ug ospital sa Cagayan de Oro ang bukas, unsa ka busy, ug kanus-a mahuman ang walk-in. |
 | Hospital, area or symptom | Ospital, barangay o sintomas | Ospital, barangay o gibati |
 | Search | Hanapin | Pangita |
 | Not Busy | Hindi busy | Dili busy |
@@ -136,19 +136,13 @@ Code file: `src/js/finder-text.js`. `{a}` and `{b}` are numbers, services or pla
 | English | Filipino | Bisaya |
 |---|---|---|
 | What do you need today? | Ano ang kailangan mo ngayon? | Unsa ang kinahanglan nimo karon? |
-| Where are you? | Nasaan ka? | Asa ka karon? |
-| Estimate for me | Tantiyahin para sa akin | Banabanaa para nako |
-| Other | Iba pa | Uban |
-| minutes | minuto | minutos |
 | See {a} places | Tingnan ang {a} lugar | Tan-awa ang {a} ka lugar |
 | Demo time: | Demo na oras: | Demo nga oras: |
 | All places | Lahat ng lugar | Tanang lugar |
 | {a} in Cagayan de Oro | {a} sa Cagayan de Oro | {a} sa Cagayan de Oro |
-| {a} near {b} | {a} malapit sa {b} | {a} duol sa {b} |
 | {a} near you | {a} malapit sa iyo | {a} duol nimo |
 | Nearest and least busy first. | Una ang pinakamalapit at hindi gaanong busy. | Una ang pinakaduol ug dili kaayo busy. |
 | Nearest first. | Una ang pinakamalapit. | Una ang pinakaduol. |
-| Choose a service and use your location to see the best match. | Piliin ang serbisyo at gamitin ang iyong lokasyon para makita ang pinakaangkop na lugar. | Pilia ang serbisyo ug gamita ang imong lokasyon aron makita ang labing angay nga lugar. |
 | Best match. | Pinakaangkop. | Labing angay. |
 | Not busy, and you would arrive before the cutoff. | Hindi busy, at aabot ka bago ang cutoff. | Dili busy, ug makaabot ka sa wala pa ang cutoff. |
 | Busy, but close, and you would arrive before the cutoff. | Busy, pero malapit, at aabot ka bago ang cutoff. | Busy, apan duol, ug makaabot ka sa wala pa ang cutoff. |
@@ -157,11 +151,12 @@ Code file: `src/js/finder-text.js`. `{a}` and `{b}` are numbers, services or pla
 | Cutoff | Cutoff | Cutoff |
 | Walk in before | Pumunta bago ang | Adto sa wala pa ang |
 | Walk-ins ended | Tapos na ang walk-in | Nahuman na ang walk-in |
-| You may miss the cutoff | Baka hindi ka umabot sa cutoff | Basin dili ka makaabot sa cutoff |
 | Call to confirm the cutoff | Tumawag para makasiguro sa cutoff | Tawag aron masiguro ang cutoff |
 | Directions | Direksyon | Direksyon |
 | Hide details | Itago ang detalye | Tagoa ang detalye |
 | Compare | Ikumpara | Itandi |
+| Pick one more place to compare | Pumili ng isa pang lugar na ikukumpara | Pagpili og usa pa ka lugar nga itandi |
+| 2 places selected | 2 lugar ang napili | 2 ka lugar ang napili |
 | Clear | Alisin | Tangtanga |
 | These two places have no service in common. | Walang parehong serbisyo ang dalawang lugar na ito. | Walay parehas nga serbisyo kining duha ka lugar. |
 
@@ -182,10 +177,11 @@ Code file: `src/js/patientView.js`
 | Get directions | Paano pumunta | Unsaon pag-adto |
 | Line and walk-in cutoff | Pila at cutoff ng walk-in | Linya ug cutoff sa walk-in |
 | Closed today | Sarado na | Sirado na |
-| Too late to arrive | Hindi na aabot | Dili na maabtan |
 | Call to confirm | Tumawag para makasiguro | Tawag aron masiguro |
 
 ## Try another place
+
+**Not on the site anymore (27 Dec 2026).** No need to check this section.
 
 Code file: `src/js/patientView.js`
 
@@ -197,6 +193,8 @@ Code file: `src/js/patientView.js`
 | See this place | Tingnan ang lugar na ito | Tan-awa kini nga lugar |
 
 ## Visit summary (the saved text file)
+
+**Not on the site anymore (27 Dec 2026).** No need to check this section.
 
 Code file: `src/js/patientView.js`
 
@@ -238,7 +236,9 @@ Code file: `src/js/patientView.js`
 | opens in a new tab | magbubukas sa bagong tab | moabli sa bag-ong tab |
 | Contact details checked 23 Dec 2026. Call to confirm. | Sinuri ang mga detalye ng contact noong 23 Dis 2026. Tumawag para makasiguro. | Gisusi ang mga detalye sa kontak niadtong 23 Dis 2026. Tawag aron masiguro. |
 
-## Compare places (new wording, 27 Dec 2026)
+## Compare trips
+
+**Not on the site anymore (27 Dec 2026).** No need to check this section.
 
 Code file: `src/js/compare-view.js`
 
@@ -246,46 +246,52 @@ Code file: `src/js/compare-view.js`
 |---|---|---|
 | Back to results | Bumalik sa mga resulta | Balik sa mga resulta |
 | Demo | Demo | Demo |
-| Sample data. Nothing is reserved. Not for care decisions. | Halimbawa lang ito. Walang nakareserba. Hindi para sa mga desisyon sa pagpapagamot. | Pananglitan lang kini. Walay gireserba. Dili para sa mga desisyon sa pagpatambal. |
-| Comparing for | Pinaghahambing para sa | Gitandi para sa |
-| Change | Palitan | Usba |
-| Walk-ins | Walk-in | Walk-in |
-| Before | Bago ang | Sa wala pa ang |
-| How busy now | Gaano ka-busy ngayon | Unsa ka busy karon |
-| Distance | Layo | Gilay-on |
-| Type | Uri | Matang |
-| Public | Pampubliko | Publiko |
-| Private, fees apply | Pribado, may bayad | Pribado, adunay bayad |
-| Use your location to see this | Gamitin ang lokasyon mo para makita | Gamita ang imong lokasyon aron makita |
-| Go or call | Pumunta o tumawag | Adto o tawag |
-| Directions | Direksyon | Direksyon |
-| Calls go to the (name). | Ang tawag ay mapupunta sa (name). | Ang tawag moadto sa (name). |
+| Leaving now? Enter your own time to each registration desk, including the wait for a ride, transfers and walking. | Aalis na? Ilagay ang sarili mong oras papunta sa bawat registration desk, kasama ang paghihintay ng sasakyan, paglipat ng sakay, at paglalakad. | Molakaw na? Ibutang ang imong oras padulong sa matag registration desk, apil ang paghulat og sakyanan, pagbalhin og sakay, ug paglakaw. |
+| Simulation only. Times are examples. No place is reserved. Do not use for care decisions. | Simulation lang ito. Halimbawa lang ang mga oras. Walang nakareserbang puwesto. Huwag gamitin sa mga desisyon sa pagpapagamot. | Simulation lang kini. Mga pananglitan lang ang oras. Walay gireserba nga lugar. Ayaw gamita sa mga desisyon sa pagpatambal. |
 | Facility | Pasilidad | Pasilidad |
-| Doctor today | Doktor ngayon | Doktor karon |
-| Call | Tawagan | Tawag |
+| Minutes to this desk | Minuto papunta sa desk | Minuto padulong sa desk |
+| min | min | min |
+| Health center | Health center | Health center |
+| City health office | City health office | City health office |
+| Public hospital | Pampublikong ospital | Publikong ospital |
+| Private hospital | Pribadong ospital | Pribadong ospital |
+| Your arrival | Iyong pagdating | Imong pag-abot |
+| tomorrow | bukas | ugma |
+| Register before | Magparehistro bago ang | Magparehistro sa wala pa ang |
+| How long is your trip? | Gaano katagal ang biyahe mo? | Unsa kadugay imong biyahe? |
+| Include transfers. | Isama ang mga paglipat ng sakay. | Iapil ang mga pagbalhin og sakay. |
+| You should make it | Aabot ka | Makaabot ra ka |
+| 8 min before the cutoff. | 8 min bago ang cutoff. | 8 min sa wala pa ang cutoff. |
+| Cutting it close | Gahol sa oras | Hapit na ang cutoff |
+| Only 8 min to spare. Call first. | 8 min na lang ang palugit. Tumawag muna. | 8 min na lang ang sobra. Tawag usa. |
+| You may miss the cutoff | Baka hindi ka umabot sa cutoff | Basin dili ka makaabot sa cutoff |
+| You would arrive right at the cutoff. Call first. | Darating ka sa mismong cutoff. Tumawag muna. | Moabot ka sa mismong cutoff. Tawag usa. |
+| You would arrive 8 min late. Call first. | Mahuhuli ka nang 8 min. Tumawag muna. | Moabot ka nga ulahi og 8 min. Tawag usa. |
 | Walk-ins closed for today | Sarado na ang walk-in ngayong araw | Sirado na ang walk-in karong adlawa |
+| Call to ask about tomorrow. | Tumawag para magtanong tungkol sa bukas. | Tawag aron mangutana bahin sa ugma. |
 | Not available today | Walang serbisyo ngayon | Walay serbisyo karon |
+| Call to ask about another day. | Tumawag para magtanong tungkol sa ibang araw. | Tawag aron mangutana bahin sa laing adlaw. |
 | Call to confirm the cutoff | Tumawag para makasiguro sa cutoff | Tawag aron masiguro ang cutoff |
+| Service ends | Tapos ng serbisyo | Mahuman ang serbisyo |
 | Updated | Na-update | Gi-update |
+| Today | Ngayong araw | Karong adlawa |
+| Line | Pila | Linya |
+| Doctor in today | May doktor ngayon | Naay doktor karon |
+| Not confirmed, call to ask | Hindi pa kumpirmado, tumawag para magtanong | Wala pa makumpirma, tawag aron mangutana |
 | Yes | Oo | Oo |
 | No | Wala | Wala |
-| Not confirmed | Hindi pa kumpirmado | Wala pa makumpirma |
+| Recheck by | Suriin muli bago ang | Susiha pag-usab sa dili pa |
+| Call to confirm | Tumawag para makasiguro | Tawag aron masiguro |
 | No confirmed number | Walang kumpirmadong numero | Walay kumpirmadong numero |
-| When you call, ask | Kapag tumawag ka, itanong | Kung motawag ka, ipangutana |
-| “Will you still take walk-ins when I arrive? What should I bring?” | “Tumatanggap pa ba kayo ng walk-in pagdating ko? Ano ang kailangan kong dalhin?” | “Modawat pa ba mo og walk-in inig-abot nako? Unsa ang akong dad-on?” |
+| Ask the desk | Magtanong sa desk | Pangutana sa desk |
+| “Are you still accepting walk-ins for this service when I arrive? What do I need to bring?” | “Tumatanggap pa ba kayo ng walk-in para sa serbisyong ito pagdating ko? Ano ang kailangan kong dalhin?” | “Modawat pa ba mo og walk-in para ani nga serbisyo inig-abot nako? Unsa ang akong dad-on?” |
 | A printout cannot update. Recheck before traveling. | Hindi naa-update ang naka-print. Suriin muli bago bumiyahe. | Dili ma-update ang giprinta. Susiha pag-usab sa dili pa mobiyahe. |
 | Print for family | I-print para sa pamilya | I-print para sa pamilya |
 | Printed | Na-print | Giprinta |
-| Compare | Ikumpara | Itandi |
-| Pick 1 more place | Pumili ng 1 pang lugar | Pili og 1 pa ka lugar |
-| 2 places picked. Press Compare. | 2 lugar ang napili. Pindutin ang Ikumpara. | 2 ka lugar ang napili. Pinduta ang Itandi. |
-| You can compare 2 places. Remove one first. | 2 lugar lang ang maikukumpara. Alisin muna ang isa. | 2 ra ka lugar ang matandi. Kuhaa una ang usa. |
-| Remove | Alisin | Kuhaa |
-| Clear all | Alisin lahat | Kuhaa tanan |
 
 ## Time since an update
 
-Code file: `src/js/time-ago.js`
+Code file: `src/js/time-ago.js`. The patient page now uses the short form, under "Added 27 Dec 2026" below. Only "just now" is still the same.
 
 | English | Filipino | Bisaya |
 |---|---|---|
@@ -295,15 +301,18 @@ Code file: `src/js/time-ago.js`
 | 1 hour ago | 1 oras ang nakalipas | 1 ka oras na ang milabay |
 | 2 hours ago | 2 oras ang nakalipas | 2 ka oras na ang milabay |
 
-## Your location (`src/js/nearby-section.js`)
+## Your location (`src/js/location.js`)
+
+**Not on the site anymore (27 Dec 2026).** No need to check this section.
 
 | English | Filipino | Bisaya |
 |---|---|---|
 | Use my location | Gamitin ang lokasyon ko | Gamita ang akong lokasyon |
 | Now choose a service to see the best match. | Pumili ngayon ng serbisyo para makita ang pinakaangkop na lugar. | Pagpili karon og serbisyo aron makita ang labing angay nga lugar. |
 | Finding your location... | Hinahanap ang iyong lokasyon... | Gipangita ang imong lokasyon... |
-| Location is turned off for this site. Turn it on in your browser, then try again. You can still see all the places below. | Hindi pinayagan ang lokasyon para sa site na ito. I-on ito sa iyong browser, saka subukan ulit. Makikita mo pa rin ang lahat ng lugar sa ibaba. | Wala gitugotan ang lokasyon para ani nga site. I-on kini sa imong browser, unya sulayi pag-usab. Makita gihapon nimo ang tanang lugar sa ubos. |
-| We could not find your location. Try again. You can still see all the places below. | Hindi namin mahanap ang iyong lokasyon. Subukan ulit. Makikita mo pa rin ang lahat ng lugar sa ibaba. | Wala namo makit-i ang imong lokasyon. Sulayi pag-usab. Makita gihapon nimo ang tanang lugar sa ubos. |
+| Location is turned off for this site. | Hindi pinayagan ang lokasyon para sa site na ito. | Wala gitugotan ang lokasyon para ani nga site. |
+| We could not find your location. Try again. | Hindi namin mahanap ang iyong lokasyon. Subukan ulit. | Wala namo makit-i ang imong lokasyon. Sulayi pag-usab. |
+| Distances are from your location. | Ang layo ay mula sa iyong lokasyon. | Ang gilay-on gikan sa imong lokasyon. |
 | My location | Lokasyon ko | Akong lokasyon |
 | We cannot suggest a place while live status is not available. | Hindi kami makapagmungkahi ng lugar habang walang live status. | Dili kami makasugyot og lugar samtang walay live status. |
 | No suitable place found near you right now. See the list below, or call a facility to ask. | Walang angkop na lugar na malapit sa iyo ngayon. Tingnan ang listahan sa ibaba, o tumawag sa pasilidad para magtanong. | Walay angay nga lugar duol nimo karon. Tan-awa ang listahan sa ubos, o tawag sa pasilidad aron mangutana. |
@@ -321,14 +330,13 @@ Code file: `src/js/time-ago.js`
 | Google map to (name) | Google map papunta sa (name) | Google map padulong sa (name) |
 | Loading the map... | Kinukuha ang mapa... | Gikuha ang mapa... |
 | Map not showing? Tap Start in Google Maps. | Hindi lumalabas ang mapa? Pindutin ang Simulan sa Google Maps. | Wala mogawas ang mapa? Pinduta ang Sugdi sa Google Maps. |
-| About (number) km away | Mga (number) km ang layo | Mga (number) km ang gilay-on |
-| about (number) km | mga (number) km | mga (number) km |
+| About (number) km. Google Maps shows the travel time. | Mga (number) km. Makikita sa Google Maps ang oras ng biyahe. | Mga (number) km. Makita sa Google Maps ang oras sa biyahe. |
 | Share your location to see the way there. | Ibahagi ang iyong lokasyon para makita ang daan. | Ipaambit ang imong lokasyon aron makita ang dalan. |
 | Use my location | Gamitin ang lokasyon ko | Gamita ang akong lokasyon |
 | My location | Lokasyon ko | Akong lokasyon |
 | Finding your location... | Hinahanap ang iyong lokasyon... | Gipangita ang imong lokasyon... |
-| Location is turned off for this site. You can still tap Start in Google Maps. | Hindi pinayagan ang lokasyon para sa site na ito. Pwede mo pa ring pindutin ang Simulan sa Google Maps. | Wala gitugotan ang lokasyon para ani nga site. Pwede gihapon nimo pinduton ang Sugdi sa Google Maps. |
-| We could not find your location. You can still tap Start in Google Maps. | Hindi namin mahanap ang iyong lokasyon. Pwede mo pa ring pindutin ang Simulan sa Google Maps. | Wala namo makit-i ang imong lokasyon. Pwede gihapon nimo pinduton ang Sugdi sa Google Maps. |
+| Location is turned off for this site. You can still start in Google Maps. | Hindi pinayagan ang lokasyon para sa site na ito. Pwede ka pa ring magsimula sa Google Maps. | Wala gitugotan ang lokasyon para ani nga site. Pwede gihapon nimo sugdan sa Google Maps. |
+| We could not find your location. Try again, or start in Google Maps. | Hindi namin mahanap ang iyong lokasyon. Subukan ulit, o magsimula sa Google Maps. | Wala namo makit-i ang imong lokasyon. Sulayi pag-usab, o sugdi sa Google Maps. |
 | Start in Google Maps | Simulan sa Google Maps | Sugdi sa Google Maps |
 | opens in a new tab | magbubukas sa bagong tab | moabli sa bag-ong tab |
 | Call | Tawagan | Tawag |
@@ -346,7 +354,7 @@ A lawyer must review the English first. Translate again if it changes.
 | Close | Isara | Isira |
 | OroCare does not ask for your name or contact details. | Hindi hinihingi ng OroCare ang iyong pangalan o contact details. | Ang OroCare dili mangayo sa imong ngalan o contact details. |
 | What you type in the search box stays in your browser and is not saved. | Ang tina-type mo sa search box ay nananatili sa iyong browser at hindi sine-save. | Ang imong gi-type sa search box magpabilin sa imong browser ug dili i-save. |
-| If you share your location, it is used only to show where you are and sort nearby places. OroCare does not save it. Opening a map sends it to Google Maps. | Kung ibabahagi mo ang iyong lokasyon, gagamitin lang ito para ipakita kung nasaan ka at ayusin ang mga kalapit na lugar. Hindi ito sine-save ng OroCare. Kapag nagbukas ka ng mapa, ipapadala ito sa Google Maps. | Kung imong ipaambit ang imong lokasyon, gamiton lang kini sa pagpakita kung asa ka ug sa paghan-ay sa duol nga mga lugar. Dili kini i-save sa OroCare. Kung moabli ka og mapa, ipadala kini sa Google Maps. |
+| If you share your location, it is used only to sort nearby places and show how far they are. OroCare does not save it. Opening a map sends it to Google Maps. | Kung ibabahagi mo ang iyong lokasyon, gagamitin lang ito para ayusin ang mga kalapit na lugar at ipakita kung gaano kalayo ang mga ito. Hindi ito sine-save ng OroCare. Kapag nagbukas ka ng mapa, ipapadala ito sa Google Maps. | Kung imong ipaambit ang imong lokasyon, gamiton lang kini sa paghan-ay sa duol nga mga lugar ug sa pagpakita kung unsa kini kalayo. Dili kini i-save sa OroCare. Kung moabli ka og mapa, ipadala kini sa Google Maps. |
 | Opening Google Maps, a facility's website, Facebook page or a phone link takes you out of OroCare. They have their own privacy rules. | Kapag binuksan mo ang Google Maps, website ng pasilidad, Facebook page o link sa telepono, lalabas ka sa OroCare. May sarili silang mga patakaran sa privacy. | Kung moabli ka sa Google Maps, website sa pasilidad, Facebook page o link sa telepono, mogawas ka sa OroCare. Aduna silay kaugalingong mga lagda sa privacy. |
 | A saved visit summary or a printed comparison can reveal the health service you chose. Keep it private. | Maaaring makita sa na-save na buod ng pagbisita o naka-print na paghahambing ang serbisyong pangkalusugan na pinili mo. Panatilihin itong pribado. | Ang na-save nga summary sa bisita o giimprinta nga pagtandi mahimong magpakita sa serbisyo sa panglawas nga imong gipili. Ayaw kini ipakita sa uban. |
 | Staff accounts store a name, a work email and a record of the changes they make. | Ang mga account ng staff ay nagtatago ng pangalan, email sa trabaho at talaan ng mga pagbabagong ginawa nila. | Ang mga account sa staff nagtipig og ngalan, email sa trabaho ug rekord sa mga kausaban nga ilang gihimo. |
@@ -523,15 +531,21 @@ These replace older wording above for the same places on the site.
 | English | Filipino | Bisaya |
 |---|---|---|
 | Best match for you | Pinakaangkop sa iyo | Labing angay nimo |
+| Details | Detalye | Detalye |
+| Compare places | Paghambingin ang mga lugar | Itandi ang mga lugar |
+| Add to compare | Isama sa paghahambing | Iapil sa pagtandi |
+| Tick 2 places to compare | Pumili ng 2 lugar na ikukumpara | Pagpili og 2 ka lugar nga itandi |
 | Cancel | Kanselahin | Kanselahon |
 | 9 places | 9 lugar | 9 ka lugar |
 | Show all 9 places | Ipakita lahat ng 9 lugar | Ipakita ang tanang 9 ka lugar |
 | In an emergency, call 911. OroCare does not save your location. | Kung emergency, tumawag sa 911. Hindi sine-save ng OroCare ang iyong lokasyon. | Kung emergency, tawag sa 911. Dili i-save sa OroCare ang imong lokasyon. |
 | All services today | Lahat ng serbisyo ngayong araw | Tanang serbisyo karong adlawa |
-| Booking | Pag-book | Pag-book |
+| Contact and location | Contact at lokasyon | Kontak ug lokasyon |
 | Oldest update: | Pinakalumang update: | Pinakakaraan nga update: |
 | Enter your minutes to each place, with waiting and walking. | Ilagay ang iyong minuto papunta sa bawat lugar, kasama ang paghihintay at paglalakad. | Ibutang ang imong minuto padulong sa matag lugar, apil ang paghulat ug paglakaw. |
 | Sample data. Nothing is reserved. Not for care decisions. | Halimbawa lang ito. Walang nakareserba. Hindi para sa mga desisyon sa pagpapagamot. | Pananglitan lang kini. Walay gireserba. Dili para sa mga desisyon sa pagpatambal. |
+| Travel minutes | Minuto ng biyahe | Minuto sa biyahe |
+| You arrive | Iyong pagdating | Imong pag-abot |
 | Doctor today | Doktor ngayon | Doktor karon |
 | Not confirmed | Hindi pa kumpirmado | Wala pa makumpirma |
 | “Will you still take walk-ins when I arrive? What should I bring?” | “Tumatanggap pa ba kayo ng walk-in pagdating ko? Ano ang kailangan kong dalhin?” | “Modawat pa ba mo og walk-in inig-abot nako? Unsa ang akong dad-on?” |
@@ -546,65 +560,212 @@ These replace older wording above for the same places on the site.
 | Vaccination | Bakuna | Bakuna |
 | Dental | Ngipin | Ngipon |
 | Refill | Gamot | Tambal |
-| Choose a service and use your location. The best place to go shows here. | Piliin ang serbisyo at gamitin ang iyong lokasyon. Dito lalabas ang pinakamagandang puntahan. | Pilia ang serbisyo ug gamita ang imong lokasyon. Dinhi mogawas ang labing maayong adtoan. |
-| Now choose a service above. | Pumili ngayon ng serbisyo sa itaas. | Pilia karon ang serbisyo sa taas. |
-| Now use your location to see where to go. | Gamitin ngayon ang iyong lokasyon para makita kung saan pupunta. | Gamita karon ang imong lokasyon aron makita kung asa moadto. |
+| Choose a service above to see where you can go. | Pumili ng serbisyo sa itaas para makita kung saan ka pwedeng pumunta. | Pilia ang serbisyo sa taas aron makita kung asa ka pwede moadto. |
 | Go here now | Dito pumunta ngayon | Adto dinhi karon |
 | No good match right now. See the places below, and call before you go. | Walang magandang tugma ngayon. Tingnan ang mga lugar sa ibaba, at tumawag muna bago umalis. | Walay haom kaayo karon. Tan-awa ang mga lugar sa ubos, ug tawag una sa dili pa molakaw. |
+| From | Mula sa | Gikan sa |
+| Share your location to see distance and when to leave. | Ibahagi ang iyong lokasyon para makita ang layo at kung kailan aalis. | Ipaambit ang imong lokasyon aron makita ang gilay-on ug kanus-a molakaw. |
 | Can go now | Pwede nang puntahan ngayon | Pwede nang adtoan karon |
 | Call first | Tumawag muna | Tawag una |
-| Too late or not available | Huli na o walang serbisyo | Ulahi na o walay serbisyo |
-| You are in Carmen | Nasa Carmen ka | Naa ka sa Carmen |
-| You are near Carmen | Malapit ka sa Carmen | Duol ka sa Carmen |
-| We only found your rough area | Tantiyang lugar mo lang ang nahanap namin | Ang banabana ra sa imong lugar ang among nakita |
-| You are outside Cagayan de Oro | Nasa labas ka ng Cagayan de Oro | Naa ka sa gawas sa Cagayan de Oro |
-| We found your location | Nahanap na ang iyong lokasyon | Nakita na ang imong lokasyon |
-| Accurate to about 40 m. | Mga 40 m ang posibleng pagkakaiba. | Mga 40 m ang posible nga kalainan. |
-| This can be off by about 900 m. If it looks wrong, try again, or use a phone. | Maaaring magkamali nang mga 900 m. Kung mali, subukan ulit, o gumamit ng phone. | Mahimong masayop og mga 900 m. Kung dili sakto, sulayi pag-usab, o gamit og telepono. |
-| The map could not load. | Hindi ma-load ang mapa. | Wala ma-load ang mapa. |
-| You (on the map) | Ikaw | Ikaw |
-| See it on Google Maps | Tingnan sa Google Maps | Tan-awa sa Google Maps |
-| City centre (on the map) | Sentro ng lungsod | Sentro sa lungsod |
+| Walk-ins ended or not available | Tapos na ang walk-in o walang serbisyo | Nahuman na ang walk-in o walay serbisyo |
 
-## Added 26 Dec 2026: location only, in the list of one service (`src/js/service-panel.js`)
+## Old Plan my visit (26 Dec 2026)
+
+**Not on the site anymore (27 Dec 2026).** No need to check this section. The new wording is under "Plan My Visit" below.
+
+Code file: `src/js/plan-text.js`. `{1}` is a time or a number. In "Leave ... at ...", `{1}` is the time and `{2}` is a facility.
+
+**Needs a nurse too:** the question about laboratory results before medicine, and the lines about a doctor's request or prescription.
 
 | English | Filipino | Bisaya |
 |---|---|---|
-| Share your location to see how far each place is. | Ibahagi ang iyong lokasyon para makita kung gaano kalayo ang bawat lugar. | Ipaambit ang imong lokasyon aron makita kung unsa kalayo ang matag lugar. |
+| Plan my visit | Iplano ang aking pagbisita | Iplano ang akong bisita |
+| Need more than one stop? See where to go first. | Marami ka bang pupuntahan? Tingnan kung saan ka muna pupunta. | Daghan kag adtoan? Tan-awa kung asa una moadto. |
+| Back | Bumalik | Balik |
+| Back to the main page | Bumalik sa main page | Balik sa main page |
+| Continue | Magpatuloy | Padayon |
+| Make my plan | Gawin ang aking plano | Himoa ang akong plano |
+| {service} at {facility}: cancelled today. | {service} sa {facility}: kanselado ngayong araw. | {service} sa {facility}: kanselado karong adlawa. |
+| {service} at {facility}: no longer confirmed. Call first. | {service} sa {facility}: hindi na kumpirmado. Tumawag muna. | {service} sa {facility}: dili na kumpirmado. Tawag una. |
+| {service} at {facility}: now confirmed. | {service} sa {facility}: kumpirmado na. | {service} sa {facility}: kumpirmado na. |
+| {service} at {facility}: the cutoff is now {time}. | {service} sa {facility}: ang cutoff ngayon ay {time}. | {service} sa {facility}: ang cutoff karon kay {time}. |
+| {service}: go to {facility} instead. | {service}: sa {facility} na lang pumunta. | {service}: adto na lang sa {facility}. |
+| {service}: fits today, at {facility}. | {service}: kasya na ngayong araw, sa {facility}. | {service}: maabot na karong adlawa, sa {facility}. |
+| {service}: moved to another day. | {service}: inilipat sa ibang araw. | {service}: gibalhin sa laing adlaw. |
+| The order of your stops is different. | Nagbago ang ayos ng iyong mga pupuntahan. | Nausab ang han-ay sa imong mga adtoan. |
+| Update my plan | I-update ang aking plano | I-update ang akong plano |
+| Start over | Magsimula ulit | Sugod pag-usab |
+| Step {1} of 3 | Hakbang {1} ng 3 | Lakang {1} sa 3 |
+| What do you need? | Ano ang kailangan mo? | Unsa imong kinahanglan? |
+| Choose everything you need for this trip. | Piliin ang lahat ng kailangan mo sa lakad na ito. | Pilia ang tanan nimong kinahanglan karong lakawa. |
+| Choose at least one. | Pumili ng kahit isa. | Pagpili og bisan usa. |
+| A few questions | Ilang tanong | Pipila ka pangutana |
+| Your plan | Ang iyong plano | Imong plano |
+| In an emergency, call 911. Do not wait for a plan. | Kung emergency, tumawag sa 911. Huwag nang maghintay ng plano. | Kung emergency, tawag sa 911. Ayaw paghulat og plano. |
+| OroCare does not save your answers. They go away when you close or reload this page. | Hindi sine-save ng OroCare ang iyong mga sagot. Mawawala ang mga ito kapag isinara o ni-reload mo ang page. | Dili i-save sa OroCare ang imong mga tubag. Mawala kini kung imong isira o i-reload ang page. |
+| Yes | Oo | Oo |
+| No | Wala / Hindi | Wala / Dili |
+| Choose the travel time | Piliin ang oras ng biyahe | Pilia ang oras sa biyahe |
+| Choose your clinic | Piliin ang iyong klinika | Pilia ang imong klinika |
+| Not in this list, or not sure | Wala sa listahan, o hindi sigurado | Wala sa lista, o dili sigurado |
+| {1} minutes | {1} minuto | {1} minutos |
+| How long is your trip to the first stop? | Gaano katagal ang biyahe mo papunta sa unang pupuntahan? | Unsa kadugay ang imong biyahe padulong sa unang adtoan? |
+| What time can you leave? | Anong oras ka makakaalis? | Unsang orasa ka makalakaw? |
+| How long should we set aside for each stop? | Ilang minuto ang ilalaan natin sa bawat pupuntahan? | Pila ka minuto ang atong igahin sa matag adtoan? |
+| Do you already have a laboratory request? | Mayroon ka na bang request para sa laboratory? | Naa na ba kay request para sa laboratory? |
+| Do you already have a prescription? | Mayroon ka na bang reseta? | Naa na ba kay reseta? |
+| Does your doctor need the laboratory results before giving medicine? | Kailangan ba ng iyong doktor ang resulta ng laboratory bago magbigay ng gamot? | Kinahanglan ba sa imong doktor ang resulta sa laboratory usa mohatag og tambal? |
+| Are you using the PhilHealth free check-up benefit (YAKAP)? | Gagamitin mo ba ang libreng check-up ng PhilHealth (YAKAP)? | Gamiton ba nimo ang libreng check-up sa PhilHealth (YAKAP)? |
+| Which is your registered clinic? | Saang klinika ka nakarehistro? | Asa nga klinika ka naka-rehistro? |
+| Please answer this question. | Pakisagot ang tanong na ito. | Palihug tubaga kini nga pangutana. |
+| This time has passed. Choose a later time. | Lumipas na ang oras na ito. Pumili ng mas huling oras. | Milabay na kini nga oras. Pagpili og mas ulahi nga oras. |
+| We cannot make a plan without the live status. Try again in a moment, or call the facility. | Hindi kami makakagawa ng plano kung walang live status. Subukan ulit mamaya, o tumawag sa pasilidad. | Dili kami makahimo og plano kung walay live status. Sulayi pag-usab unya, o tawag sa pasilidad. |
+| Ready to go | Pwede nang umalis | Pwede na molakaw |
+| Every stop fits today and is confirmed. | Kasya ang lahat ngayong araw at kumpirmado na. | Maabot ang tanan karong adlawa ug kumpirmado na. |
+| Call first | Tumawag muna | Tawag una |
+| Every stop fits today, but at least one is not confirmed. | Kasya ang lahat ngayong araw, pero may hindi pa kumpirmado. | Maabot ang tanan karong adlawa, apan naay wala pa makumpirma. |
+| Only some stops fit today | Ilan lang ang kasya ngayong araw | Pipila ra ang maabot karong adlawa |
+| See "Another day" below. | Tingnan ang "Ibang araw" sa ibaba. | Tan-awa ang "Laing adlaw" sa ubos. |
+| Do not go yet | Huwag munang umalis | Ayaw una lakaw |
+| No stop fits today. | Walang kasya ngayong araw. | Walay maabot karong adlawa. |
+| All done | Tapos na ang lahat | Humana ang tanan |
+| You finished every stop. | Natapos mo na ang lahat ng pupuntahan. | Nahuman na nimo ang tanan nga adtoan. |
+| No more stops today | Wala nang pupuntahan ngayong araw | Wala nay adtoan karong adlawa |
+| See "Another day" below. | Tingnan ang "Ibang araw" sa ibaba. | Tan-awa ang "Laing adlaw" sa ubos. |
+| Sample data. The opening hours, cutoffs and statuses are made up. | Sample na datos. Gawa-gawa lang ang oras ng pagbubukas, cutoff at status. | Sampol nga datos. Himo-himo lang ang oras sa pag-abli, cutoff ug status. |
+| Leave {2} at {1} | Umalis sa {2} nang {1} | Lakaw gikan sa {2} sa {1} |
+| Leave at {1} | Umalis nang {1} | Lakaw sa {1} |
+| Finish around {1} | Matatapos bandang {1} | Mahuman mga {1} |
+| Arrive around {1} | Darating bandang {1} | Moabot mga {1} |
+| Arrive before {1} | Dumating bago mag-{1} | Abot sa dili pa {1} |
+| Opens at {1} | Magbubukas nang {1} | Moabli sa {1} |
+| Times are a guide. OroCare cannot promise that you will be served. | Gabay lang ang mga oras. Hindi maipapangako ng OroCare na maaasikaso ka. | Giya lang ang mga oras. Dili makasaad ang OroCare nga maatiman ka. |
+| Your plan changed | Nagbago ang iyong plano | Nausab ang imong plano |
+| Changed | Nagbago | Nausab |
+| not known | hindi alam | wala mahibaloi |
+| Done | Tapos na | Humana |
+| Not done yet | Hindi pa tapos | Wala pa mahuman |
+| Done at {1} | Natapos nang {1} | Nahuman sa {1} |
+| Cost | Bayad | Bayad |
+| Not known. Call to ask. | Hindi alam. Tumawag para magtanong. | Wala mahibaloi. Tawag aron mangutana. |
+| Call | Tawagan | Tawag |
+| No confirmed number | Walang kumpirmadong numero | Walay kumpirmadong numero |
+| Ask for your laboratory request at the check-up. | Hingin ang iyong request para sa laboratory sa check-up. | Pangayo sa imong request para sa laboratory sa check-up. |
+| Ask for your prescription at the check-up. | Hingin ang iyong reseta sa check-up. | Pangayo sa imong reseta sa check-up. |
+| You may need a doctor's request. Call the facility to ask. | Baka kailangan mo ng request ng doktor. Tumawag sa pasilidad para magtanong. | Basin kinahanglan nimo og request sa doktor. Tawag sa pasilidad aron mangutana. |
+| You may need a doctor's prescription. Call the facility to ask. | Baka kailangan mo ng reseta ng doktor. Tumawag sa pasilidad para magtanong. | Basin kinahanglan nimo og reseta sa doktor. Tawag sa pasilidad aron mangutana. |
+| Ask your clinic which laboratory is covered. | Itanong sa iyong klinika kung aling laboratory ang sakop. | Pangutan-a ang imong klinika kung asa nga laboratory ang sakop. |
+| Another day | Ibang araw | Laing adlaw |
+| Your doctor needs the laboratory results first. | Kailangan muna ng iyong doktor ang resulta ng laboratory. | Kinahanglan una sa imong doktor ang resulta sa laboratory. |
+| The check-up has to come first, and it does not fit today. | Kailangang mauna ang check-up, at hindi ito kasya ngayong araw. | Kinahanglan una ang check-up, ug dili kini maabot karong adlawa. |
+| Not available today. | Walang serbisyo ngayong araw. | Walay serbisyo karong adlawa. |
+| No facility in OroCare lists this service. | Walang pasilidad sa OroCare na naglista ng serbisyong ito. | Walay pasilidad sa OroCare nga naglista niini nga serbisyo. |
+| We do not know your registered clinic. Call PhilHealth or your clinic to ask. | Hindi namin alam ang iyong rehistradong klinika. Tumawag sa PhilHealth o sa iyong klinika. | Wala mi kahibalo sa imong rehistradong klinika. Tawag sa PhilHealth o sa imong klinika. |
+| We do not know which places give free medicine with this benefit. Call to ask. | Hindi namin alam kung saan nagbibigay ng libreng gamot sa benepisyong ito. Tumawag para magtanong. | Wala mi kahibalo kung asa naghatag og libreng tambal ani nga benepisyo. Tawag aron mangutana. |
+| The hours are not known. Call to ask. | Hindi alam ang oras. Tumawag para magtanong. | Wala mahibaloi ang oras. Tawag aron mangutana. |
+| You would arrive after the cutoff. | Darating ka pagkatapos ng cutoff. | Moabot ka human sa cutoff. |
+| The travel time is not known. | Hindi alam ang oras ng biyahe. | Wala mahibaloi ang oras sa biyahe. |
 
-## Added 27 Dec 2026: phone design
+## In a Rush (new, 27 Dec 2026)
 
-Code file: `src/js/patientView.js`
+Code file: `src/js/rush-panel.js`. `{service}` is a service. Numbers are examples.
+
+**Needs a nurse too:** the emergency question and its button.
 
 | English | Filipino | Bisaya |
 |---|---|---|
-| See how busy consultations are before you leave home. | Tingnan kung gaano ka-busy ang konsultasyon bago ka umalis. | Tan-awa kung unsa ka busy ang konsulta sa dili pa ka molakaw. |
-| +2 more | +2 pa | +2 pa |
-
-Code file: `src/js/guide.js`
-
-| English | Filipino | Bisaya |
-|---|---|---|
-| How to use OroCare | Paano gamitin ang OroCare | Unsaon paggamit ang OroCare |
-| Previous card | Nakaraang card | Miaging kard |
-| Next card | Susunod na card | Sunod nga kard |
-| Show me how | Ipakita kung paano | Ipakita kung unsaon |
+| In a Rush | Nagmamadali | Nagdali |
 | Close | Isara | Isira |
-| Choose a service | Pumili ng serbisyo | Pili og serbisyo |
-| Browse places | Tingnan ang mga lugar | Tan-awa ang mga lugar |
-| Opens | Bukas | Abli |
-| Cutoff | Cutoff | Cutoff |
-| See the line | Tingnan ang pila | Tan-awa ang linya |
-| Check how busy a place is before you leave home. | Alamin kung gaano ka-busy ang lugar bago ka umalis. | Susiha kung unsa ka busy ang lugar sa dili pa ka molakaw. |
-| Staff at each place update this during the day. | Ang staff ng bawat lugar ang nag-a-update nito sa buong araw. | Ang mga staff sa matag lugar ang mag-update ani sulod sa adlaw. |
-| Know the cutoff | Alamin ang cutoff | Hibaloi ang cutoff |
-| See when each place stops taking walk-ins. | Tingnan kung kailan tumitigil ang walk-in sa bawat lugar. | Tan-awa kung kanus-a mohunong ang walk-in sa matag lugar. |
-| Places stop taking walk-ins before they close. Arrive before the time shown. | Tumitigil ang walk-in bago magsara ang lugar. Dumating bago ang oras na nakalagay. | Mohunong ang walk-in sa dili pa mosira ang lugar. Abot sa dili pa ang oras nga gipakita. |
-| Compare places | Ikumpara ang mga lugar | Itandi ang mga lugar |
-| Put two places side by side and pick one. | Pagtabihin ang dalawang lugar at pumili ng isa. | Itapad ang duha ka lugar ug pili og usa. |
-| In the list of places, tap Compare on two of them. Then tap Compare at the bottom of the screen. | Sa listahan ng mga lugar, pindutin ang Ikumpara sa dalawa. Pagkatapos, pindutin ang Ikumpara sa ibaba ng screen. | Sa lista sa mga lugar, pinduta ang Itandi sa duha niini. Unya pinduta ang Itandi sa ubos sa screen. |
+| See the nearest places that are Not Busy right now. | Tingnan ang mga pinakamalapit na lugar na hindi busy ngayon. | Tan-awa ang pinakaduol nga mga lugar nga dili busy karon. |
+| Is this an emergency? Do not wait. | Emergency ba ito? Huwag nang maghintay. | Emergency ba kini? Ayaw paghulat. |
+| Emergency Help | Tulong sa emergency | Tabang sa emergency |
+| Share your location | Ibahagi ang iyong lokasyon | Ipaambit ang imong lokasyon |
+| Use my location | Gamitin ang lokasyon ko | Gamita ang akong lokasyon |
+| Finding your location... | Hinahanap ang iyong lokasyon... | Gipangita ang imong lokasyon... |
+| We have your location. | Nakuha na namin ang iyong lokasyon. | Naa na namo ang imong lokasyon. |
+| Update | I-update | I-update |
+| We need it to find the nearest place. OroCare does not save it. | Kailangan ito para mahanap ang pinakamalapit na lugar. Hindi ito sine-save ng OroCare. | Kinahanglan kini aron makit-an ang pinakaduol nga lugar. Dili kini i-save sa OroCare. |
+| Location is turned off for this site. Turn it on in your browser settings, then try again. | Hindi pinayagan ang lokasyon para sa site na ito. I-on ito sa settings ng iyong browser, saka subukan ulit. | Wala gitugotan ang lokasyon para ani nga site. I-on kini sa settings sa imong browser, unya sulayi pag-usab. |
+| We could not find your location. Try again. | Hindi namin mahanap ang iyong lokasyon. Subukan ulit. | Wala namo makit-i ang imong lokasyon. Sulayi pag-usab. |
+| What do you need? | Ano ang kailangan mo? | Unsa ang imong kinahanglan? |
+| Choose one or more. | Pumili ng isa o higit pa. | Pagpili og usa o daghan pa. |
+| Share your location first, then the places show here. | Ibahagi muna ang iyong lokasyon, saka lalabas dito ang mga lugar. | Ipaambit una ang imong lokasyon, unya mogawas dinhi ang mga lugar. |
+| 1 Not Busy place, nearest first | 1 lugar na hindi busy, una ang pinakamalapit | 1 ka lugar nga dili busy, una ang pinakaduol |
+| 3 Not Busy places, nearest first | 3 lugar na hindi busy, una ang pinakamalapit | 3 ka lugar nga dili busy, una ang pinakaduol |
+| No place is Not Busy for {service} right now. | Walang lugar na hindi busy para sa {service} ngayon. | Walay lugar nga dili busy para sa {service} karon. |
+| No place can do any of these services today. | Walang lugar na makakagawa ng mga serbisyong ito ngayon. | Walay lugar nga makahimo ani nga mga serbisyo karon. |
+| See all places | Tingnan ang lahat ng lugar | Tan-awa ang tanang lugar |
+| 1 place, nearest first | 1 lugar, una ang pinakamalapit | 1 ka lugar, una ang pinakaduol |
+| 3 places, nearest first | 3 lugar, una ang pinakamalapit | 3 ka lugar, una ang pinakaduol |
+| No place is Not Busy for all of these right now. You can choose fewer services, or pick from these places. They offer all of them, and one is Not Busy. | Walang lugar na hindi busy para sa lahat ng ito ngayon. Pwede kang pumili ng mas kaunting serbisyo, o pumili sa mga lugar na ito. Mayroon sila ng lahat, at isa ang hindi busy. | Walay lugar nga dili busy para sa tanan ani karon. Pwede ka mopili og mas gamay nga serbisyo, o mopili ani nga mga lugar. Naa nila ang tanan, ug usa ang dili busy. |
+| No place is Not Busy for all of these right now. You can choose fewer services, or pick from these places. They offer all of them, and most are Not Busy. | Walang lugar na hindi busy para sa lahat ng ito ngayon. Pwede kang pumili ng mas kaunting serbisyo, o pumili sa mga lugar na ito. Mayroon sila ng lahat, at karamihan ay hindi busy. | Walay lugar nga dili busy para sa tanan ani karon. Pwede ka mopili og mas gamay nga serbisyo, o mopili ani nga mga lugar. Naa nila ang tanan, ug kadaghanan dili busy. |
+| The places that offer all of these are busy or not confirmed right now. You can choose fewer services, or pick from these places. | Busy o hindi pa kumpirmado ngayon ang mga lugar na may lahat ng ito. Pwede kang pumili ng mas kaunting serbisyo, o pumili sa mga lugar na ito. | Busy o wala pa makumpirma karon ang mga lugar nga naay tanan ani. Pwede ka mopili og mas gamay nga serbisyo, o mopili ani nga mga lugar. |
+| No place can do all of these today. You can choose fewer services, or pick from these places. They can do the most of them. | Walang lugar na makakagawa ng lahat ng ito ngayon. Pwede kang pumili ng mas kaunting serbisyo, o pumili sa mga lugar na ito. Sila ang makakagawa ng pinakamarami. | Walay lugar nga makahimo sa tanan ani karon. Pwede ka mopili og mas gamay nga serbisyo, o mopili ani nga mga lugar. Sila ang makahimo sa pinakadaghan. |
+| Not offered here: | Wala rito: | Wala diri: |
+| Not possible today: | Hindi pwede ngayon: | Dili mahimo karon: |
+| Call | Tawagan | Tawag |
+
+## Plan My Visit (new, 27 Dec 2026)
+
+Code file: `src/js/plan-text.js`. `{service}` is a service and `{time}` is a clock time.
+
+**Needs a nurse too:** the lines about a doctor's request or a prescription.
+
+| English | Filipino | Bisaya |
+|---|---|---|
+| Plan My Visit | Iplano ang aking pagbisita | Iplano ang akong bisita |
+| Back to the main page | Bumalik sa main page | Balik sa main page |
+| Back to the list | Bumalik sa listahan | Balik sa lista |
+| For several errands in one place. Choose where you are going and what you need there. | Para sa maraming lakad sa iisang lugar. Piliin kung saan ka pupunta at ano ang kailangan mo doon. | Para sa daghang lakaw sa usa ka lugar. Pilia kung asa ka moadto ug unsa ang imong kinahanglan didto. |
+| Where are you going? | Saan ka pupunta? | Asa ka moadto? |
+| Change | Baguhin | Usba |
+| What do you need there? | Ano ang kailangan mo doon? | Unsa ang imong kinahanglan didto? |
+| Not offered here | Wala rito | Wala diri |
+| Choose at least one service to see your visit. | Pumili ng kahit isang serbisyo para makita ang iyong pagbisita. | Pagpili og bisan usa ka serbisyo aron makita ang imong bisita. |
+| Your visit | Ang iyong pagbisita | Ang imong bisita |
+| Earliest cutoff first. You choose the order. | Una ang pinakamaagang cutoff. Ikaw ang pipili ng pagkakasunod-sunod. | Una ang pinakasayo nga cutoff. Ikaw ang mopili sa han-ay. |
+| Good to know | Dapat malaman | Angay mahibaloan |
 | What to bring | Mga dadalhin | Unsay dad-on |
-| Get the list of papers for your visit. | Tingnan ang listahan ng mga papeles para sa iyong pagbisita. | Tan-awa ang lista sa mga papeles para sa imong bisita. |
-| Good time to go | Magandang pumunta | Maayo nga moadto |
-| Expect to wait | Asahang maghintay | Lagmit maghulat |
-| Try another place | Subukan ang ibang lugar | Sulayi ang laing lugar |
+| Requirements differ. Call the facility to confirm. | Iba-iba ang kailangan. Tumawag muna sa pasilidad. | Lahi-lahi ang kinahanglan. Tawag usa sa pasilidad. |
+| Call | Tawagan | Tawag |
+| OroCare does not book your visit or save a place in line. | Hindi nagbu-book ang OroCare ng iyong pagbisita at hindi ito nagrereserba ng lugar sa pila. | Ang OroCare dili mo-book sa imong bisita ug dili moreserba og lugar sa linya. |
+| {service} is not offered here. You will need another facility for it. | Walang {service} rito. Kailangan mo ng ibang pasilidad para dito. | Walay {service} diri. Kinahanglan nimo og laing pasilidad para niini. |
+| There is no doctor here today. | Walang doktor dito ngayon. | Walay doktor dinhi karon. |
+| {service} is not available today. You may need to go another day. | Walang {service} ngayon. Maaaring kailangan mong pumunta sa ibang araw. | Walay {service} karon. Basin kinahanglan kang mobalik sa laing adlaw. |
+| {service}: walk-ins ended at {time}. You may need to go another day. | {service}: tapos na ang walk-in noong {time}. Maaaring kailangan mong pumunta sa ibang araw. | {service}: nahuman na ang walk-in sa {time}. Basin kinahanglan kang mobalik sa laing adlaw. |
+| {service} is not confirmed today. Call first. | Hindi pa kumpirmado ang {service} ngayon. Tumawag muna. | Wala pa makumpirma ang {service} karon. Tawag una. |
+| {service} closes first, at {time}. | Unang magsasara ang {service}, sa {time}. | Ang {service} ang unang mosira, sa {time}. |
+| Lab tests usually need a doctor's request. If you do not have one yet, ask at the consultation first. | Karaniwang kailangan ng request ng doktor ang lab test. Kung wala ka pa nito, humingi muna sa konsultasyon. | Kasagaran kinahanglan og request sa doktor ang lab test. Kung wala pa kay ingon ani, pangayo una sa konsulta. |
+| Lab tests usually need a doctor's request. Bring it with you. | Karaniwang kailangan ng request ng doktor ang lab test. Dalhin ito. | Kasagaran kinahanglan og request sa doktor ang lab test. Dad-a kini. |
+| A refill usually needs a prescription. If you do not have one yet, ask at the consultation first. | Karaniwang kailangan ng reseta ang refill. Kung wala ka pa nito, humingi muna sa konsultasyon. | Kasagaran kinahanglan og reseta ang refill. Kung wala pa kay reseta, pangayo una sa konsulta. |
+| A refill usually needs a prescription. Bring it with you. | Karaniwang kailangan ng reseta ang refill. Dalhin ito. | Kasagaran kinahanglan og reseta ang refill. Dad-a kini. |
+
+## Added 27 Dec 2026: main page, details window and short times
+
+Code files: `src/js/patientView.js`, `src/js/finder-text.js`, `src/js/facility-details.js` and `src/js/time-ago.js`. These replace older wording above for the same places on the site.
+
+| English | Filipino | Bisaya |
+|---|---|---|
+| All services | Lahat ng serbisyo | Tanang serbisyo |
+| Last Updated: | Huling update: | Katapusang update: |
+| Hospital or symptom | Ospital o sintomas | Ospital o gibati |
+| All Facilities | Lahat ng Pasilidad | Tanang Pasilidad |
+| Least busy first. | Una ang hindi gaanong busy. | Una ang dili kaayo busy. |
+| Booking | Pag-book | Pag-book |
+| 23m ago | 23m ang nakalipas | 23m na ang milabay |
+| 2h ago | 2h ang nakalipas | 2h na ang milabay |
+| 1 minute left. | 1 minuto na lang. | 1 ka minuto na lang. |
+| 25 minutes left. | 25 minuto na lang. | 25 ka minuto na lang. |
+| Check the travel time in Directions. | Tingnan ang oras ng biyahe sa Direksyon. | Tan-awa ang oras sa biyahe sa Direksyon. |
+
+## Added 27 Dec 2026: trusted health facility
+
+Code files: `src/js/plan-text.js` (from `trusted` to `trustRemove`), `src/js/privacy-notice.js` (the point about a trusted place) and `phoneSubtitle` in `src/js/patientView.js`. Every Filipino and Bisaya line there is a draft. The main ones:
+
+| English | Filipino | Bisaya |
+|---|---|---|
+| Have a hospital you trust? Save it here. | May ospital ka bang pinagkakatiwalaan? I-save dito. | Naa kay ospital nga gisaligan? I-save dinhi. |
+| Which place do you trust? | Aling lugar ang pinagkakatiwalaan mo? | Asa nga lugar ang imong gisaligan? |
+| Your trusted hospital | Ang pinagkakatiwalaan mong ospital | Imong gisaligan nga ospital |
+| Your trusted health center | Ang pinagkakatiwalaan mong health center | Imong gisaligan nga health center |
+| Change my trusted place | Palitan ang pinagkakatiwalaan kong lugar | Usba ang akong gisaligan nga lugar |

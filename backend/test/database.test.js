@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import test, { after, before } from "node:test";
 import { asUser, createPool, refusePowerfulRole } from "../src/db.js";
-import { seedAccounts, seedSamples } from "../src/seed.js";
+import { seedAccounts, seedOpenDesk, seedSamples } from "../src/seed.js";
 import { addPerson, startDatabase } from "./helpers.js";
 
 const REFUSED = { code: "42501" }; // Postgres for "permission denied" and "breaks a security rule"
@@ -182,6 +182,7 @@ test("sample data fills untouched rows only, and only on this computer", async (
     const elsewhere = { host: "db.example.com", query: () => assert.fail("must not reach the database") };
     await assert.rejects(seedSamples(elsewhere), /only for a database on this computer/);
     await assert.rejects(seedAccounts(elsewhere), /only for a database on this computer/);
+    await assert.rejects(seedOpenDesk(elsewhere), /only for a database on this computer/);
 });
 
 test("beta accounts are added once and a changed password is kept", async () => {

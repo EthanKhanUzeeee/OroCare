@@ -11,31 +11,31 @@ const MAP_TEXT = {
     en: {
         title: (name) => `Way to ${name}`, close: "Close", map: (name) => `Google map to ${name}`,
         loadingMap: "Loading the map...", hint: "Map not showing? Tap Start in Google Maps.",
-        summary: (km) => `About ${km} km away`,
+        summary: (km) => `About ${km} km. Google Maps shows the travel time.`,
         noOrigin: "Share your location to see the way there.", useLocation: "Use my location", here: "My location",
         locating: "Finding your location...",
-        denied: "Location is turned off for this site. You can still tap Start in Google Maps.",
-        unavailable: "We could not find your location. You can still tap Start in Google Maps.",
+        denied: "Location is turned off for this site. You can still start in Google Maps.",
+        unavailable: "We could not find your location. Try again, or start in Google Maps.",
         google: "Start in Google Maps", newTab: "opens in a new tab", call: "Call",
     },
     bis: {
         title: (name) => `Dalan padulong sa ${name}`, close: "Isira", map: (name) => `Google map padulong sa ${name}`,
         loadingMap: "Gikuha ang mapa...", hint: "Wala mogawas ang mapa? Pinduta ang Sugdi sa Google Maps.",
-        summary: (km) => `Mga ${km} km ang gilay-on`,
+        summary: (km) => `Mga ${km} km. Makita sa Google Maps ang oras sa biyahe.`,
         noOrigin: "Ipaambit ang imong lokasyon aron makita ang dalan.", useLocation: "Gamita ang akong lokasyon", here: "Akong lokasyon",
         locating: "Gipangita ang imong lokasyon...",
-        denied: "Wala gitugotan ang lokasyon para ani nga site. Pwede gihapon nimo pinduton ang Sugdi sa Google Maps.",
-        unavailable: "Wala namo makit-i ang imong lokasyon. Pwede gihapon nimo pinduton ang Sugdi sa Google Maps.",
+        denied: "Wala gitugotan ang lokasyon para ani nga site. Pwede gihapon nimo sugdan sa Google Maps.",
+        unavailable: "Wala namo makit-i ang imong lokasyon. Sulayi pag-usab, o sugdi sa Google Maps.",
         google: "Sugdi sa Google Maps", newTab: "moabli sa bag-ong tab", call: "Tawag",
     },
     fil: {
         title: (name) => `Daan papunta sa ${name}`, close: "Isara", map: (name) => `Google map papunta sa ${name}`,
         loadingMap: "Kinukuha ang mapa...", hint: "Hindi lumalabas ang mapa? Pindutin ang Simulan sa Google Maps.",
-        summary: (km) => `Mga ${km} km ang layo`,
+        summary: (km) => `Mga ${km} km. Makikita sa Google Maps ang oras ng biyahe.`,
         noOrigin: "Ibahagi ang iyong lokasyon para makita ang daan.", useLocation: "Gamitin ang lokasyon ko", here: "Lokasyon ko",
         locating: "Hinahanap ang iyong lokasyon...",
-        denied: "Hindi pinayagan ang lokasyon para sa site na ito. Pwede mo pa ring pindutin ang Simulan sa Google Maps.",
-        unavailable: "Hindi namin mahanap ang iyong lokasyon. Pwede mo pa ring pindutin ang Simulan sa Google Maps.",
+        denied: "Hindi pinayagan ang lokasyon para sa site na ito. Pwede ka pa ring magsimula sa Google Maps.",
+        unavailable: "Hindi namin mahanap ang iyong lokasyon. Subukan ulit, o magsimula sa Google Maps.",
         google: "Simulan sa Google Maps", newTab: "magbubukas sa bagong tab", call: "Tawagan",
     },
 };
@@ -60,11 +60,11 @@ export function embedUrl(facility, origin) {
         : `https://www.google.com/maps?q=${place}&output=embed`;
 }
 
-// The address of the "Start in Google Maps" button. No way of travel is set, so people pick their own there.
+// The address of the "Start in Google Maps" button
 export function googleMapsUrl(facility, origin) {
     const from = hasPoint(origin) ? `&origin=${pointText(origin)}` : "";
     const id = facility.placeId ? `&destination_place_id=${encodeURIComponent(facility.placeId)}` : "";
-    return `https://www.google.com/maps/dir/?api=1${from}&destination=${placeText(facility)}${id}`;
+    return `https://www.google.com/maps/dir/?api=1${from}&destination=${placeText(facility)}${id}&travelmode=driving`;
 }
 
 // dialogElement is an empty <dialog>. getOrigin() gives state.origin. onOrigin(origin) saves a new one.

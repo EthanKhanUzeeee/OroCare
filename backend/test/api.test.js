@@ -1,6 +1,7 @@
 // The whole API over HTTP, against a real temporary Postgres
 import assert from "node:assert/strict";
 import test, { after, before, beforeEach } from "node:test";
+import { seedOpenDesk } from "../src/seed.js";
 import { addPerson, MORNING, PASSWORD, startApi, startDatabase } from "./helpers.js";
 
 let db;
@@ -516,5 +517,32 @@ test("a database failure shows a plain message", async () => {
     } finally {
         console.error = error;
         await site.stop();
+    }
+});
+
+test("the hospital picker opens every facility, but only when it is switched on", async () => {
+    await db.postgres.withOwner(seedOpenDesk);
+    await db.postgres.withOwner(seedOpenDesk); // the beta runs this on every start
+    refused(await api.send("POST", "/api/open-desk", {}), 404);
+    assert.deepEqual((await api.send("GET", "/api/me")).body, { user: null });
+
+    const beta = await startApi(db.pool, { openDesk: true });
+    try {
+        assert.deepEqual((await beta.send("GET", "/api/me")).body, { user: null, openDesk: true });
+        refused(await beta.send("POST", "/api/open-desk", {}, { headers: { Origin: "https://evil.example" } }), 403);
+        const { status, body, cookie } = await beta.send("POST", "/api/open-desk", {});
+        assert.equal(status, 200);
+        assert.equal(body.user.shared, true);
+        assert.equal(body.user.facilities.length, 9);
+        assert.ok(body.user.facilities.every(({ role }) => role === "staff"));
+        const saved = await beta.send("PUT", "/api/desk/service", change(), { cookie });
+        assert.equal(saved.status, 200);
+        assert.equal(saved.body.history[0].by, "Beta Staff");
+        assert.equal((await beta.send("GET", "/api/desk?facility=madonna", null, { cookie })).status, 200);
+        refused(await beta.send("GET", "/api/staff?facility=jrbgh", null, { cookie }), 403);
+        const own = await beta.signIn(ana);
+        assert.equal((await beta.send("GET", "/api/me", null, { cookie: own })).body.user.shared, undefined);
+    } finally {
+        await beta.stop();
     }
 });

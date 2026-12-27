@@ -83,6 +83,21 @@ const signInHtml = () => `
         <p class="text-sm text-stone-600">No account? Ask your facility manager for an account.</p>
     </form>`;
 
+// Beta only: the server offers this, and never does online
+const pickerHtml = (facilities) => `
+    <section class="${PANEL_CLASS} max-w-2xl mx-auto space-y-4">
+        <div class="space-y-1">
+            <p class="text-xs uppercase tracking-[0.14em] text-pine font-semibold">Facility Staff Desk</p>
+            <h1 data-title tabindex="-1" class="font-serif font-bold text-2xl text-ink focus:outline-none">Choose your facility</h1>
+            <p class="text-sm text-stone-600">No password needed. This is only for the beta on this computer.</p>
+        </div>
+        <p data-reason role="alert" class="empty:hidden rounded-lg bg-oro-light p-3 text-sm font-semibold text-ink"></p>
+        <ul class="grid gap-2 sm:grid-cols-2">
+            ${facilities.map(({ id, name }) => `<li><button type="button" data-pick="${escapeHtml(id)}" class="${PLAIN_BUTTON} w-full h-full text-left">${escapeHtml(name)}</button></li>`).join("")}
+        </ul>
+        <button type="button" data-use-account class="min-h-[44px] text-sm font-semibold text-pine underline rounded ${RING}">Sign in with an account instead</button>
+    </section>`;
+
 function headerHtml(user, facilityId, nameOf) {
     const picker = user.facilities.length > 1 ? `
         <div class="max-w-md">
@@ -101,8 +116,8 @@ function headerHtml(user, facilityId, nameOf) {
             ${picker}
             <div class="flex flex-wrap gap-2">
                 <button type="button" data-handoff class="${PLAIN_BUTTON}">Shift handoff</button>
-                <button type="button" data-password class="${PLAIN_BUTTON}">Change password</button>
-                <button type="button" data-signout class="${PLAIN_BUTTON}">Sign out</button>
+                ${user.shared ? "" : `<button type="button" data-password class="${PLAIN_BUTTON}">Change password</button>`}
+                <button type="button" data-signout class="${PLAIN_BUTTON}">${user.shared ? "Choose another facility" : "Sign out"}</button>
             </div>
             <p data-header-msg role="status" class="empty:hidden text-sm font-semibold text-ink"></p>
         </header>`;
@@ -576,6 +591,7 @@ export function createStaffDesk(container, { facilities, onStatusChanged }) {
         },
     });
 
+    let hasPicker = false; // the beta's hospital picker
     let user = null; // stays set while an ended session waits at sign-in, so typed text can come back
     let facility = null;
     let rows = [];
@@ -591,7 +607,51 @@ export function createStaffDesk(container, { facilities, onStatusChanged }) {
         [signInBox, problemBox, deskBox].forEach((b) => (b.hidden = b !== box));
     }
 
+    function showPicker(reason = "") {
+        visit++;
+        dialog.close();
+        handoff.close();
+        signInBox.innerHTML = pickerHtml(facilities);
+        signInBox.querySelector("[data-reason]").textContent = reason;
+        showOnly(signInBox);
+        if (reason) signInBox.querySelector("[data-title]").focus();
+    }
+
+    async function pickFacility(button) {
+        const buttons = signInBox.querySelectorAll("button");
+        const thisVisit = visit;
+        buttons.forEach((b) => (b.disabled = true));
+        try {
+            const signedIn = await api.openDesk();
+            if (thisVisit !== visit) return;
+            await enter(signedIn, button.dataset.pick);
+            if (signInBox.hidden) signInBox.innerHTML = "";
+            deskBox.querySelector("[data-title]")?.focus();
+        } catch (error) {
+            if (!(error instanceof api.ApiError)) throw error;
+            signInBox.querySelector("[data-reason]").textContent = error.message;
+        } finally {
+            buttons.forEach((b) => (b.disabled = false));
+        }
+    }
+
+    signInBox.addEventListener("click", (e) => {
+        const button = e.target.closest("button");
+        if (button?.matches("[data-pick]")) pickFacility(button);
+        else if (button?.matches("[data-use-account]")) {
+            forgetDesk();
+            signInBox.innerHTML = "";
+            showForm();
+            signInBox.querySelector("[name=email]").focus();
+        }
+    });
+
     function showSignIn(reason = "") {
+        if (hasPicker && (!user || user.shared)) showPicker(reason);
+        else showForm(reason);
+    }
+
+    function showForm(reason = "") {
         visit++;
         dialog.close();
         handoff.close();
@@ -657,10 +717,10 @@ export function createStaffDesk(container, { facilities, onStatusChanged }) {
         }
     }
 
-    // Shows the desk for a person the server says is signed in
-    async function enter(signedIn) {
+    // Shows the desk for a person the server says is signed in. picked: the facility chosen in the picker.
+    async function enter(signedIn, picked = null) {
         const roleAt = (person, id) => person?.facilities.find((f) => f.facility === id)?.role;
-        const sameDesk = user?.id === signedIn.id && details && roleAt(signedIn, facility) && roleAt(signedIn, facility) === roleAt(user, facility);
+        const sameDesk = user?.id === signedIn.id && details && (!picked || picked === facility) && roleAt(signedIn, facility) && roleAt(signedIn, facility) === roleAt(user, facility);
         if (!sameDesk) forgetDesk();
         user = signedIn;
         visit++;
@@ -669,7 +729,7 @@ export function createStaffDesk(container, { facilities, onStatusChanged }) {
             return reload();
         }
         if (!user.facilities.length) return showNoFacility();
-        return openFacility(user.facilities[0].facility);
+        return openFacility(picked ?? user.facilities[0].facility);
     }
 
     function showNoFacility() {
@@ -796,7 +856,8 @@ export function createStaffDesk(container, { facilities, onStatusChanged }) {
         hasUnsaved() ? dialog.confirm("Leave without saving?", "You have changes that are not saved. They will be lost.", button) : true;
 
     async function signOut() {
-        if (!(await agreeToLeave("Sign out"))) return;
+        const { shared } = user;
+        if (!(await agreeToLeave(shared ? "Choose another facility" : "Sign out"))) return;
         try {
             await api.signOut();
         } catch (error) {
@@ -804,7 +865,8 @@ export function createStaffDesk(container, { facilities, onStatusChanged }) {
             if (error.status !== 401) return showHeaderMessage(`You are still signed in. ${error.message}`);
         }
         forgetDesk();
-        showSignIn("You are signed out.");
+        showSignIn(shared ? "" : "You are signed out.");
+        if (shared) signInBox.querySelector("[data-title]")?.focus();
     }
 
     function showHeaderMessage(text) {
@@ -860,13 +922,17 @@ export function createStaffDesk(container, { facilities, onStatusChanged }) {
         const thisVisit = visit;
         let me;
         try {
-            me = await api.getMe();
+            const session = await api.getSession();
+            me = session.user;
+            hasPicker = Boolean(session.openDesk);
         } catch (error) {
             // With a desk or sign-in already showing, that is more useful than an error page
             if (thisVisit === visit && deskBox.hidden && signInBox.hidden) showProblem(error.message, open);
             return;
         }
         if (thisVisit !== visit) return;
+        // After a reload, ask again which facility instead of guessing
+        if (me?.shared && !details) return showSignIn();
         if (me) return enter(me);
         if (signInBox.hidden) showSignIn(deskBox.hidden ? "" : SESSION_ENDED);
     }

@@ -2,18 +2,19 @@ import "../css/styles.css";
 import { initialFacilities } from "../data/facilities.js";
 import { createCityMap } from "./city-map.js";
 import { onEachMinute } from "./clock.js";
-import { createComparison, renderCompareView } from "./compare-view.js";
 import { escapeHtml } from "./escape-html.js";
 import { distanceKm, hasPoint } from "./geo.js";
 import { createFacilityDetails } from "./facility-details.js";
-import { findLocation } from "./nearby-section.js";
-import { downloadSummary, renderPatientView } from "./patientView.js";
+import { renderPatientView } from "./patientView.js";
+import { createPlan, renderPlanView } from "./plan-view.js";
 import { setupPrivacyNotice } from "./privacy-notice.js";
 import { createRouteMap } from "./route-map.js";
-import { createServicePanel } from "./service-panel.js";
+import { createRushPanel, rushLabel } from "./rush-panel.js";
 import { syncClock, withStatus } from "./service-status.js";
 import { createStaffDesk } from "./staff-desk.js";
 import { createStatusLoader, keepLoading } from "./status-api.js";
+import { renderTrustedBar, renderTrustedPicker } from "./trusted-bar.js";
+import { loadTrusted, planPlaceAfterChange, saveTrusted } from "./trusted-place.js";
 
 // Before the backend, statuses were saved in this browser. Remove them, so nobody reads them by mistake.
 try {
@@ -30,52 +31,66 @@ const state = {
     lang: "en",
     searchQuery: "",
     service: "all",
-    servicesExpanded: false, // true after "View all services"
-    calmOnly: false,
     type: "all", // or "Public" or "Private"
-    showAll: false, // true after "Show all places"
-    picks: [], // up to 2 facilities to compare
-    origin: null, // where the trip starts: the phone's location. Never saved.
-    comparison: null, // set while the compare screen is open
+    origin: null, // where the trip starts: the phone's location, once shared. Never saved.
+    planning: false, // true while "Plan my visit" is open
+    plan: null, // the chosen facility and services. Kept until the page is closed, never saved.
+    trustedId: loadTrusted(initialFacilities), // the place shown at the top, or null. Saved in this browser only.
+    choosingTrusted: false, // true while that place is being chosen
     live: "loading", // see liveNotice in patientView.js
 };
 
-// Updates the status and times on the patient or compare screen without redrawing it
+// Updates the status and times on the patient page without redrawing it
 let refreshScreen = () => {};
 const refreshTimes = () => {
     refreshScreen(facilities);
-    servicePanel.refresh();
     details.refresh();
+    rush.refresh();
 };
-let resultsScrollY = 0;
 
 const patientSection = document.getElementById("view-patient");
 const staffSection = document.getElementById("view-staff");
 const tabPatient = document.getElementById("tab-patient");
-const tabStaff = document.getElementById("tab-staff");
+const btnRush = document.getElementById("btn-rush");
 const langSelect = document.getElementById("lang-select");
+const langName = document.getElementById("lang-name");
 const erModal = document.getElementById("er-modal");
 const btnErModal = document.getElementById("btn-er-modal");
 const closeErModal = document.getElementById("close-er-modal");
-const footerStaff = document.getElementById("footer-staff");
 
 const details = createFacilityDetails(document.getElementById("facility-details"), {
     getState: () => state,
     getFacilities: () => facilities,
     onDirections: openDirections,
-    onShowOther: (id, service) => details.open(id, service),
-    onShowPlaces: (service) => servicePanel.open(service),
-    onSave: (id, service) => downloadSummary(facilities.find((f) => f.id === id), service ? { ...state, service } : state),
+    onPlan: planAtTrusted,
+    onChangeTrusted: openTrusted,
 });
 
-const servicePanel = createServicePanel(document.getElementById("service-panel"), {
+const rush = createRushPanel(document.getElementById("rush-panel"), {
     getState: () => state,
     getFacilities: () => facilities,
+    onOrigin: changeOrigin,
+    onDirections: openDirections,
     onDetails: (id, service) => details.open(id, service),
-    onLocate: () => findLocation(state, changeOrigin),
+    // Several services: the chosen place and services are filled in already
+    onPlan(facilityId, needs) {
+        state.plan = { facilityId, needs, fromRush: true };
+        planButton = "btn-plan";
+        showPlan();
+    },
+    onEmergency: openEr,
+    // Nothing is Not Busy, so show every place with that service on the main page
+    onAll(service) {
+        state.choosingTrusted = false;
+        state.planning = false;
+        clearFilters();
+        state.service = service;
+        render();
+        document.getElementById("results").scrollIntoView();
+    },
 });
 
-// A location found from inside a panel
+// A location is only asked for on the directions map and in "In a rush"
 function changeOrigin(origin) {
     state.origin = origin;
     refreshTimes();
@@ -100,10 +115,7 @@ const privacyNotice = setupPrivacyNotice({ getLang: () => state.lang });
 const routeMap = createRouteMap(document.getElementById("route-map"), {
     getLang: () => state.lang,
     getOrigin: () => state.origin,
-    onOrigin(origin) {
-        state.origin = origin;
-        refreshTimes();
-    },
+    onOrigin: changeOrigin,
 });
 
 function updateTabs() {
@@ -111,40 +123,80 @@ function updateTabs() {
     patientSection.classList.toggle("hidden", !isPatient);
     staffSection.classList.toggle("hidden", isPatient);
 
-    // Only the way to the other page shows. Phones have no room for it in the patient header, so it is in the footer.
     tabPatient.classList.toggle("hidden", isPatient);
-    tabStaff.classList.toggle("sm:inline-flex", isPatient);
-    footerStaff.classList.toggle("hidden", !isPatient);
-    // On the Staff Desk, phones show only the logo mark, to make room for the button back
-    document.getElementById("brand-name").classList.toggle("max-sm:sr-only", !isPatient);
+    btnRush.classList.toggle("hidden", !isPatient);
+    document.getElementById("rush-label").textContent = rushLabel(state.lang);
+    langName.textContent = langSelect.selectedOptions[0].textContent;
 }
 
 function render() {
     updateTabs();
+    patientSection.onclick = null; // the planner sets its own
 
-    refreshScreen = state.comparison
-        ? renderCompareView(patientSection, facilities, state, { onBack: closeCompare, onDirections: openDirections })
-        : renderPatient();
+    if (state.choosingTrusted) refreshScreen = renderTrustedPicker(patientSection, facilities, state, { onPick: setTrusted, onClose: closeTrusted });
+    else if (state.planning) refreshScreen = renderPlanView(patientSection, facilities, state, { onBack: closePlan, onDirections: openDirections });
+    else refreshScreen = renderPatient();
+}
+
+let planButton = "btn-plan"; // gets the focus back when the plan closes
+
+function openPlan() {
+    // Start with what the person already chose on the page, at the place they trust
+    if (!state.plan) state.plan = createPlan(state.service, state.trustedId);
+    state.plan.fromRush = false;
+    planButton = "btn-plan";
+    showPlan();
+}
+
+// From the details of the trusted place, which can be open over the plan or "In a Rush"
+function planAtTrusted() {
+    rush.close();
+    if (!state.plan) state.plan = createPlan(state.service);
+    Object.assign(state.plan, { facilityId: state.trustedId, fromRush: false });
+    planButton = "btn-trusted-details";
+    showPlan();
+}
+
+function setTrusted(id) {
+    if (state.plan) state.plan.facilityId = planPlaceAfterChange(state.plan.facilityId, state.trustedId, id);
+    state.trustedId = id;
+    return saveTrusted(id);
+}
+
+// The choice always ends on the main page
+function openTrusted() {
+    rush.close();
+    state.planning = false;
+    state.choosingTrusted = true;
+    render();
+    window.scrollTo(0, 0);
+    document.getElementById("trusted-title").focus({ preventScroll: true });
+}
+
+function closeTrusted() {
+    state.choosingTrusted = false;
+    render();
+    window.scrollTo(0, 0);
+    document.getElementById(state.trustedId ? "btn-trusted-details" : "btn-trusted").focus({ preventScroll: true });
+}
+
+function showPlan() {
+    state.choosingTrusted = false; // "In a Rush" can open over that screen
+    state.planning = true;
+    render();
+    window.scrollTo(0, 0);
+    document.getElementById("plan-title").focus({ preventScroll: true });
+}
+
+function closePlan() {
+    state.planning = false;
+    render();
+    (document.getElementById(planButton) ?? document.getElementById("btn-plan")).focus();
+    if (state.plan.fromRush) rush.open({ isReturn: true });
 }
 
 function openDirections(facilityId) {
     routeMap.open(facilities.find((f) => f.id === facilityId));
-}
-
-function openCompare() {
-    resultsScrollY = window.scrollY;
-    state.comparison = createComparison(facilities, state);
-    render();
-    window.scrollTo(0, 0);
-    document.getElementById("compare-title").focus({ preventScroll: true });
-}
-
-function closeCompare() {
-    state.picks = state.comparison.cards.map((card) => card.facilityId); // They may have changed a place there
-    state.comparison = null;
-    render();
-    document.getElementById("btn-compare")?.focus({ preventScroll: true });
-    window.scrollTo(0, resultsScrollY);
 }
 
 function renderPatient() {
@@ -155,14 +207,9 @@ function renderPatient() {
         },
         onChangeService(service) {
         state.service = service;
+        refreshTrusted(facilities); // it shows the chosen service
         },
-        onOpenService: () => servicePanel.open(),
-        onOpenCompare: openCompare,
-        // Everything open is refreshed, because a location can arrive while a panel is open
-        onOrigin(origin) {
-        state.origin = origin;
-        refreshTimes();
-        },
+        onOpenPlan: openPlan,
         onOpenEr: openEr,
         onDetails: (id, service) => details.open(id, service),
         onDirections: openDirections,
@@ -174,19 +221,27 @@ function renderPatient() {
         },
     });
     cityMap.attach(document.getElementById("hero"), state.lang);
-    return refresh;
+    const refreshTrusted = renderTrustedBar(document.getElementById("trusted-place"), facilities, state, {
+        onDetails: (id) => details.open(id),
+        onChoose: openTrusted,
+    });
+    return (latest) => {
+        refresh(latest);
+        refreshTrusted(latest);
+    };
 }
 
 function clearFilters() {
     state.searchQuery = "";
-    state.calmOnly = false;
     state.type = "all";
 }
 
 // Header controls
 tabPatient.addEventListener("click", () => {
+    if (location.hash === "#staff") history.replaceState(null, "", location.pathname + location.search);
     state.view = "patient";
     render();
+    if (state.planning) window.scrollTo(0, 0);
 });
 
 function openStaffDesk() {
@@ -197,8 +252,15 @@ function openStaffDesk() {
     window.scrollTo(0, 0);
     staffDesk.open();
 }
-tabStaff.addEventListener("click", openStaffDesk);
-footerStaff.addEventListener("click", openStaffDesk);
+// Patients see no button for it. Staff add #staff to the address of the website.
+const openFromAddress = () => location.hash === "#staff" && openStaffDesk();
+window.addEventListener("hashchange", openFromAddress);
+
+function openRush() {
+    btnRush.classList.add("is-seen"); // the bolt has done its job, so it stops moving
+    rush.open();
+}
+btnRush.addEventListener("click", openRush);
 
 langSelect.addEventListener("change", (e) => {
     state.lang = e.target.value;
@@ -235,6 +297,7 @@ erModal.addEventListener("click", (e) => {
 });
 
 render();
+openFromAddress();
 
 // Also runs when the person returns to the tab
 onEachMinute(() => {

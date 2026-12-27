@@ -42,7 +42,9 @@ npm run beta
 
 Open http://localhost:5188. Press `Ctrl+C` in PowerShell to stop everything. Your data is kept.
 
-To try the Staff Desk, sign in with a beta account. They are listed in `backend/src/beta-accounts.js`. They are pretend accounts, so never use them on a real site.
+To try the Staff Desk, open it and choose a facility. The beta on your own computer needs no password.
+
+To try a manager, choose **Sign in with an account instead**. The beta accounts are listed in `backend/src/beta-accounts.js`. They are pretend accounts, so never use them on a real site.
 
 ## Put it online
 
@@ -56,13 +58,15 @@ To try the Staff Desk, sign in with a beta account. They are listed in `backend/
 - If the phrase sounds like an emergency, it shows a button to call 911 and the emergency contacts.
 - See first if a service is confirmed **today**, then how busy it is, the walk-in cutoff and when staff updated it.
 - A crowd level disappears after 2 hours and becomes "Line unknown".
-- Find the nearest suitable places from your location, with a map.
-- See "Try another place" when a service is Very Busy, closed or not available today.
-- See when walk-ins end, and compare two places side by side.
-- See what to bring and how to book, and save a visit summary as a text file.
+- Get directions on a map. A location is asked for only there and in "In a Rush", and is never saved. People from outside Cagayan de Oro can use it too.
+- See how much time is left when the cutoff is an hour away or less. Google Maps shows the travel time.
+- Use "In a Rush" to find the nearest places that are Not Busy for one or more services.
+- Use "Plan My Visit" for several services at one facility: what closes first and what to bring. The patient chooses the order.
+- See what to bring and how to book.
+- Save one trusted hospital or health center. It stays at the top of the page, and "Plan My Visit" starts there. It is saved only in that browser.
 - Read the privacy notice from the bottom of the page.
 
-**Staff** sign in to the Staff Desk. They see only their own facility.
+**Staff** sign in to the Staff Desk. Patients see no button for it: add `#staff` to the website address. Staff see only their own facility.
 
 - Confirm all services for today with one button, or set each service.
 - Type how many people are waiting. The website suggests Not Busy, Busy or Very Busy. Patients never see the number.
@@ -89,7 +93,7 @@ Other documents:
 
 - **Statuses:** today's state, people waiting, crowd level, cutoff, doctor and note. They are in `backend/src/sample-data.js`. The Staff Desk marks them "Sample data".
 - Sample rows get fresh times each time the beta starts. Once staff save a row, it is no longer sample and it stays.
-- **Closing times** ("Walk-ins" on the Compare screen) are in `orocare-frontend/src/data/facilities.js`.
+- **Opening and closing times** in `orocare-frontend/src/data/facilities.js` are made up. The patient page does not show them.
 - **Crowd ranges** (how many people waiting means Busy) are starting values. No facility has confirmed them.
 - **The cutoff clock** starts at 10:10 AM. "Updated" times and the 2-hour limit use the real time.
 

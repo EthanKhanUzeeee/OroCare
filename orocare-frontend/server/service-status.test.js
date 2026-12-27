@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import test, { afterEach } from "node:test";
 import { initialFacilities } from "../src/data/facilities.js";
-import { visitSummary, offeredServices, todayLabel } from "../src/js/patientView.js";
+import { offeredServices, todayLabel } from "../src/js/patientView.js";
 import { doctorToday, manilaDate, manilaTime, serviceStatus, syncClock, updatedText, withStatus } from "../src/js/service-status.js";
 import { createStatusLoader, fetchStatus, readStatus } from "../src/js/status-api.js";
 
@@ -59,7 +59,7 @@ test("a good answer is shown as sent", () => {
     assert.equal(doctorToday(facility), true);
     assert.equal(facility.note, "Bring ID");
     assert.equal(todayLabel(dental, "en"), "Confirmed today, 10:00 AM");
-    assert.equal(updatedText(dental, "en"), "1 hour ago");
+    assert.equal(updatedText(dental, "en"), "1h ago");
     assert.equal(serviceStatus(facility, "lab").today, null);
 });
 
@@ -67,7 +67,7 @@ test("a level expires after 2 hours without a new answer", () => {
     assert.equal(statusFor({}, HOUR).dental.crowd, "Busy");
     const old = statusFor({}, HOUR + 1000).dental;
     assert.deepEqual([old.today, old.crowd, old.cutoff], ["confirmed", "Unknown", "3:00 PM"]);
-    assert.equal(updatedText(old, "en"), "2 hours ago");
+    assert.equal(updatedText(old, "en"), "2h ago");
 });
 
 test("a phone with a wrong clock still sees the right age", () => {
@@ -75,7 +75,7 @@ test("a phone with a wrong clock still sees the right age", () => {
     const answer = readStatus(body({ now }));
     const [facility] = withStatus([{ id: "jrbgh" }], answer);
     syncClock(answer.now);
-    assert.equal(updatedText(serviceStatus(facility, "dental"), "en"), "1 hour ago");
+    assert.equal(updatedText(serviceStatus(facility, "dental"), "en"), "1h ago");
 });
 
 test("confirmed, unavailable and doctor only count on the same Manila date", () => {
@@ -138,20 +138,4 @@ test("a slow old answer never replaces a newer one", async () => {
     waiting[0]("old");
     await Promise.all(both);
     assert.deepEqual(shown, ["new"]);
-});
-
-test("visit summary", () => {
-    const { facility } = statusFor({ service: { crowd: "Very Busy" } });
-    const full = { ...initialFacilities[0], ...facility, services: ["Dental"] };
-    const text = visitSummary(full, { lang: "en", service: "dental" });
-    for (const line of [
-        "Facility: J.R. Borja General Hospital", "Phone: (088) 855-0635", "Service: Dental", "Today: Confirmed today, 10:00 AM",
-        "Line: Very Busy", "Walk-in cutoff: 3:00 PM", "Updated: 2026-12-25 11:00 AM", "Saved: 2026-12-25 12:00 PM", "- Valid ID",
-        "Call to confirm before you travel. This file does not update.",
-    ]) assert.ok(text.split("\r\n").includes(line), line);
-    assert.ok(visitSummary(full, { lang: "en", service: "all" }).includes("Service: no service chosen"));
-    const [none] = withStatus(initialFacilities.slice(3, 4), null);
-    const unknown = visitSummary(none, { lang: "fil", service: "dental" });
-    assert.ok(unknown.includes("Hindi alam ang pila") && unknown.includes("Walang kumpirmadong numero. City Health Office"), unknown);
-    assert.ok(!/undefined|null/.test(unknown + text));
 });

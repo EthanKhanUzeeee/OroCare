@@ -40,18 +40,28 @@ export function createAuth({ pool, now }) {
         const matches = await verifyPassword(password, found?.password_hash ?? (await decoy));
         if (!found || !matches) throw new HttpError(401, "Wrong email or password.");
         limit.succeeded(key);
+        return startSession(found.id);
+    }
 
+    // Signs in without a password. Only the beta's hospital picker uses this (openDesk in server.js).
+    async function loginWithoutPassword(email) {
+        const found = await findLogin(email);
+        if (!found) throw new HttpError(404, "Not found.");
+        return startSession(found.id);
+    }
+
+    async function startSession(userId) {
         const token = randomBytes(32).toString("base64url");
-        const user = await asUser(pool, found.id, async (client) => {
-            const signedIn = await readUser(client, found.id);
+        const user = await asUser(pool, userId, async (client) => {
+            const signedIn = await readUser(client, userId);
             if (!signedIn.facilities.length) {
                 throw new HttpError(403, "This account has no active facility. Ask your facility manager.");
             }
             const time = now();
-            await client.query("delete from staff_sessions where user_id = $1 and expires_at <= $2", [found.id, time]);
+            await client.query("delete from staff_sessions where user_id = $1 and expires_at <= $2", [userId, time]);
             await client.query(
                 "insert into staff_sessions (token_hash, user_id, created_at, expires_at) values ($1, $2, $3, $4)",
-                [hashToken(token), found.id, time, new Date(time.getTime() + SESSION_SECONDS * 1000)]
+                [hashToken(token), userId, time, new Date(time.getTime() + SESSION_SECONDS * 1000)]
             );
             return signedIn;
         });
@@ -93,5 +103,5 @@ export function createAuth({ pool, now }) {
         });
     }
 
-    return { login, logout, me, userIdFor, changePassword };
+    return { login, loginWithoutPassword, logout, me, userIdFor, changePassword };
 }

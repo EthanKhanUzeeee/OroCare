@@ -40,6 +40,9 @@ async function call(method, path, body, timeout = TIMEOUT_MS) {
 const at = (path, facility) => `${path}?facility=${encodeURIComponent(facility)}`;
 
 export const getMe = () => call("GET", "/me").then(({ user }) => user);
+// openDesk is true only in the local beta, where a hospital can be picked without a password
+export const getSession = () => call("GET", "/me");
+export const openDesk = () => call("POST", "/open-desk", {}).then(({ user }) => user);
 export const signIn = (email, password) => call("POST", "/login", { email, password }).then(({ user }) => user);
 export const signOut = () => call("POST", "/logout", {});
 export const changePassword = (current, next) => call("POST", "/password", { current, next });

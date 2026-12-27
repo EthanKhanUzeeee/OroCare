@@ -27,13 +27,34 @@ h3 {
     .btn-link { @apply bg-transparent border-transparent; }
     .btn-quiet { @apply min-h-[44px] px-2 sm:px-3 rounded-[10px] text-pine font-medium hover:bg-pine-light; }
     .btn-text { @apply min-h-[44px] rounded-lg text-pine underline underline-offset-4 hover:text-pine-dark; }
+    /* The top of the details and "In a Rush": the same dark green as the page header */
+    .panel-top { @apply flex shrink-0 items-center justify-between gap-4 bg-pine px-4 py-4 text-white sm:px-6 sm:py-5; }
+    .panel-top h2 { @apply font-serif text-2xl font-semibold leading-tight focus:outline-none; }
+    .panel-top p { @apply mt-1.5 text-[15px] leading-snug text-[#CFEADF]; }
+    .panel-close { @apply inline-flex shrink-0 items-center justify-center gap-1.5 min-h-[44px] rounded-full bg-white pl-3 pr-4 font-semibold text-pine transition-colors hover:bg-pine-light focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-pine; }
     .btn-er { @apply min-h-[44px] px-3 sm:px-4 rounded-[10px] bg-[#B3261E] hover:bg-[#8F1D17] text-white; }
+    /* Page header: a dark green bar that floats over the page, with one round shape for every button.
+       82px (92px on larger screens) is its height with the space around it. */
+    .topbar { @apply pointer-events-none sticky top-0 z-40 px-3.5 py-2.5 sm:px-5 sm:py-3; }
+    /* As wide as the cards on the page (.wrap without its padding) */
+    .topbar-bar { @apply pointer-events-auto mx-auto flex h-[62px] max-w-[880px] items-center gap-2 rounded-[22px] bg-pine pl-2.5 pr-2.5 text-white sm:h-[68px] sm:gap-2.5 sm:pl-3 sm:pr-3; box-shadow: 0 10px 28px rgba(12, 42, 34, 0.28); }
+    /* On the main page the map goes on behind the bar */
+    body:has(#view-patient:not(.hidden) #hero) .topbar { @apply -mb-[82px] sm:-mb-[92px]; }
+    .topbar-btn { @apply inline-flex shrink-0 items-center justify-center gap-1.5 min-h-[44px] rounded-full px-3 sm:px-4 font-semibold whitespace-nowrap transition-colors max-[389px]:px-2.5 max-[389px]:text-sm; }
+    .topbar :focus-visible, .topbar-btn:has(select:focus-visible) { @apply outline-none ring-2 ring-white ring-offset-2 ring-offset-pine; }
+    .topbar-btn.hidden { display: none; }
     .field { @apply w-full min-h-[48px] px-3 rounded-xl border-[1.5px] border-[#7E9C91] bg-white text-base text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-pine; }
     .chip { @apply min-h-[44px] px-4 rounded-full border-[1.5px] border-stoneborder bg-white font-medium transition-colors hover:border-pine aria-pressed:bg-pine aria-pressed:border-pine aria-pressed:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-pine focus-visible:ring-offset-2; }
 
-    /* The hero is pinned under the page header (68px), and the sheet with everything else slides over it.
+    /* The saved trusted place, or the offer to save one (src/js/trusted-bar.js). It floats under the page header, over the hero.
+       The space at its top is the header, and the margin takes its own height back. The hero leaves room for it. */
+    .trusted-bar { @apply pointer-events-none relative z-30 -mb-[134px] h-[134px] px-3.5 pt-[80px] sm:-mb-[144px] sm:h-[144px] sm:px-5 sm:pt-[90px] print:hidden; }
+    .trusted-bar.is-saved { @apply sticky top-0; }
+    .trusted-pill { @apply pointer-events-auto mx-auto flex h-[50px] w-full max-w-[880px] items-center gap-2.5 rounded-[18px] border border-stoneborder bg-white px-4 text-left transition-colors hover:border-pine focus:outline-none focus-visible:ring-2 focus-visible:ring-pine; box-shadow: 0 6px 18px rgba(12, 42, 34, 0.12); }
+
+    /* The hero is pinned behind the page header, and the sheet with everything else slides over it.
        On a screen too short for the whole hero, it first scrolls until its end shows, then stays. */
-    .hero { @apply sticky z-0 print:static; top: min(68px, calc(100svh - var(--hero-height, 100svh) + 7rem)); }
+    .hero { @apply sticky z-0 pt-[150px] md:pt-[184px] print:static; top: min(0px, calc(100svh - var(--hero-height, 100svh) + 7rem)); }
     /* Clear at first, so the finder card overlaps the hero with mint on both sides */
     .sheet { @apply relative z-10 -mt-28; background: linear-gradient(transparent 7rem, theme("colors.paper") 7rem); }
 
@@ -47,7 +68,7 @@ h3 {
     .city-map { @apply absolute inset-0 overflow-hidden; }
     .city-map canvas { @apply block h-full w-full; }
     /* Keeps the words easy to read when a pin passes behind them */
-    .city-map::after { content: ""; @apply absolute inset-0; background: linear-gradient(rgba(220, 244, 234, 0.96) 130px, rgba(220, 244, 234, 0) 200px); }
+    .city-map::after { content: ""; @apply absolute inset-0; background: linear-gradient(rgba(220, 244, 234, 0.96) 250px, rgba(220, 244, 234, 0) 320px); }
     #hero-map { @apply relative mt-11 h-[186px] md:mt-0 md:h-[380px]; }
     .hero-title { @apply text-[36px] min-[360px]:text-[42px] md:text-[58px] font-semibold leading-[1.02] md:leading-[1.04] tracking-[-0.03em] md:tracking-[-0.025em] text-pine; }
     .hero-lead { @apply mt-2.5 max-w-[17em] text-[17px] leading-snug; }
@@ -61,91 +82,63 @@ h3 {
     .city-pin svg { @apply absolute; width: 26px; height: 31px; left: -13px; top: -30px; transform-origin: 50% 100%; transition: transform 0.5s ease-out; }
     .city-pin.is-up svg { transform: translateY(-7px) scale(1.3); animation: city-float 1.2s 0.5s ease-in-out infinite alternate; }
     .city-map.is-paused .city-pin svg { animation-play-state: paused; }
+
     .pin-tag { @apply pointer-events-none absolute z-10 flex items-center gap-2 whitespace-nowrap rounded-full bg-pine py-1 pl-3.5 pr-1 text-[15px] font-semibold text-white empty:hidden md:hidden; transform: translate(-50%, -100%); }
     .pin-tag .crowd { @apply rounded-full bg-white px-2.5 py-0.5 text-sm; }
     .pin-tag .crowd i { @apply hidden; }
 
     /* Finder: one card at the top of the sheet, over the bottom of the hero */
-    .finder { @apply relative scroll-mt-20 rounded-[18px] bg-white px-4 py-[18px] sm:p-8; box-shadow: 0 10px 30px rgba(14, 90, 71, 0.12); }
-    .tiles { @apply grid grid-cols-3 auto-rows-fr gap-2 sm:gap-2.5; }
-    .tile svg { @apply max-sm:h-[46px] max-sm:w-[46px]; }
-    .tile { @apply flex min-w-0 flex-col items-center gap-1.5 sm:gap-2 rounded-[14px] border-2 border-transparent bg-paper px-1 sm:px-3 py-2.5 sm:py-4 text-[13px] sm:text-[15px] font-semibold leading-tight text-center transition-colors hover:bg-pine-light aria-pressed:border-pine aria-pressed:bg-pine-light focus:outline-none focus-visible:ring-2 focus-visible:ring-pine focus-visible:ring-offset-2; }
+    .finder { @apply relative scroll-mt-24 rounded-[18px] bg-white px-3 py-4 sm:p-7; box-shadow: 0 10px 30px rgba(14, 90, 71, 0.12); }
+    .tiles { @apply grid grid-cols-3 auto-rows-fr gap-2 sm:gap-3 scroll-mt-[86px] sm:scroll-mt-24; }
+    .tile { @apply flex min-w-0 flex-col items-center gap-1.5 rounded-[14px] border-2 border-transparent bg-paper px-1 sm:px-3 py-2.5 sm:py-3.5 text-[13px] sm:text-[15px] font-semibold leading-tight text-center transition-colors hover:bg-pine-light aria-pressed:border-pine aria-pressed:bg-pine-light focus:outline-none focus-visible:ring-2 focus-visible:ring-pine focus-visible:ring-offset-2; }
 
-    .finder-where { @apply mt-3.5 md:mt-8; }
+    /* The picture only, not the check mark of a chosen tile */
+    .tile > svg:first-child { @apply max-sm:h-[46px] max-sm:w-[46px]; }
 
-    /* "How to use OroCare" (src/js/guide.js). Phones swipe, wider screens show all four. The next card always peeks in, so people see there is more. */
-    .guide { @apply mt-10 border-y border-stoneborder bg-white py-9 md:mt-14 md:py-12 print:hidden; }
-    .swipe { @apply flex snap-x snap-mandatory gap-3 overflow-x-auto px-3.5 pb-1; scroll-padding-inline: 14px; scrollbar-width: none; }
-    .swipe::-webkit-scrollbar { display: none; }
-    .swipe li { @apply flex shrink-0 snap-start; width: min(78%, 300px); }
-    .swipe-card { @apply flex w-full flex-col justify-start overflow-hidden rounded-2xl border border-stoneborder bg-white text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-pine; }
-    .swipe-card > span { @apply w-full; }
-    .swipe-arrow { @apply grid h-11 w-11 shrink-0 place-items-center rounded-full border-[1.5px] border-pine text-pine transition-opacity aria-disabled:opacity-30 focus:outline-none focus-visible:ring-2 focus-visible:ring-pine focus-visible:ring-offset-2; }
-    .swipe-dots { @apply mt-4 flex justify-center gap-2; }
-    .swipe-dots i { @apply h-2 w-2 rounded-full bg-stoneborder transition-all; }
-    .swipe-dots i.is-on { @apply w-6 bg-pine; }
-    .guide-sheet { @apply m-0 mt-auto max-h-[85dvh] w-full max-w-none overflow-y-auto rounded-t-[20px] bg-white p-0 text-ink backdrop:bg-[#0C2A22]/60; }
-    .guide-row { @apply flex min-h-[48px] cursor-pointer items-center justify-between font-semibold text-pine focus:outline-none focus-visible:ring-2 focus-visible:ring-pine; }
-    .guide-row::-webkit-details-marker { display: none; }
-    .guide-row::after { content: "+"; @apply text-2xl font-normal; }
-    details[open] > .guide-row::after { content: "\2212"; }
+    /* A service this facility does not have. Not a button. */
+    .tile.is-off { @apply bg-stone-100 text-stone-600 hover:bg-stone-100; }
+    .tile.is-off svg { @apply opacity-35 grayscale; }
+    .tile-why { @apply -mt-0.5 max-w-full text-xs font-normal sm:text-sm; }
 
-    /* The pictures on the cards */
-    .show { @apply flex h-[168px] flex-col justify-center overflow-hidden; }
-    .show-line { @apply gap-2 bg-pine-light px-5; }
-    .show-row { @apply flex min-h-[40px] items-center whitespace-nowrap rounded-lg bg-white px-3.5; }
-    .show-row .crowd { @apply gap-2.5 text-[17px] min-[360px]:gap-3.5; }
-    .show-row .crowd i span { @apply h-2.5 w-4 min-[360px]:w-6; }
-    .show-time { @apply bg-pine px-5 text-pine-light; }
-    .show-time b { @apply font-serif text-[52px] font-semibold leading-[1.1] tracking-tight text-white tabular-nums; }
-    .show-time small { @apply text-2xl; }
-    .show-bar { @apply mt-3 block h-2 rounded-full bg-white/20; }
-    .show-bar i { @apply block h-full w-[72%] rounded-full bg-brand; }
-    .show-ends { @apply mt-1.5 flex justify-between text-sm; }
-    .show-two { @apply flex-row gap-[3px] bg-white; }
-    .show-two > span { @apply relative flex-1; }
-    .show-two img { @apply h-full w-full object-cover; }
-    .show-two em { @apply absolute inset-x-0 bottom-0 bg-pine-dark/80 px-3 py-1.5 text-[15px] font-semibold not-italic text-white; }
-    .show-list { @apply gap-3 bg-[#FBF6EC] px-5 text-[17px] font-medium; }
-    .show-tick { @apply flex items-center gap-3; }
-    .show-tick svg { @apply h-6 w-6 shrink-0 rounded-md border-2 border-pine bg-white; }
-    .show-tick svg.is-on { @apply bg-pine text-white; }
+    /* Headings between the cards: can go now, call first, too late */
+    .group-title { @apply pt-3 text-lg font-semibold leading-tight text-pine; }
+    .group-title span { @apply font-sans text-[15px] font-normal text-stone-600; }
 
-    .place-list { @apply grid gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-3; }
+    /* The main page: 7 services and "All services", 4 above and 4 below. Three in a row on the smallest phones. */
+    .tiles-4 { @apply min-[360px]:grid-cols-4 max-sm:gap-1.5; }
+    .tiles-4 .tile { @apply px-0 text-[12px] max-[389px]:text-[11px] sm:px-2 sm:text-[15px]; }
 
-    /* Facility cards. .is-best is the "Best match" look of the same card. */
-    .place { @apply overflow-hidden rounded-2xl border border-stoneborder bg-white scroll-mt-20 focus:outline-none focus-visible:ring-2 focus-visible:ring-pine; }
-    .place.is-best { @apply border-2 border-brand; }
-    .slim { @apply flex w-full items-center gap-3 p-4 text-left font-sans text-base font-normal focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-pine; }
-    .slim-photo { @apply h-14 w-14 shrink-0 self-start rounded-xl bg-pine-light object-cover; }
-    .slim-time { @apply mt-1 flex flex-wrap items-baseline gap-x-1.5 text-[15px] text-stone-600 empty:hidden; }
-    .slim-time b { @apply font-semibold tabular-nums text-ink; }
-    .slim-time b.is-bad { @apply text-[#B3261E]; }
-    .slim-acts { @apply grid auto-cols-fr grid-flow-col divide-x divide-stoneborder border-t border-stoneborder; }
-    .slim-acts > * { @apply flex min-h-[48px] cursor-pointer items-center justify-center gap-2 text-[15px] font-semibold text-pine hover:bg-pine-light has-[:checked]:bg-pine-light focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-pine has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-inset has-[:focus-visible]:ring-pine; }
-    .place-why { @apply bg-brand px-5 py-2 font-serif font-semibold text-pine-dark; }
-    .place-time { @apply col-span-2 flex flex-wrap items-baseline gap-x-2 rounded-[10px] bg-paper px-3 py-2 text-sm text-stone-600 empty:hidden; }
+    .place-list { @apply grid gap-4 md:grid-cols-2 md:gap-5; }
+
+    /* Facility cards */
+    .place { @apply overflow-hidden rounded-2xl border border-stoneborder bg-white scroll-mt-24 focus:outline-none focus-visible:ring-2 focus-visible:ring-pine; }
+    .place-body { @apply p-4 sm:p-6; }
+    .place-top { @apply grid gap-x-4 gap-y-4 items-center; grid-template-columns: 60px minmax(0, 1fr); }
+    .place-photo { @apply w-[60px] h-[60px] rounded-xl object-cover bg-pine-light; }
+    .place-name { @apply font-serif font-semibold text-[19px] leading-tight text-ink; }
+    .place-time { @apply col-span-2 flex flex-wrap items-baseline gap-x-2 rounded-[10px] bg-paper px-3.5 py-2.5 text-sm text-stone-600 empty:hidden; }
     .place-time b { @apply font-serif font-semibold text-xl leading-tight text-ink tabular-nums; }
     .place-time b.is-bad { @apply text-[#B3261E]; }
     .place-time b.is-tight { @apply text-[#8F5200]; }
-    .answer { @apply rounded-2xl bg-pine-light p-4 sm:p-5; }
-    .answer-hint { @apply rounded-2xl bg-pine-light px-4 py-4 font-medium text-pine-dark; }
-    .answer-top { @apply mt-1 grid gap-3; }
-    .answer .place-time { @apply bg-white; }
-
-    /* The bar with the places picked to compare */
-    .tray { @apply grid gap-2.5 sm:flex sm:items-center sm:gap-4; }
-    .tray-slots { @apply grid min-w-0 flex-1 grid-cols-2 gap-2; }
-    .tray-slot { @apply flex min-h-[48px] min-w-0 items-center justify-between gap-2 rounded-xl bg-white/15 px-3 py-1.5 text-left text-[15px] font-semibold leading-tight focus:outline-none focus-visible:ring-2 focus-visible:ring-white; }
-    .tray-acts { @apply grid auto-cols-fr grid-flow-col gap-2 sm:flex sm:shrink-0; }
-    button.tray-slot { @apply hover:bg-white/25; }
-    .tray-slot.is-empty { @apply justify-center border-2 border-dashed border-white/50 bg-transparent text-center; }
-
-    /* Compare screen. The bar with "Back" and the names stay in view under the page header (62px on phones, 68px on wider screens). */
-    .compare-top { @apply sticky top-[62px] sm:top-[68px] z-20 border-b border-stoneborder bg-paper print:hidden; }
-    .compare-names { @apply sticky top-[114px] sm:top-[120px] z-10 rounded-t-2xl border-b border-stoneborder bg-white print:static; }
-    .compare-row { @apply grid grid-cols-2 gap-x-3 gap-y-1 px-3.5 py-3.5 sm:grid-cols-[150px_minmax(0,1fr)_minmax(0,1fr)] sm:gap-x-6 sm:px-6; }
-
+    .place-time .time-left { @apply w-full sm:mt-1; }
+    .busy-grid { @apply mt-3 grid grid-cols-2 gap-2.5; }
+    .busy { @apply flex h-full min-h-[44px] w-full items-center gap-1.5 sm:gap-2.5 rounded-xl border-2 border-transparent bg-[#F1F4F3] px-2 py-3 text-left leading-snug transition-colors hover:border-pine/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-pine focus-visible:ring-offset-2; }
+    .busy-art { @apply hidden min-[360px]:block; }
+    .busy-art svg { @apply w-7 h-7; }
+    .busy-name { @apply block text-[15px] font-medium text-ink; }
+    .busy .crowd { @apply gap-1 sm:gap-1.5 text-[15px]; }
+    .busy .crowd i { @apply gap-[2px] sm:gap-[3px]; }
+    .busy .crowd i span { @apply w-2 sm:w-2.5 bg-black/10; }
+    .busy .crowd-1 i span:nth-child(-n + 1), .busy .crowd-2 i span:nth-child(-n + 2), .busy .crowd-3 i span { background: currentColor; }
+    .is-calm { @apply bg-[#E3F5EB]; }
+    .is-busy { @apply bg-[#FDF0D9]; }
+    .is-full { @apply bg-[#FBE6E3]; }
+    .busy.is-chosen { @apply border-pine; }
+    .place-acts { @apply mt-5 grid grid-cols-3 gap-2.5; }
+    .place-acts .btn { @apply px-1.5 text-[15px]; }
+    /* Names another office, so on a phone it needs its own row */
+    .place-acts:has(.is-long) { @apply grid-cols-2; }
+    .place-acts .is-long { @apply col-span-2; }
     /* Three bars and a word, so the level never depends on color alone */
     .crowd { @apply inline-flex items-center gap-2 font-semibold; }
     .crowd i { @apply inline-flex gap-[3px]; }
@@ -157,35 +150,36 @@ h3 {
     .crowd-1 i span:nth-child(-n + 1), .crowd-2 i span:nth-child(-n + 2), .crowd-3 i span { background: currentColor; }
 
     @screen sm {
-        .answer-top { @apply items-center; grid-template-columns: minmax(0, 1fr) auto; }
-        .answer .place-time { @apply bg-transparent; }
+        .place-top { grid-template-columns: 72px minmax(0, 1fr) auto; }
+        .busy-grid { @apply grid-cols-3 gap-3; }
+        .busy { @apply px-3.5 py-3; }
+        .busy-art svg { @apply w-9 h-9; }
+        .place-photo { @apply w-[72px] h-[72px]; }
         .place-time { @apply col-span-1 block max-w-[170px] min-w-[128px] bg-transparent p-0 text-right; }
         .place-time > * { @apply block; }
         .place-time b { @apply text-[23px]; }
+        .place-acts { @apply flex; }
+        .place-acts .btn { @apply min-w-[120px] px-5; }
     }
 }
 
-@media (min-width: 768px) {
-    /* The guide: all cards at once, so there is nothing to swipe */
-    .swipe { @apply mx-auto grid max-w-[920px] grid-cols-2 gap-4 overflow-visible px-5 pb-0 lg:grid-cols-4; }
-    .swipe li { width: auto; }
-    .swipe-arrow, .swipe-dots { display: none; }
-    .swipe-card { @apply transition-shadow hover:shadow-[0_10px_28px_rgba(18,91,73,0.14)]; }
-    .guide-sheet { @apply m-auto max-w-[520px] rounded-[20px]; }
+/* The bar must not cover what the page scrolls to */
+:root:has(.trusted-bar.is-saved) { scroll-padding-top: 56px; }
 
-    /* Places: a grid of cards with the photo on top. The buttons line up at the bottom of each row. */
-    .place { @apply relative flex flex-col transition-shadow hover:shadow-[0_10px_28px_rgba(18,91,73,0.14)]; }
-    .place h3 { @apply flex flex-1; }
-    .place-why { @apply absolute left-3 top-3 z-10 rounded-full px-3.5 py-1 text-[15px]; }
-    .slim { @apply flex-col items-stretch justify-start gap-0 p-0; }
-    .slim-photo { @apply h-[150px] w-full rounded-none; }
-    .slim > span { @apply flex-none px-4 pb-4 pt-3.5; }
-    .slim > svg { display: none; }
-    .slim-acts { @apply flex; }
-    .slim-acts > * { flex: 1 1 auto; @apply px-2; }
-    .swipe-card > :last-child { @apply flex flex-1 flex-col; }
-    .swipe-card > :last-child > :last-child { @apply mt-auto pt-3; }
-    .slim:hover [id^="facility-"] { @apply underline underline-offset-4; }
+@media (min-width: 768px) {
+    /* Places: two cards in a row with the photo on top. The buttons line up at the bottom of each row. */
+    .place-list > :not(.place) { grid-column: 1 / -1; }
+    .place-list .place { @apply flex flex-col transition-shadow hover:shadow-[0_10px_28px_rgba(18,91,73,0.14)]; }
+    .place-list .place-body { @apply flex flex-1 flex-col p-5; }
+    .place-list .place-top { grid-template-columns: minmax(0, 1fr); }
+    .place-list .place-photo { @apply -mx-5 -mt-5 h-[160px] w-[calc(100%+2.5rem)] max-w-none rounded-none; }
+    .place-list .place-time:not(:empty) { @apply flex max-w-none bg-paper px-3.5 py-2.5 text-left; }
+    .place-list .busy-grid { @apply grid-cols-2 gap-2.5; }
+    .place-list .busy { @apply px-3; }
+    .place-list .busy > svg { display: none; }
+    .place-list .busy .crowd:not(.crowd-0) { white-space: nowrap; }
+    .place-list .place-acts { @apply mt-auto grid pt-5; }
+    .place-list .place-acts .btn { @apply min-w-0 px-2; }
     .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); }
     .city-map::after { background: linear-gradient(90deg, rgba(220, 244, 234, 0.8) 34%, rgba(220, 244, 234, 0) 56%); }
 }
@@ -197,28 +191,13 @@ h3 {
     .is-tucked .hero-grid > * { transform: none; opacity: 1; }
 }
 
-/* Four guide cards in a row are narrow */
-@media (min-width: 1024px) {
-    .show { @apply h-[156px]; }
-    .show-line, .show-time, .show-list { @apply px-4; }
-    .show-row { @apply px-3; }
-    .show-row .crowd { @apply gap-2.5 text-[15px]; }
-    .show-row .crowd i span { @apply w-4; }
-    .show-time b { @apply text-[42px]; }
-    .show-list { @apply text-[15px] leading-tight; }
-    .show-tick .truncate { white-space: normal; }
-    .show-two em { @apply px-2 text-sm; }
-}
-
-/* Very small phones: keeps the logo and the language menu apart */
-@media (max-width: 359px) {
-    #brand-link { gap: 6px; }
-    #brand-link img { height: 32px; }
-    #brand-name > :first-child { font-size: 17px; }
-    #brand-name > :last-child { font-size: 10px; }
-    #lang-select { font-size: 15px; padding-left: 4px; padding-right: 22px; }
-    #lang-select + svg { right: 4px; }
-    .btn-er { font-size: 15px; padding-inline: 10px; }
+/* "In a Rush": two quick flickers every 6 seconds, until the patient has opened it (app.js) */
+.bolt { transform-origin: center; animation: bolt-flicker 6s 2s infinite; }
+.is-seen .bolt { animation: none; }
+@keyframes bolt-flicker {
+    0%, 3.500%, 12%, 100% { color: inherit; transform: none; }
+    1.500% { color: #fff; transform: scale(1.3) rotate(-8deg); }
+    6% { color: #fff; transform: scale(1.45) rotate(6deg); }
 }
 
 @keyframes hero-rise {
@@ -231,8 +210,8 @@ h3 {
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .bolt, .hero-title, .hero-lead { animation: none; }
     .city-pin svg { transition: none; animation: none !important; }
-    .hero-title, .hero-lead { animation: none; }
     .hero-grid > * { transform: none !important; opacity: 1 !important; transition: none !important; }
 }
 
@@ -246,21 +225,4 @@ input[type="number"]::-webkit-outer-spin-button {
 input[type="number"] {
     -moz-appearance: textfield;
     appearance: textfield;
-}
-
-/* Printing the compare screen: black on white, with both cards on one page */
-@media print {
-    @page {
-        margin: 12mm;
-    }
-
-    body {
-        background: #fff !important;
-    }
-
-    #compare-screen,
-    #compare-screen * {
-        color: #000 !important;
-        background-color: transparent !important;
-    }
 }

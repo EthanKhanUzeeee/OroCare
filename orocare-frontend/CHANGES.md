@@ -2,63 +2,61 @@
 
 Run it with the backend: `npm run beta` in `backend`. Steps are in `../README.md`. `npm run dev` alone also opens the site, but it says that live status is not available.
 
-## 27 Dec 2026: the phone cards on computers and tablets
-- "How to use OroCare" now shows on wider screens too: four cards in a row (two by two on tablets), with nothing to swipe. A card opens a window in the middle.
-- Places are a grid with a big photo on top: three across, or two on tablets. Clicking the photo or the name opens the details, so the Details button is gone.
-- A card shows how busy the place is in one line. The list of every service with its line is in the details window.
-- "Best match for you" is a label on the photo.
-- The hero, "What do you need today?" and the phone page did not change. This replaces "Computers keep the look they had" below.
+## 27 Dec 2026: graphics from the main repo, and a trusted health facility
+- From the `main` branch of OroCare: the colored service pictures (`src/js/service-art.js`), the faster hero map (`src/js/city-map.js`), the phone hero with a name tag over the pin (`src/js/phone-hero.js`), and a big photo on the card of each place on wider screens.
+- The picture cards "How to use OroCare" from `main` are not included.
+- From the `Plan-my-visit` branch: a patient can save one trusted hospital or health center. It shows in a slim bar under the header. A tap opens its details, with "Plan My Visit" and "Change my trusted place".
+- A new "Plan My Visit" starts at the trusted place, and the patient can still choose another one. "In a Rush" and the order of the list do not use it.
+- Only which place it is gets saved, in that browser. The privacy notice says so.
+- Where to edit: the bar and the screen to choose in `src/js/trusted-bar.js`, the rules in `src/js/trusted-place.js`, with tests in `server/trusted-place.test.js`.
 
-## 27 Dec 2026: new phone design
-Phones only (narrower than 768px). Computers keep the look they had.
-- Top: a bigger title and a roomier city map. The pins take turns, and a name tag shows the place and how busy its consultations are (`src/js/phone-hero.js`). It replaces the green bar, which opened the place when tapped. The tag is not a button.
-- "What do you need today?" is more compact. The small map under "Use my location" is hidden, so the best match shows sooner.
-- New "How to use OroCare": four cards to swipe, each with a short explanation (`src/js/guide.js`). The 4:00 PM on one card is an example.
-- Shorter cards for places. Tapping the top of a card opens the details. Three places show first, then "Show all".
-- The logo and the language menu no longer touch on very small phones.
-- New Bisaya and Filipino wording is a draft. See `TRANSLATIONS-TO-CHECK.md`.
+## 27 Dec 2026: no more guessed travel times
+- OroCare no longer guesses how long a trip takes, so "Leave by", "Leave now" and "You may miss the cutoff" are gone. The directions map shows the distance, and Google Maps shows the travel time.
+- Instead, the page shows the walk-in cutoff. When an hour or less is left, it also shows the minutes left and says to check the travel time in Directions. The rule is `checkCutoff` in `src/js/cutoff.js`.
+- A place now counts as too late only when its cutoff has passed. "In a Rush" can therefore show a place that is too far to reach in time, so patients should check the travel time.
+- The last group in the list is now called "Walk-ins ended or not available".
+- The privacy notice says a location is used to sort nearby places and show how far they are.
+- In "Plan My Visit", screen readers read the visit aloud after a tap, not each time the minutes change.
 
-## 27 Dec 2026: comparing places is simpler
-- Every card has a "Compare" tick box under its name. There is no "Compare places" mode to switch on first.
-- The bar at the bottom names the places picked. It says "Pick 1 more place", then shows "Compare" and "Clear all". The ✕ removes one place.
-- Compare screen: "Back to results", "Print for family" and the place names stay in view while scrolling. Both places have the same Call and Directions buttons, and "When you call, ask" is right below them.
-- Typing travel minutes, "Will you make it?" and "You arrive" are gone. Distance and public or private are new.
-- Call, Directions and Details line up on every card. A note says when calls go to another office.
+## 27 Dec 2026: "In a Rush" and "Plan My Visit" work together
+- "In a Rush" takes one or more services, for people in a hurry who need several things done. With one service, it works as before.
+- With several, it shows the places that are Not Busy for all of them, nearest first. If there are none, it shows the next best: places that offer all of them with most Not Busy, then places that offer all of them however busy, then places that can do the most of them today. It says why, and what each place cannot do. The rule is `rushPlaces` in `src/js/recommend.js`, with tests in `server/rush.test.js`.
+- With several services, each place has a "Plan My Visit" button. The plan opens with the place and the services filled in, and "Back to the list" returns to the same choices.
+- "Plan My Visit" shows every service, and marks the ones the place does not offer.
+- The booking links in the details window open the real pages from `src/data/facilities.js`.
+- The details window no longer lists all services. They are on the facility's card.
+- The patient page shows short update times, like "8m ago" (`src/js/time-ago.js`).
+- The new Bisaya and Filipino wording is a draft. It is in `TRANSLATIONS-TO-CHECK.md`.
 
-## 27 Dec 2026: no guessed travel times
-- OroCare no longer guesses how long a trip takes, because it cannot know the traffic or the ride. "Set my travel time", "Leave by" and "about 10 min" are gone. The notes on these under older dates no longer apply.
-- Cards and the service window now show the distance ("about 3.7 km") and when walk-ins end ("Walk in before 4:00 PM"). The distance is approximate: a straight line plus 40% for roads.
-- The best match only needs walk-ins to be open still. It no longer checks if the person can arrive in time.
-- Directions opens Google Maps without choosing driving, so people pick their own way to travel there.
+## 27 Dec 2026: "In a rush", a simpler "Plan my visit", and no more comparing
+- New: "In a rush", a button at the top of the page. Share a location and choose a service to see the places that are Not Busy now and still take walk-ins, nearest first. An emergency button is at the top. The screen is in `src/js/rush-panel.js`, the rule is in `src/js/recommend.js`.
+- "Plan my visit" is now for one facility and the services needed there. It lists the earliest cutoff first, says what to know, such as no doctor today or walk-ins that have ended, and names what to bring. The patient chooses the order. The page is in `src/js/plan-view.js`, the rules in `src/js/plan-rules.js`, with tests in `server/plan-rules.test.js`.
+- The old plan with up to four stops at different places is gone, with its questions and its "Change my answers" button.
+- Comparing two places is gone.
+- The list has three groups: can go now, call first, and too late or not available. No place is marked "Best match" anymore.
+- "Try another place" and "Save visit summary" are gone from the details window.
+- The Staff Desk has no button on the patient page. Staff add `#staff` to the address of the website.
+- Removed files: `compare-view.js`, `location.js`, `plan-route.js`, `service-panel.js` and `trip-plan.js` in `src/js`, and the tests of the old plan. Older notes below still name them.
 
-## 26 Dec 2026: location only, new service order, clearer window and new pictures
-- The barangay list is gone. "Use my location" is the only way to say where you are, on the main page and in the list of one service. Someone who blocks location gets no distances or best match, but still sees every place.
-- Services: "View all services" is first, then General Consultation, Medicine Refill, Lab Tests, Medical Certificate and Child Vaccination. The rest open behind it. The order is in `src/js/patientView.js` (`MAIN_SERVICES`, `EXTRA_SERVICES`).
-- The window of a place has one card per topic: time and line, address, what to bring, booking, other links. The phone number and Directions stay at the bottom (`src/js/facility-details.js`).
-- New pictures for the services in `src/js/service-art.js`. Green leads, and orange is only a small detail.
-- Phones only share a location on `https` or `localhost`.
-- New Bisaya and Filipino wording is a draft. See `TRANSLATIONS-TO-CHECK.md`.
+## 27 Dec 2026: no more barangay picker
+- OroCare is also for people from outside Cagayan de Oro, so nobody has to choose a barangay. The "Where are you?" section, its map and the barangay lists are gone.
+- Sharing a location is optional. The website asks for it only on the directions map and in "In a rush". Without it, the lists still show how busy each place is.
+- "Set my travel time" is gone from the main page. Google Maps shows the travel time.
+- The "Live status is not available" message shows once on the main page, under the services.
 
-## 26 Dec 2026: simpler details of a place
-- The Call button now shows the phone number itself, next to Directions. Only the first number of a place shows. The others stay in `src/data/facilities.js` (`morePhones`).
-- The address and "Emergency room open 24/7" are above these buttons.
-- "Contact and location" became "Booking": how to book, and the links to the doctors, the website and Facebook.
-- "Where are you?" is gone from this window. The main page still asks it.
-- Where to edit: `src/js/facility-details.js`.
-
-## 26 Dec 2026: "Use my location" shows where you are
-- After it finds you, a card shows the name of your barangay, how accurate that is, and a small map with you in the middle and the health facilities around you.
-- When the phone or computer is not sure, the card says "near", or "rough area" when it can be off by more than 5 km. Computers are often less exact than phones.
-- The map is drawn in the browser. The location goes to Google only when someone taps "See it on Google Maps".
-- Where to edit: the card and its words in `src/js/my-location.js`, the borders in `src/data/barangay-shapes.js`.
+## 26 Dec 2026: find your barangay on a map (removed on 27 Dec 2026)
+- "Where are you?" now opens a full screen with a map, a search box and a list of 111 places: all 80 barangays, 24 places in Uptown, and 7 bordering towns and cities, Iligan among them.
+- The lists in the service window, the details window and "Plan my visit" have the same places, in the same groups.
+- The map loads only when someone opens it, so the page itself stays light.
+- Distances are estimates. Mountain roads may be longer than they look.
+- Uptown is not an official barangay. We drew its outline ourselves.
+- Where to edit: the places in `src/data/barangays.js`, the map shapes in `src/data/barangay-shapes.js`, the words in `src/js/place-text.js`, the screen itself in `src/js/place-picker.js`.
 
 ## 26 Dec 2026: moving map in the hero
 - Computers and tablets: the map fills the whole hero. The camera goes low from pin to pin, rises to the view from above, and repeats (`src/js/city-map.js`).
 - Phones: a shorter hero made for slow phones. The map is drawn once and stays still. The pins take turns floating up, 3.5 seconds each, and the bar under the map shows how busy that place is. Tap the bar to open the place.
 - The bar shows the service that is chosen, or General Consultation when none is chosen. A place without that service shows its first one.
 - Both stop when the page covers them, and both have a pause button.
-- On a slow computer or a very wide screen, the map lowers its own detail (less sharp, then no grid lines) and skips ahead, so it does not turn into slow motion.
-- If a computer is set to "reduce motion", the map starts still, with a play button to start it. Before, it was still and had no button.
 
 ## 25 Dec 2026: new look and new patient page
 - New brand: Spring mint, pine green and orange, with Outfit for headings. The colors are in `tailwind.config.js`, the shared button and card styles in `src/css/styles.css`.
@@ -189,3 +187,33 @@ Nothing on the site loads these. They were left in place.
 - "Other places with ..." lists every facility with the same service. "All services at ..." opens the full details, where each service can be tapped too.
 - In the list of places for a service, tapping a place now opens that service there, instead of the full details.
 - Looking at a service this way does not change the service chosen on the page.
+
+## 26 Dec 2026: planning rules for "Plan my visit" (phase 1)
+
+- One set of rules plans a trip with up to four stops: check-up, lab test, medicine and medical certificate (`src/js/plan-route.js`). It picks the places and the order, and says what has to wait for another day.
+- It follows the Multi-Stop Care Route guide. The guide's 10 examples and extra checks are in `server/plan-route.test.js`.
+- It uses the site's own names: `consultation`, `lab`, `refill` and `medcert`, and `unavailable` instead of "cancelled".
+- Added to the guide: a "finished" message when every stop is done, and a reason code for each stop that moves.
+- A place with no opening hours or cutoff is left out of the plan. If the trip home is not known, the last ride answer is "not known".
+- **Still needed:** real opening hours, and which places give free medicine under the PhilHealth benefit.
+- Gemini is not used for patients. Google's terms do not allow it in apps that people under 18 are likely to use.
+
+## 26 Dec 2026: "Plan my visit" screens (phase 2)
+
+- A "Plan my visit" button under the services opens three screens: what you need, a few questions, then the plan (`src/js/plan-view.js`, words in `src/js/plan-text.js`).
+- The plan shows each stop in order, with the place, when to arrive, the cutoff, today's status, what to bring and a Call button. Stops that do not fit go under "Another day" with the reason.
+- Every yes or no question has to be answered. The site never fills one in for the patient.
+- **Opening times are sample data:** every facility has `opens: "8:00 AM"` in `src/data/facilities.js`. Replace each one with the real time.
+- Travel times are the site's own estimates by car. Costs always say "Not known. Call to ask."
+- With the PhilHealth free check-up benefit, medicine always goes to "Another day", because the site does not know who gives it for free.
+- Answers stay in the open page only. They are never saved, sent or put in the web address. The privacy notice now says a barangay is also used to plan a visit.
+- Directions, print and last ride home are phase 4.
+- `src/js/trip-plan.js` gives the rules their facts. Its tests are in `server/trip-plan.test.js`.
+
+## 26 Dec 2026: "Plan my visit" follows changes (phase 3)
+
+- When staff change a planned stop (cancelled, not confirmed or a new cutoff), the site plans the stops that are left again by itself. Other phones and tabs see it within about 30 seconds.
+- "Your plan changed" says what staff changed and what that did to the plan. The stops it is about are marked "Changed".
+- Each stop has a "Done" button. It asks nothing. The stop is kept, and the rest is planned from that place at the current time. "Not done yet" takes it back.
+- New messages: "All done", and "No more stops today" when the rest has to wait for another day.
+- Tested with a real Staff Desk change. **For a demo:** the beta has staff accounts only for JRBGH and Carmen, and JRBGH's sample lab cutoff (10:00 AM) is before the demo clock starts. On the Staff Desk, first set that cutoff to 2:00 PM, make the plan, then cancel the lab. `npm run reset-samples -- --all` in `backend` puts the sample data back.

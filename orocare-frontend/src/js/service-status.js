@@ -2,7 +2,7 @@
 // cutoff and "updated" time. Nothing here is made up: what the backend did not say stays unknown.
 import { CROWD_LEVELS, LEVEL_EXPIRY } from "./crowd-level.js";
 import { formatTime, parseTime } from "./cutoff.js";
-import { timeAgo } from "./time-ago.js";
+import { timeAgoShort } from "./time-ago.js";
 
 export { CROWD_LEVELS };
 export const STAFF_LEVEL_EXPIRY = LEVEL_EXPIRY;
@@ -70,11 +70,11 @@ export function updatedAt({ todayAt, crowdAt }) {
     return Math.max(todayAt ?? 0, crowdAt ?? 0) || null;
 }
 
-// "8 minutes ago", or null when there is no time to show
+// "8m ago", or null when there is no time to show
 export function updatedText(status, lang) {
     const at = updatedAt(status);
     if (at === null) return null;
-    return timeAgo(Math.max(0, Math.floor((realNow() - at) / 60000)), lang);
+    return timeAgoShort(Math.max(0, Math.floor((realNow() - at) / 60000)), lang);
 }
 
 // "2:00 pm" -> "2:00 PM". Returns null for anything that is not a clock time.
