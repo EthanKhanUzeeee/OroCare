@@ -36,9 +36,6 @@ const state = {
     showAll: false, // true after "Show all places"
     comparing: false, // true while choosing places to compare
     picks: [], // up to 2 facilities to compare
-    travelMins: null, // null = the person has not said how long their trip is
-    travelOther: false, // true when they chose to type the minutes
-    travelCustom: "", // what is typed in the custom minutes box
     origin: null, // where the trip starts: the phone's location. Never saved.
     comparison: null, // set while the compare screen is open
     live: "loading", // see liveNotice in patientView.js
@@ -160,10 +157,6 @@ function renderPatient() {
         state.service = service;
         },
         onOpenService: () => servicePanel.open(),
-        onChangeTravel(mins, customText) {
-        state.travelMins = mins;
-        state.travelCustom = customText;
-        },
         onOpenCompare: openCompare,
         // Everything open is refreshed, because a location can arrive while a panel is open
         onOrigin(origin) {

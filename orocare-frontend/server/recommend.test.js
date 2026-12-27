@@ -1,7 +1,7 @@
 // Run with: npm test. Needs no internet.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { distanceKm, estimateMinutes, locate } from "../src/js/geo.js";
+import { distanceKm, locate } from "../src/js/geo.js";
 import { recommend, referFrom } from "../src/js/recommend.js";
 import { embedUrl, googleMapsUrl } from "../src/js/route-map.js";
 import { STAFF_LEVEL_EXPIRY } from "../src/js/service-status.js";
@@ -22,8 +22,6 @@ const ids = (facilities, { service = "dental", now = TEN_AM, limit } = {}) =>
 test("distance and driving time", () => {
     assert.equal(distanceKm(HERE, HERE), 0);
     assert.ok(Math.abs(distanceKm(HERE, kmNorth(5)) - 5) < 0.01);
-    assert.equal(estimateMinutes(0), 1);
-    assert.equal(estimateMinutes(10), 42);
 });
 
 test("nearest first, 3 at most", () => {
@@ -31,7 +29,7 @@ test("nearest first, 3 at most", () => {
     assert.deepEqual(ids(all), ["a", "b", "c"]);
     assert.deepEqual(ids(all, { limit: 1 }), ["a"]);
     const [first] = recommend(all, "dental", HERE, TEN_AM, offers);
-    assert.deepEqual([first.status.crowd, first.status.cutoff, first.minutes], ["Not Busy", "4:00 PM", 4]);
+    assert.deepEqual([first.status.crowd, first.status.cutoff], ["Not Busy", "4:00 PM"]);
 });
 
 test("leaves out places that do not suit", () => {
@@ -58,23 +56,20 @@ test("Busy counts as 2 km farther", () => {
     assert.deepEqual(ids([place("busy", 1, { crowd: "Busy" }), place("free", 3.1)]), ["busy", "free"]);
 });
 
-test("leaves out a place the patient would reach at or after the cutoff", () => {
-    const far = [place("far", 10)]; // 42 minutes
-    assert.deepEqual(ids(far, { now: 960 - 43 }), ["far"]);
-    assert.deepEqual(ids(far, { now: 960 - 42 }), []);
+test("leaves out a place once its walk-ins have ended", () => {
+    const far = [place("far", 10)];
+    assert.deepEqual(ids(far, { now: 959 }), ["far"]);
+    assert.deepEqual(ids(far, { now: 960 }), []);
 });
 
 test("try another place: 2 at most, near this facility or the patient's start", () => {
     const here = place("here", 0, { crowd: "Very Busy" });
     const all = [here, place("d", 4), place("a", 1), place("c", 3), place("full", 0.5, { crowd: "Very Busy" })];
     const refer = (options, list = all) =>
-        referFrom(here, list, "dental", { origin: null, travelMins: null, nowMins: TEN_AM, offers, ...options }).map(({ facility }) => facility.id);
+        referFrom(here, list, "dental", { origin: null, nowMins: TEN_AM, offers, ...options }).map(({ facility }) => facility.id);
     assert.deepEqual(refer({}), ["a", "c"]);
     assert.deepEqual(refer({ origin: kmNorth(5) }), ["d", "c"]);
     assert.deepEqual(refer({ nowMins: 960 }), []);
-    // The trip the patient gave must fit the cutoff
-    assert.deepEqual(refer({ travelMins: 300, nowMins: 700 }), []);
-    assert.deepEqual(refer({ travelMins: 20 }), ["a", "c"]);
     assert.deepEqual(refer({}, [here]), []);
 });
 
@@ -87,6 +82,6 @@ test("Google Maps links", () => {
     const text = "A%20%26%20B%2C%20Carmen%2C%20Cagayan%20de%20Oro%2C%20Philippines";
     assert.equal(embedUrl(f, HERE), `https://www.google.com/maps?saddr=8.48,124.64&daddr=${text}&dirflg=d&output=embed`);
     assert.equal(embedUrl(f, null), `https://www.google.com/maps?q=${text}&output=embed`);
-    assert.equal(googleMapsUrl(f, HERE), `https://www.google.com/maps/dir/?api=1&origin=8.48,124.64&destination=${text}&destination_place_id=XYZ&travelmode=driving`);
-    assert.equal(googleMapsUrl({ ...f, placeId: undefined }, null), `https://www.google.com/maps/dir/?api=1&destination=${text}&travelmode=driving`);
+    assert.equal(googleMapsUrl(f, HERE), `https://www.google.com/maps/dir/?api=1&origin=8.48,124.64&destination=${text}&destination_place_id=XYZ`);
+    assert.equal(googleMapsUrl({ ...f, placeId: undefined }, null), `https://www.google.com/maps/dir/?api=1&destination=${text}`);
 });

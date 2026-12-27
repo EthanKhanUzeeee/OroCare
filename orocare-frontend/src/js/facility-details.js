@@ -2,12 +2,12 @@
 // With a service it shows only that service here. Without one it shows the whole facility.
 // Most important first, in short groups with a heading each, because people scan headings before they read.
 import { nowMinutes } from "./clock.js";
-import { checkTrip, formatTime, leaveBy } from "./cutoff.js";
+import { checkTrip } from "./cutoff.js";
 import { escapeHtml } from "./escape-html.js";
 import { finderText } from "./finder-text.js";
 import { formatKm, hasPoint } from "./geo.js";
 import { bringFor, callTarget, chevron, isClosed, liveNotice, offeredServices, offers, resolveBookingLink, serviceLabel, stateTag, whereLine } from "./patientView.js";
-import { referFrom, tripMinutes } from "./recommend.js";
+import { referFrom } from "./recommend.js";
 import { serviceArt } from "./service-art.js";
 import { doctorToday, updatedAt, updatedText } from "./service-status.js";
 
@@ -17,7 +17,6 @@ const TEXT = {
     en: {
         close: "Close", isPublic: "Public", fees: "Private, fees apply",
         cutoff: "Walk-in cutoff", closed: "Closed today", confirmCall: "Call to confirm",
-        leaveHint: "“Leave by” gets you there about 15 minutes before the walk-in cutoff.",
         noDoctor: "No doctor today", doctorUnknown: "Doctor not confirmed today, call to ask",
         call: "Call", callOther: "Call",
         elsewhere: "Try another place", see: "See this place", fromYou: (km) => `about ${km} km from you`, fromPlace: (km, place) => `about ${km} km from ${place}`,
@@ -31,7 +30,6 @@ const TEXT = {
     bis: {
         close: "Isira", isPublic: "Publiko", fees: "Pribado, adunay bayad",
         cutoff: "Cutoff sa walk-in", closed: "Sirado na", confirmCall: "Tawag aron masiguro",
-        leaveHint: "Ang “Lakaw sa dili pa ang” magpaabot nimo mga 15 ka minuto sa wala pa ang cutoff sa walk-in.",
         noDoctor: "Walay doktor karon", doctorUnknown: "Wala pa makumpirma ang doktor karon, tawag aron mangutana",
         call: "Tawag", callOther: "Tawag sa",
         elsewhere: "Sulayi ang laing lugar", see: "Tan-awa kini nga lugar", fromYou: (km) => `mga ${km} km gikan nimo`, fromPlace: (km, place) => `mga ${km} km gikan sa ${place}`,
@@ -45,7 +43,6 @@ const TEXT = {
     fil: {
         close: "Isara", isPublic: "Pampubliko", fees: "Pribado, may bayad",
         cutoff: "Cutoff ng walk-in", closed: "Sarado na", confirmCall: "Tumawag para makasiguro",
-        leaveHint: "Sa “Umalis bago ang”, darating ka mga 15 minuto bago ang cutoff ng walk-in.",
         noDoctor: "Walang doktor ngayon", doctorUnknown: "Hindi pa kumpirmado ang doktor ngayon, tumawag para magtanong",
         call: "Tawagan", callOther: "Tawagan ang",
         elsewhere: "Subukan ang ibang lugar", see: "Tingnan ang lugar na ito", fromYou: (km) => `mga ${km} km mula sa iyo`, fromPlace: (km, place) => `mga ${km} km mula sa ${place}`,
@@ -105,25 +102,14 @@ function headerHtml({ f, state, isOneService, t }) {
 const bigTime = (label, time, color = "text-ink") =>
     `<p><span class="block text-stone-700">${label}</span> <b class="block font-serif text-4xl font-semibold leading-tight tabular-nums ${color}">${time}</b></p>`;
 
-// The time that matters most: when to leave, or else the cutoff. Same rules as timeBox in patientView.js.
+// The time that matters most: when walk-ins end. Same rules as timeBox in patientView.js.
 function keyTime({ f, state, chosen, x, t }) {
     if (chosen.today === "unavailable") return "";
-    const trip = tripMinutes(f, state);
-    const { status, cutoff } = checkTrip(chosen.cutoff, trip, nowMinutes());
+    const { status } = checkTrip(chosen.cutoff, null, nowMinutes());
     const time = escapeHtml(chosen.cutoff);
     if (status === "unknown") return `<p class="text-lg font-semibold">${x.ask}</p>`;
     if (status === "closed") return bigTime(x.ended, time, "text-[#B3261E]");
-    if (status === "late") return bigTime(x.miss, time, "text-[#B3261E]");
-    if (status === "open") return bigTime(x.walkIn, time);
-
-    const leave = leaveBy(cutoff, trip, nowMinutes());
-    const color = status === "soon" ? "text-[#8F5200]" : "text-ink";
-    const main = leave === null
-        ? `<p class="font-serif text-4xl font-semibold leading-tight ${color}">${x.leaveNow}</p>`
-        : bigTime(x.leaveBy, formatTime(leave), color);
-    return `
-        <div>${main}<p class="mt-1 font-semibold">${t.cutoff} ${time}</p></div>
-        ${leave === null ? "" : `<p class="text-stone-600">${t.leaveHint}</p>`}`;
+    return bigTime(x.walkIn, time);
 }
 
 // "Not confirmed" only helps someone who can still go
@@ -209,7 +195,7 @@ function otherPlacesHtml(view) {
     if (!hasAnswer(state) || !chosen) return "";
     if (!isClosedNow && chosen.today !== "unavailable" && chosen.crowd !== "Very Busy") return "";
     const places = referFrom(f, facilities, state.service, {
-        origin: state.origin, travelMins: state.travelMins, nowMins: nowMinutes(), offers,
+        origin: state.origin, nowMins: nowMinutes(), offers,
     });
     if (!places.length) return "";
     return `

@@ -18,15 +18,6 @@ export function formatTime(minutes) {
     return `${hour % 12 || 12}:${String(ofDay % 60).padStart(2, "0")} ${hour < 12 ? "AM" : "PM"}`;
 }
 
-const EARLY_MINUTES = 15;
-
-// The latest time to leave and still arrive about 15 minutes before the cutoff, rounded down to 5 minutes.
-// Returns null when that time has already come: leave now.
-export function leaveBy(cutoff, tripMinutes, nowMinutes) {
-    const time = Math.floor((cutoff - tripMinutes - EARLY_MINUTES) / 5) * 5;
-    return time <= nowMinutes ? null : time;
-}
-
 // Typed trip length -> whole minutes from 1 to 300, or null when nothing usable was typed
 export function parseTripMinutes(text) {
     const value = Math.round(Number(text));

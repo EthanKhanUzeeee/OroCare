@@ -1,11 +1,11 @@
 import { DEMO_CLOCK, nowMinutes } from "./clock.js";
-import { checkTrip, formatTime, leaveBy, MAX_TRIP_MINUTES, parseTripMinutes } from "./cutoff.js";
+import { checkTrip, formatTime } from "./cutoff.js";
 import { escapeHtml } from "./escape-html.js";
 import { finderText } from "./finder-text.js";
 import { distanceKm, formatKm, hasPoint } from "./geo.js";
 import { bindLocation, buildLocation, refreshLocation } from "./nearby-section.js";
 import { matchPhrase } from "./phrase-search.js";
-import { orderPlaces, recommend, tripMinutes } from "./recommend.js";
+import { orderPlaces, recommend } from "./recommend.js";
 import { serviceArt } from "./service-art.js";
 import { doctorToday, manilaDate, manilaTime, realNow, serviceStatus, updatedAt, updatedText } from "./service-status.js";
 
@@ -55,7 +55,7 @@ const SERVICE_CATEGORIES = [
 const TRANSLATIONS = {
     en: {
         headline: "Check before you go.",
-        subtitle: "See which clinics and hospitals in Cagayan de Oro are open, how busy they are, and when to leave.",
+        subtitle: "See which clinics and hospitals in Cagayan de Oro are open, how busy they are, and when walk-ins end.",
         searchPlaceholder: "Hospital or symptom",
         searchBtn: "Search",
         filterNotBusy: "Not Busy",
@@ -72,7 +72,7 @@ const TRANSLATIONS = {
     },
     bis: {
         headline: "Susiha una ka molakaw.",
-        subtitle: "Tan-awa kung asa nga klinika ug ospital sa Cagayan de Oro ang bukas, unsa ka busy, ug kanus-a molakaw.",
+        subtitle: "Tan-awa kung asa nga klinika ug ospital sa Cagayan de Oro ang bukas, unsa ka busy, ug kanus-a mahuman ang walk-in.",
         searchPlaceholder: "Ospital o gibati",
         searchBtn: "Pangita",
         filterNotBusy: "Dili busy",
@@ -89,7 +89,7 @@ const TRANSLATIONS = {
     },
     fil: {
         headline: "Alamin bago umalis.",
-        subtitle: "Tingnan kung aling klinika at ospital sa Cagayan de Oro ang bukas, gaano ka-busy, at kung kailan aalis.",
+        subtitle: "Tingnan kung aling klinika at ospital sa Cagayan de Oro ang bukas, gaano ka-busy, at kung kailan matatapos ang walk-in.",
         searchPlaceholder: "Ospital o sintomas",
         searchBtn: "Hanapin",
         filterNotBusy: "Hindi busy",
@@ -309,12 +309,11 @@ export function stateTag(row, lang) {
     return `<span class="crowd ${level ?? "crowd-0"}">${level ? '<i aria-hidden="true"><span></span><span></span><span></span></i>' : ""}<span>${escapeHtml(crowdLabel(row.crowd, lang))}</span></span>`;
 }
 
-// "Public · 3.3 km · about 10 min". Before the person says where they are, the area instead of the distance.
+// "Public · about 3.3 km". Before the person says where they are, the area instead of the distance.
 export function whereLine(f, state, t = TRANSLATIONS[state.lang] || TRANSLATIONS.en, c = CARD_TEXT[state.lang] || CARD_TEXT.en) {
     const x = finderText(state.lang);
-    const trip = tripMinutes(f, state);
-    const km = hasPoint(state.origin) && hasPoint(f) ? `${formatKm(distanceKm(state.origin, f))} km` : f.barangay;
-    return [f.type === "Private" ? c.fees : t.filterPublic, km, trip === null ? "" : x.minAway(trip)]
+    const km = hasPoint(state.origin) && hasPoint(f) ? x.kmAway(formatKm(distanceKm(state.origin, f))) : f.barangay;
+    return [f.type === "Private" ? c.fees : t.filterPublic, km]
         .filter(Boolean).map((part) => `<span class="inline-block">${escapeHtml(part)}</span>`).join(" · ");
 }
 
@@ -399,19 +398,15 @@ function busyGrid(f, state) {
         <ul class="busy-grid">${rows.map((row) => busyTile(f, row, isChosen(row), state.lang)).join("")}</ul>`;
 }
 
-// The time that matters most for the chosen service: when to leave, or else its cutoff
+// The time that matters most for the chosen service: when walk-ins end
 export function timeBox(f, chosen, state) {
     if (!chosen || chosen.today === "unavailable" || !hasAnswer(state)) return "";
     const x = finderText(state.lang);
-    const trip = tripMinutes(f, state);
-    const { status, cutoff } = checkTrip(chosen.cutoff, trip, nowMinutes());
+    const { status } = checkTrip(chosen.cutoff, null, nowMinutes());
     const time = escapeHtml(chosen.cutoff);
     if (status === "unknown") return `<span class="font-semibold">${x.ask}</span>`;
     if (status === "closed") return `<span>${x.ended}</span><b class="is-bad">${time}</b>`;
-    if (status === "late") return `<span>${x.miss}</span><b class="is-bad">${time}</b>`;
-    if (status === "open") return `<span>${x.walkIn}</span><b>${time}</b>`;
-    const leave = leaveBy(cutoff, trip, nowMinutes());
-    return `${leave === null ? "" : `<span>${x.leaveBy}</span>`}<b class="${status === "soon" ? "is-tight" : ""}">${leave === null ? x.leaveNow : formatTime(leave)}</b><span>${x.cutoff} ${time}</span>`;
+    return `<span>${x.walkIn}</span><b>${time}</b>`;
 }
 
 // Takes a list that is already filtered (see filterFacilities).
@@ -429,7 +424,7 @@ function buildFacilityRows(list, state, t) {
     return list.map((f) => buildCard(f, best?.facility === f ? best : null, state, t)).join("");
 }
 
-export const bestMatch = (list, state) => recommend(list, state.service, state.origin, nowMinutes(), offers, 1, state.travelMins)[0] || null;
+export const bestMatch = (list, state) => recommend(list, state.service, state.origin, nowMinutes(), offers, 1)[0] || null;
 
 // Only what helps to choose a place. Everything else is in the details panel (facility-details.js).
 function buildCard(f, best, state, t) {
@@ -569,38 +564,7 @@ export function downloadSummary(f, state) {
     setTimeout(() => URL.revokeObjectURL(url), 10000); // Some phones start the download a moment later
 }
 
-// Travel time words. Bisaya and Filipino are drafts for a native speaker to check.
-const BAR_TEXT = {
-    en: { custom: "Other travel time", min: "min" },
-    bis: { custom: "Ubang oras sa biyahe", min: "min" },
-    fil: { custom: "Ibang oras ng biyahe", min: "min" },
-};
-
-const TRAVEL_PRESETS = [20, 45, 75];
-
 const clockText = (state) => (DEMO_CLOCK ? `${finderText(state.lang).clock} ${formatTime(nowMinutes())}.` : "");
-
-function buildTravel(state) {
-    const b = BAR_TEXT[state.lang] || BAR_TEXT.en;
-    const x = finderText(state.lang);
-    const isOther = state.travelOther;
-    return `
-        <details id="travel" ${state.travelMins !== null || isOther ? "open" : ""}>
-            <summary class="inline-flex min-h-[44px] cursor-pointer items-center font-semibold text-pine underline underline-offset-4 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-pine">${x.setTravel}</summary>
-            <div class="mt-1 flex max-w-sm gap-2">
-                <select id="travel-time" aria-label="${x.travel}" class="field min-w-0 flex-1">
-                    <option value="">${x.estimate}</option>
-                    ${TRAVEL_PRESETS.map((mins) => `<option value="${mins}" ${!isOther && state.travelMins === mins ? "selected" : ""}>${mins} ${x.minutes}</option>`).join("")}
-                    <option value="other" ${isOther ? "selected" : ""}>${x.other}</option>
-                </select>
-                <label id="travel-custom-box" class="${isOther ? "" : "hidden"} field !w-28 flex items-center gap-1 focus-within:ring-2 focus-within:ring-pine">
-                    <span class="sr-only">${b.custom}</span>
-                    <input id="travel-custom" type="number" inputmode="numeric" min="1" max="${MAX_TRIP_MINUTES}" step="1" placeholder="60" value="${escapeHtml(state.travelCustom)}" class="w-full min-w-0 bg-transparent text-right placeholder:text-stone-500 focus:outline-none" />
-                    <span>${b.min}</span>
-                </label>
-            </div>
-        </details>`;
-}
 
 export const offers = (f, service) => offeredServices(f, service).length > 0;
 
@@ -756,7 +720,6 @@ export function renderPatientView(container, facilities, state, callbacks) {
                 <div class="mt-8">
                     ${place.controls}
                     ${place.message}
-                    ${buildTravel(state)}
                 </div>
                 <div id="answer" role="status" class="mt-5"></div>
                 <p class="mt-4 text-sm text-stone-600">${place.notes}</p>
@@ -971,27 +934,6 @@ export function renderPatientView(container, facilities, state, callbacks) {
             typeChips.forEach((other) => other.setAttribute("aria-pressed", String(other.dataset.type === state.type)));
             updateListOnly();
         });
-    });
-
-    const travelSelect = $("#travel-time");
-    const customInput = $("#travel-custom");
-    // Update in place so focus, the text being typed and any open details all stay
-    const setTravel = (mins, customText) => {
-        callbacks.onChangeTravel(mins, customText);
-        refreshTimes();
-    };
-    travelSelect.addEventListener("change", () => {
-        state.travelOther = travelSelect.value === "other";
-        $("#travel-custom-box").classList.toggle("hidden", !state.travelOther);
-        customInput.value = "";
-        setTravel(state.travelOther ? null : parseTripMinutes(travelSelect.value), "");
-        if (state.travelOther) customInput.focus();
-    });
-    customInput.addEventListener("input", () => setTravel(parseTripMinutes(customInput.value), customInput.value));
-    // Once typing is finished, show the number actually used (1 to 300)
-    customInput.addEventListener("change", () => {
-        customInput.value = parseTripMinutes(customInput.value) ?? "";
-        setTravel(parseTripMinutes(customInput.value), customInput.value);
     });
 
     bindLocation(container, state, callbacks.onOrigin);

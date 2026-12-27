@@ -2,6 +2,13 @@
 
 Run it with the backend: `npm run beta` in `backend`. Steps are in `../README.md`. `npm run dev` alone also opens the site, but it says that live status is not available.
 
+## 27 Dec 2026: no guessed travel times
+- OroCare no longer guesses how long a trip takes, because it cannot know the traffic or the ride. "Set my travel time", "Leave by" and "about 10 min" are gone. The notes on these under older dates no longer apply.
+- Cards and the service window now show the distance ("about 3.7 km") and when walk-ins end ("Walk in before 4:00 PM"). The distance is approximate: a straight line plus 40% for roads.
+- The best match only needs walk-ins to be open still. It no longer checks if the person can arrive in time.
+- Directions opens Google Maps without choosing driving, so people pick their own way to travel there.
+- Compare still lets people type their own travel minutes. They now start empty.
+
 ## 26 Dec 2026: location only, new service order, clearer window and new pictures
 - The barangay list is gone. "Use my location" is the only way to say where you are, on the main page and in the list of one service. Someone who blocks location gets no distances or best match, but still sees every place.
 - Services: "View all services" is first, then General Consultation, Medicine Refill, Lab Tests, Medical Certificate and Child Vaccination. The rest open behind it. The order is in `src/js/patientView.js` (`MAIN_SERVICES`, `EXTRA_SERVICES`).

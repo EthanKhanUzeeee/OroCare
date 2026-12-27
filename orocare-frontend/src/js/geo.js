@@ -2,7 +2,6 @@
 
 const EARTH_KM = 6371;
 const ROAD_FACTOR = 1.4; // Roads are longer than a straight line
-const CITY_SPEED_KMH = 20;
 const WAIT_MS = 10000;
 
 const rad = (degrees) => (degrees * Math.PI) / 180;
@@ -15,11 +14,6 @@ export function distanceKm(a, b) {
     const dLng = rad(b.lng - a.lng);
     const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
     return 2 * EARTH_KM * Math.asin(Math.min(1, Math.sqrt(h)));
-}
-
-// Rough driving time from a straight-line distance. Never less than 1 minute.
-export function estimateMinutes(km) {
-    return Math.max(1, Math.round((km * ROAD_FACTOR * 60) / CITY_SPEED_KMH));
 }
 
 // Straight-line km -> estimated road km as text, like "3.3". Never shows "0.0".

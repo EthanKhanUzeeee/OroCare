@@ -1,4 +1,4 @@
-// The pop-up for one service: every facility that has it, how busy each one is and when to leave.
+// The pop-up for one service: every facility that has it, how busy each one is and when walk-ins end.
 // A full screen on phones, a window on larger screens, like the details panel it opens.
 import { nowMinutes } from "./clock.js";
 import { escapeHtml } from "./escape-html.js";
@@ -7,7 +7,7 @@ import { finderText } from "./finder-text.js";
 import { hasPoint } from "./geo.js";
 import { isLocating, locationWords } from "./nearby-section.js";
 import { bestMatch, hasAnswer, isClosed, liveNotice, offeredServices, offers, serviceLabel, stateTag, timeBox, whereLine } from "./patientView.js";
-import { groupOf, orderPlaces, tripMinutes } from "./recommend.js";
+import { groupOf, orderPlaces } from "./recommend.js";
 import { serviceArt } from "./service-art.js";
 import { doctorToday, serviceStatus } from "./service-status.js";
 
@@ -16,17 +16,17 @@ import { doctorToday, serviceStatus } from "./service-status.js";
 const TEXT = {
     en: {
         close: "Close", noDoctor: "No doctor today",
-        hint: "Share your location to see distance and when to leave.",
+        hint: "Share your location to see how far each place is.",
         canGo: "Can go now", callFirst: "Call first", closed: "Too late or not available",
     },
     bis: {
         close: "Isira", noDoctor: "Walay doktor karon",
-        hint: "Ipaambit ang imong lokasyon aron makita ang gilay-on ug kanus-a molakaw.",
+        hint: "Ipaambit ang imong lokasyon aron makita kung unsa kalayo ang matag lugar.",
         canGo: "Pwede nang adtoan karon", callFirst: "Tawag una", closed: "Ulahi na o walay serbisyo",
     },
     fil: {
         close: "Isara", noDoctor: "Walang doktor ngayon",
-        hint: "Ibahagi ang iyong lokasyon para makita ang layo at kung kailan aalis.",
+        hint: "Ibahagi ang iyong lokasyon para makita kung gaano kalayo ang bawat lugar.",
         canGo: "Pwede nang puntahan ngayon", callFirst: "Tumawag muna", closed: "Huli na o walang serbisyo",
     },
 };
@@ -118,7 +118,7 @@ function listHtml(view) {
     if (!hasAnswer(state)) return list.length ? rowsHtml(list, view) : "";
     const groups = [[], [], []];
     for (const f of list) {
-        const group = groupOf(f, serviceStatus(f, state.service), tripMinutes(f, state), nowMinutes());
+        const group = groupOf(f, serviceStatus(f, state.service), nowMinutes());
         groups[Math.min(group, 2)].push(f); // Closed and not available share the last group
     }
     return [t.canGo, t.callFirst, t.closed].map((title, i) => groupHtml(title, groups[i], view)).join("");

@@ -2,7 +2,6 @@ import { DEMO_CLOCK, nowMinutes, todayText } from "./clock.js";
 import { checkTrip, formatTime, MAX_TRIP_MINUTES, parseTripMinutes } from "./cutoff.js";
 import { escapeHtml } from "./escape-html.js";
 import { LIVE_NOTICE_CLASS, liveNotice, offeredServices, serviceLabel, sharedService, showNotice, stateTag } from "./patientView.js";
-import { tripMinutes } from "./recommend.js";
 import { doctorToday, updatedText } from "./service-status.js";
 
 const COLUMN_LETTERS = ["A", "B"];
@@ -96,14 +95,11 @@ const STATUS_LOOK = {
 
 const facilitiesOffering = (facilities, service) => facilities.filter((f) => offeredServices(f, service).length > 0);
 
-// What the screen starts with: the two facilities in state.picks, and the trip to each if it is known. The caller keeps this object, so language and tab changes do not lose it.
+// What the screen starts with: the two facilities in state.picks, with the trip left for the person to type. The caller keeps this object, so language and tab changes do not lose it.
 export function createComparison(facilities, state) {
     return {
         service: sharedService(facilities, state),
-        cards: state.picks.map((facilityId) => {
-            const minutes = tripMinutes(facilities.find((f) => f.id === facilityId), state);
-            return { facilityId, minutes: String(minutes ?? "") };
-        }),
+        cards: state.picks.map((facilityId) => ({ facilityId, minutes: "" })),
     };
 }
 

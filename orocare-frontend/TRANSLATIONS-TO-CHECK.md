@@ -19,7 +19,7 @@ Code file: `src/js/patientView.js`
 | English | Filipino | Bisaya |
 |---|---|---|
 | Check before you go. | Alamin bago umalis. | Susiha una ka molakaw. |
-| See which clinics and hospitals in Cagayan de Oro are open, how busy they are, and when to leave. | Tingnan kung aling klinika at ospital sa Cagayan de Oro ang bukas, gaano ka-busy, at kung kailan aalis. | Tan-awa kung asa nga klinika ug ospital sa Cagayan de Oro ang bukas, unsa ka busy, ug kanus-a molakaw. |
+| See which clinics and hospitals in Cagayan de Oro are open, how busy they are, and when walk-ins end. | Tingnan kung aling klinika at ospital sa Cagayan de Oro ang bukas, gaano ka-busy, at kung kailan matatapos ang walk-in. | Tan-awa kung asa nga klinika ug ospital sa Cagayan de Oro ang bukas, unsa ka busy, ug kanus-a mahuman ang walk-in. |
 | Hospital, area or symptom | Ospital, barangay o sintomas | Ospital, barangay o gibati |
 | Search | Hanapin | Pangita |
 | Not Busy | Hindi busy | Dili busy |
@@ -137,12 +137,10 @@ Code file: `src/js/finder-text.js`. `{a}` and `{b}` are numbers, services or pla
 |---|---|---|
 | What do you need today? | Ano ang kailangan mo ngayon? | Unsa ang kinahanglan nimo karon? |
 | Where are you? | Nasaan ka? | Asa ka karon? |
-| Travel time | Oras ng biyahe | Oras sa biyahe |
 | Estimate for me | Tantiyahin para sa akin | Banabanaa para nako |
 | Other | Iba pa | Uban |
 | minutes | minuto | minutos |
 | See {a} places | Tingnan ang {a} lugar | Tan-awa ang {a} ka lugar |
-| “Leave by” gets you there about 15 minutes before the walk-in cutoff. | Sa “Umalis bago ang”, darating ka mga 15 minuto bago ang cutoff ng walk-in. | Ang “Lakaw sa dili pa ang” magpaabot nimo mga 15 ka minuto sa wala pa ang cutoff sa walk-in. |
 | Demo time: | Demo na oras: | Demo nga oras: |
 | All places | Lahat ng lugar | Tanang lugar |
 | {a} in Cagayan de Oro | {a} sa Cagayan de Oro | {a} sa Cagayan de Oro |
@@ -150,14 +148,12 @@ Code file: `src/js/finder-text.js`. `{a}` and `{b}` are numbers, services or pla
 | {a} near you | {a} malapit sa iyo | {a} duol nimo |
 | Nearest and least busy first. | Una ang pinakamalapit at hindi gaanong busy. | Una ang pinakaduol ug dili kaayo busy. |
 | Nearest first. | Una ang pinakamalapit. | Una ang pinakaduol. |
-| Choose a service and use your location to see the best match and when to leave. | Piliin ang serbisyo at gamitin ang iyong lokasyon para makita ang pinakaangkop na lugar at kung kailan aalis. | Pilia ang serbisyo ug gamita ang imong lokasyon aron makita ang labing angay nga lugar ug kanus-a molakaw. |
+| Choose a service and use your location to see the best match. | Piliin ang serbisyo at gamitin ang iyong lokasyon para makita ang pinakaangkop na lugar. | Pilia ang serbisyo ug gamita ang imong lokasyon aron makita ang labing angay nga lugar. |
 | Best match. | Pinakaangkop. | Labing angay. |
 | Not busy, and you would arrive before the cutoff. | Hindi busy, at aabot ka bago ang cutoff. | Dili busy, ug makaabot ka sa wala pa ang cutoff. |
 | Busy, but close, and you would arrive before the cutoff. | Busy, pero malapit, at aabot ka bago ang cutoff. | Busy, apan duol, ug makaabot ka sa wala pa ang cutoff. |
 | about {a} min | mga {a} min | mga {a} min |
 | {a} of {b} services not busy now | {a} sa {b} serbisyo ang hindi busy ngayon | {a} sa {b} ka serbisyo ang dili busy karon |
-| Leave by | Umalis bago ang | Lakaw sa dili pa ang |
-| Leave now | Umalis na | Lakaw na |
 | Cutoff | Cutoff | Cutoff |
 | Walk in before | Pumunta bago ang | Adto sa wala pa ang |
 | Walk-ins ended | Tapos na ang walk-in | Nahuman na ang walk-in |
@@ -170,7 +166,6 @@ Code file: `src/js/finder-text.js`. `{a}` and `{b}` are numbers, services or pla
 | 2 places selected | 2 lugar ang napili | 2 ka lugar ang napili |
 | Clear | Alisin | Tangtanga |
 | These two places have no service in common. | Walang parehong serbisyo ang dalawang lugar na ito. | Walay parehas nga serbisyo kining duha ka lugar. |
-| Other travel time | Ibang oras ng biyahe | Ubang oras sa biyahe |
 
 ## Facility cards
 
@@ -190,7 +185,6 @@ Code file: `src/js/patientView.js`
 | Line and walk-in cutoff | Pila at cutoff ng walk-in | Linya ug cutoff sa walk-in |
 | Closed today | Sarado na | Sirado na |
 | Too late to arrive | Hindi na aabot | Dili na maabtan |
-| Leave now | Umalis na | Lakaw na |
 | Call to confirm | Tumawag para makasiguro | Tawag aron masiguro |
 
 ## Try another place
@@ -335,7 +329,8 @@ Code file: `src/js/time-ago.js`
 | Google map to (name) | Google map papunta sa (name) | Google map padulong sa (name) |
 | Loading the map... | Kinukuha ang mapa... | Gikuha ang mapa... |
 | Map not showing? Tap Start in Google Maps. | Hindi lumalabas ang mapa? Pindutin ang Simulan sa Google Maps. | Wala mogawas ang mapa? Pinduta ang Sugdi sa Google Maps. |
-| Estimate: about (number) km, around (name or minutes) min by car | Tantiya: mga (number) km, mga (name or minutes) min kung sasakyan | Banabana: mga (number) km, mga (name or minutes) min kung mag-sakyanan |
+| About (number) km away | Mga (number) km ang layo | Mga (number) km ang gilay-on |
+| about (number) km | mga (number) km | mga (number) km |
 | Share your location to see the way there. | Ibahagi ang iyong lokasyon para makita ang daan. | Ipaambit ang imong lokasyon aron makita ang dalan. |
 | Use my location | Gamitin ang lokasyon ko | Gamita ang akong lokasyon |
 | My location | Lokasyon ko | Akong lokasyon |
@@ -543,7 +538,6 @@ These replace older wording above for the same places on the site.
 | Cancel | Kanselahin | Kanselahon |
 | 9 places | 9 lugar | 9 ka lugar |
 | Show all 9 places | Ipakita lahat ng 9 lugar | Ipakita ang tanang 9 ka lugar |
-| Set my travel time | Ilagay ang oras ng biyahe | Ibutang ang oras sa biyahe |
 | In an emergency, call 911. OroCare does not save your location. | Kung emergency, tumawag sa 911. Hindi sine-save ng OroCare ang iyong lokasyon. | Kung emergency, tawag sa 911. Dili i-save sa OroCare ang imong lokasyon. |
 | All services today | Lahat ng serbisyo ngayong araw | Tanang serbisyo karong adlawa |
 | Booking | Pag-book | Pag-book |
@@ -590,4 +584,4 @@ These replace older wording above for the same places on the site.
 
 | English | Filipino | Bisaya |
 |---|---|---|
-| Share your location to see distance and when to leave. | Ibahagi ang iyong lokasyon para makita ang layo at kung kailan aalis. | Ipaambit ang imong lokasyon aron makita ang gilay-on ug kanus-a molakaw. |
+| Share your location to see how far each place is. | Ibahagi ang iyong lokasyon para makita kung gaano kalayo ang bawat lugar. | Ipaambit ang imong lokasyon aron makita kung unsa kalayo ang matag lugar. |

@@ -1,6 +1,6 @@
 // The screen that shows the way to one facility, using Google's own map.
 import { escapeHtml } from "./escape-html.js";
-import { distanceKm, estimateMinutes, formatKm, hasPoint, locate } from "./geo.js";
+import { distanceKm, formatKm, hasPoint, locate } from "./geo.js";
 
 const RING = "focus:outline-none focus-visible:ring-2 focus-visible:ring-pine focus-visible:ring-offset-2";
 const MAIN_BUTTON = `flex w-full min-h-[48px] items-center justify-center px-4 py-2 rounded-lg bg-pine hover:bg-pine-dark aria-disabled:opacity-60 text-white text-base font-semibold text-center transition-colors ${RING}`;
@@ -11,7 +11,7 @@ const MAP_TEXT = {
     en: {
         title: (name) => `Way to ${name}`, close: "Close", map: (name) => `Google map to ${name}`,
         loadingMap: "Loading the map...", hint: "Map not showing? Tap Start in Google Maps.",
-        summary: (km, min) => `Estimate: about ${km} km, around ${min} min by car`,
+        summary: (km) => `About ${km} km away`,
         noOrigin: "Share your location to see the way there.", useLocation: "Use my location", here: "My location",
         locating: "Finding your location...",
         denied: "Location is turned off for this site. You can still tap Start in Google Maps.",
@@ -21,7 +21,7 @@ const MAP_TEXT = {
     bis: {
         title: (name) => `Dalan padulong sa ${name}`, close: "Isira", map: (name) => `Google map padulong sa ${name}`,
         loadingMap: "Gikuha ang mapa...", hint: "Wala mogawas ang mapa? Pinduta ang Sugdi sa Google Maps.",
-        summary: (km, min) => `Banabana: mga ${km} km, mga ${min} min kung mag-sakyanan`,
+        summary: (km) => `Mga ${km} km ang gilay-on`,
         noOrigin: "Ipaambit ang imong lokasyon aron makita ang dalan.", useLocation: "Gamita ang akong lokasyon", here: "Akong lokasyon",
         locating: "Gipangita ang imong lokasyon...",
         denied: "Wala gitugotan ang lokasyon para ani nga site. Pwede gihapon nimo pinduton ang Sugdi sa Google Maps.",
@@ -31,7 +31,7 @@ const MAP_TEXT = {
     fil: {
         title: (name) => `Daan papunta sa ${name}`, close: "Isara", map: (name) => `Google map papunta sa ${name}`,
         loadingMap: "Kinukuha ang mapa...", hint: "Hindi lumalabas ang mapa? Pindutin ang Simulan sa Google Maps.",
-        summary: (km, min) => `Tantiya: mga ${km} km, mga ${min} min kung sasakyan`,
+        summary: (km) => `Mga ${km} km ang layo`,
         noOrigin: "Ibahagi ang iyong lokasyon para makita ang daan.", useLocation: "Gamitin ang lokasyon ko", here: "Lokasyon ko",
         locating: "Hinahanap ang iyong lokasyon...",
         denied: "Hindi pinayagan ang lokasyon para sa site na ito. Pwede mo pa ring pindutin ang Simulan sa Google Maps.",
@@ -60,11 +60,11 @@ export function embedUrl(facility, origin) {
         : `https://www.google.com/maps?q=${place}&output=embed`;
 }
 
-// The address of the "Start in Google Maps" button
+// The address of the "Start in Google Maps" button. No way of travel is set, so people pick their own there.
 export function googleMapsUrl(facility, origin) {
     const from = hasPoint(origin) ? `&origin=${pointText(origin)}` : "";
     const id = facility.placeId ? `&destination_place_id=${encodeURIComponent(facility.placeId)}` : "";
-    return `https://www.google.com/maps/dir/?api=1${from}&destination=${placeText(facility)}${id}&travelmode=driving`;
+    return `https://www.google.com/maps/dir/?api=1${from}&destination=${placeText(facility)}${id}`;
 }
 
 // dialogElement is an empty <dialog>. getOrigin() gives state.origin. onOrigin(origin) saves a new one.
@@ -112,7 +112,7 @@ export function createRouteMap(dialogElement, { getLang, getOrigin, onOrigin }) 
         let message = x[phase];
         if (phase === "ready") {
             const km = hasPoint(f) ? distanceKm(origin, f) : null;
-            message = km === null ? "" : x.summary(formatKm(km), estimateMinutes(km));
+            message = km === null ? "" : x.summary(formatKm(km));
         }
         part("message").textContent = message;
 
