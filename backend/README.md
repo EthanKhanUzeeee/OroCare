@@ -27,7 +27,6 @@ npm run beta
 - You do not need to install Postgres. The `embedded-postgres` package brings it.
 - Press `Ctrl+C` to stop all three. Use it instead of closing the window.
 - "Port is already in use" means the beta is already running in another window. Close that one first.
-- The Staff Desk opens without a password: choose any facility. Only `npm run beta` allows this. `npm start` and `npm run api` always ask for an account.
 - Beta logins are in `src/beta-accounts.js`: a manager and a staff member for JRBGH and for Carmen.
 
 ## Your data
@@ -64,7 +63,6 @@ npm test
 | `GET /api/health` | Everyone | Says if the database answers |
 | `GET /api/status` | Everyone | The status of all nine facilities |
 | `POST /api/login`, `POST /api/logout`, `GET /api/me` | Everyone | Sign in, sign out, who am I |
-| `POST /api/open-desk` | `npm run beta` only | Opens the Staff Desk without a password |
 | `POST /api/password` | Signed in | Change your own password |
 | `GET /api/desk` | That facility's staff | Everything on the Staff Desk |
 | `PUT /api/desk/service` | That facility's staff | Save one service |

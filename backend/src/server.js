@@ -1,7 +1,6 @@
 // The web API: checks each request, finds the right action and turns errors into short messages.
 import { createServer } from "node:http";
 import { createAuth, requireMember, SESSION_SECONDS } from "./auth.js";
-import { OPEN_DESK } from "./beta-accounts.js";
 import { createCutoffClock } from "./cutoff-clock.js";
 import { asUser } from "./db.js";
 import { confirmAll, readDesk, readServiceRows, saveDetails, saveService } from "./desk.js";
@@ -56,9 +55,8 @@ async function readJson(req) {
     }
 }
 
-// openDesk: anyone may open any facility's desk without a password. Only for "npm run beta", never online.
 // demoClock: see cutoff-clock.js. website: answers everything outside /api/, when hosted. fetchImpl and now are replaced only by the tests.
-export function createApi({ pool, geminiKey, allowedOrigins = [], demoClock, website, openDesk = false, fetchImpl, now = () => new Date() }) {
+export function createApi({ pool, geminiKey, allowedOrigins = [], demoClock, website, fetchImpl, now = () => new Date() }) {
     const auth = createAuth({ pool, now });
     const handoff = createHandoff({
         apiKey: geminiKey, now, fetchImpl, cutoffClock: createCutoffClock({ now, demo: demoClock }),
@@ -74,8 +72,6 @@ export function createApi({ pool, geminiKey, allowedOrigins = [], demoClock, web
     const asStaff = (action) =>
         signedIn((request) => asUser(pool, request.userId, (client) => action(client, request)));
 
-    // shared tells the website that this is the picker's person, not someone's own account
-    const withShared = (user) => (openDesk && user?.email === OPEN_DESK.email ? { ...user, shared: true } : user);
     const facilityInUrl = (url) => check.facility(url.searchParams.get("facility"));
     const { facility, version, active } = check;
 
@@ -105,17 +101,7 @@ export function createApi({ pool, geminiKey, allowedOrigins = [], demoClock, web
                 return { ok: true };
             },
         },
-        "/api/me": { GET: async ({ token }) => ({ user: withShared(await auth.me(token)), ...(openDesk && { openDesk }) }) },
-        ...(openDesk && {
-            "/api/open-desk": {
-                POST: async ({ req, res, input }) => {
-                    check.readFields(input, {});
-                    const { token, user } = await auth.loginWithoutPassword(OPEN_DESK.email);
-                    res.setHeader("Set-Cookie", sessionCookie(req, token, SESSION_SECONDS));
-                    return { user: withShared(user) };
-                },
-            },
-        }),
+        "/api/me": { GET: async ({ token }) => ({ user: await auth.me(token) }) },
         "/api/password": {
             POST: signedIn(async ({ userId, token, input }) => {
                 const fields = check.readFields(input, { current: check.anyText, next: check.newPassword });

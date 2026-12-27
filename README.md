@@ -42,9 +42,7 @@ npm run beta
 
 Open http://localhost:5188. Press `Ctrl+C` in PowerShell to stop everything. Your data is kept.
 
-To try the Staff Desk, open it and choose a facility. The beta on your own computer needs no password.
-
-To try a manager, choose **Sign in with an account instead**. The beta accounts are listed in `backend/src/beta-accounts.js`. They are pretend accounts, so never use them on a real site.
+To try the Staff Desk, sign in with a beta account. They are listed in `backend/src/beta-accounts.js`. They are pretend accounts, so never use them on a real site.
 
 ## Put it online
 

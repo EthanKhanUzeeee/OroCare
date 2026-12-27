@@ -36,7 +36,7 @@ The branches use different service names, so both can be online together. They c
 ## Good to know
 
 - A free Render site sleeps after 15 minutes without visitors. The next visit can take about a minute, so open it shortly before a demo.
-- Sample statuses get fresh times every 15 minutes and at each start. What staff saved stays.
+- Sample statuses get fresh times each hour and at each start. What staff saved stays.
 - A push to the branch puts the new version online by itself.
 
 To turn everything staff saved online back into sample data, open PowerShell in `backend`:
