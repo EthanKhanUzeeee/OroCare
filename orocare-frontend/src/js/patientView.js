@@ -262,9 +262,9 @@ const CARD_TEXT = {
 
 // Bisaya and Filipino are drafts for a native speaker to check.
 const BOOKING_TEXT = {
-    en: { noNumber: "No confirmed number.", callOther: "Call", checked: "Contact details checked 23 Dec 2026. Call to confirm." },
-    bis: { noNumber: "Walay kumpirmadong numero.", callOther: "Tawag sa", checked: "Gisusi ang mga detalye sa kontak niadtong 23 Dis 2026. Tawag aron masiguro." },
-    fil: { noNumber: "Walang kumpirmadong numero.", callOther: "Tawagan ang", checked: "Sinuri ang mga detalye ng contact noong 23 Dis 2026. Tumawag para makasiguro." },
+    en: { noNumber: "No confirmed number.", callOther: "Call", answers: (name) => `Calls go to the ${name}.`, checked: "Contact details checked 23 Dec 2026. Call to confirm." },
+    bis: { noNumber: "Walay kumpirmadong numero.", callOther: "Tawag sa", answers: (name) => `Ang tawag moadto sa ${name}.`, checked: "Gisusi ang mga detalye sa kontak niadtong 23 Dis 2026. Tawag aron masiguro." },
+    fil: { noNumber: "Walang kumpirmadong numero.", callOther: "Tawagan ang", answers: (name) => `Ang tawag ay mapupunta sa ${name}.`, checked: "Sinuri ang mga detalye ng contact noong 23 Dis 2026. Tumawag para makasiguro." },
 };
 
 // Picks the one website button for a card: the page for the chosen service, else the doctor list, else the home page
@@ -433,7 +433,6 @@ function buildCard(f, best, state, t) {
     const b = BOOKING_TEXT[state.lang] || BOOKING_TEXT.en;
     const chosen = state.service === "all" ? null : offeredServices(f, state.service)[0];
     const target = callTarget(f);
-    const isPicked = state.picks.includes(f.id);
     const action = (word) => `aria-label="${escapeHtml(`${word}: ${f.name}`)}"`;
 
     return `
@@ -446,6 +445,10 @@ function buildCard(f, best, state, t) {
                         <h3 id="facility-${f.id}" class="place-name">${f.name}</h3>
                         <p data-live class="mt-1 text-[15px] text-stone-600">${whereLine(f, state, t, c)}</p>
                         <div data-live class="mt-1 font-semibold text-[#B3261E] empty:hidden">${doctorToday(f) === false ? c.noDoctor : ""}</div>
+                        <label class="place-pick">
+                            <input type="checkbox" data-pick="${f.id}" ${action(x.compare)} class="h-5 w-5 accent-pine" ${state.picks.includes(f.id) ? "checked" : ""} />
+                            <span>${x.compare}</span>
+                        </label>
                     </div>
                     <div data-live class="place-time">${timeBox(f, chosen, state)}</div>
                 </div>
@@ -453,14 +456,11 @@ function buildCard(f, best, state, t) {
                 <div data-live class="mt-5 empty:hidden">${busyGrid(f, state)}</div>
 
                 <div class="place-acts">
-                    ${target ? `<a href="tel:${target.tel}" aria-label="${escapeHtml(`${c.call}: ${target.name || f.name}, ${target.phone}`)}" class="btn btn-call ${target.name ? "is-long" : ""}">${target.name ? `${b.callOther} ${target.name}` : c.call}</a>` : ""}
+                    ${target ? `<a href="tel:${target.tel}" aria-label="${escapeHtml(`${c.call}: ${target.name || f.name}, ${target.phone}`)}" class="btn btn-call">${c.call}</a>` : ""}
                     <button type="button" data-directions="${f.id}" ${action(x.directions)} class="btn">${x.directions}</button>
                     <button type="button" data-details="${f.id}" ${action(x.details)} aria-haspopup="dialog" class="btn">${x.details}</button>
                 </div>
-                <label class="place-pick">
-                    <input type="checkbox" data-pick="${f.id}" ${action(x.compare)} class="w-5 h-5 accent-pine" ${isPicked ? "checked" : ""} ${!isPicked && state.picks.length >= 2 ? "disabled" : ""} />
-                    <span>${x.compareThis}</span>
-                </label>
+                ${target?.name ? `<p class="mt-2 text-sm text-stone-600">${b.answers(target.name)}</p>` : ""}
             </div>
         </article>`;
 }
@@ -575,19 +575,29 @@ export function sharedService(facilities, state) {
     return [state.service, ...SERVICES].find((key) => key !== "all" && pair.every((f) => offers(f, key))) ?? null;
 }
 
-function compareBar(facilities, state) {
-    if (!state.comparing) return "";
+// The two places picked so far. An empty space says what to do next. note replaces the button when there is a problem.
+function compareBar(facilities, state, note = "") {
+    if (!state.picks.length) return "";
     const x = finderText(state.lang);
+    const isFull = state.picks.length === 2;
     const isReady = sharedService(facilities, state) !== null;
-    let words = [x.pickTwo, x.pickOne][state.picks.length];
-    if (!words) words = isReady ? x.picked : x.noShared;
+    const problem = note || (isFull && !isReady ? x.noShared : "");
+    const slot = (id) => {
+        const f = facilities.find((place) => place.id === id);
+        return `<button type="button" data-unpick="${id}" aria-label="${escapeHtml(`${x.remove}: ${f.name}`)}" class="tray-slot"><span class="line-clamp-2">${escapeHtml(f.name)}</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" class="h-4 w-4 shrink-0"><path d="M6 6l12 12M18 6 6 18" /></svg></button>`;
+    };
     return `
-        <div class="wrap flex items-center justify-between gap-3">
-            <p role="status">${words}</p>
-            <div class="flex shrink-0 gap-2">
-                <button type="button" id="btn-compare-clear" class="btn-quiet text-white hover:bg-white/15 focus-visible:ring-white focus-visible:ring-offset-0">${x.cancel}</button>
-                ${isReady ? `<button type="button" id="btn-compare" class="btn btn-main focus-visible:ring-white focus-visible:ring-offset-0">${x.compare}</button>` : ""}
+        <div class="wrap tray">
+            <div class="tray-slots">
+                ${state.picks.map(slot).join("")}
+                ${isFull ? "" : `<p class="tray-slot is-empty">${x.pickOne}</p>`}
             </div>
+            ${problem ? `<p class="font-semibold">${problem}</p>` : ""}
+            ${isFull ? `
+            <div class="tray-acts">
+                <button type="button" id="btn-compare-clear" class="btn min-h-[48px] border-white/60 bg-transparent text-white hover:bg-white/15 focus-visible:ring-white focus-visible:ring-offset-0">${x.clearAll}</button>
+                ${isReady ? `<button type="button" id="btn-compare" class="btn btn-main min-h-[48px] focus-visible:ring-white focus-visible:ring-offset-0">${x.compare}</button>` : ""}
+            </div>` : ""}
         </div>`;
 }
 
@@ -736,7 +746,6 @@ export function renderPatientView(container, facilities, state, callbacks) {
                     ${chip("data-calm", state.calmOnly, t.filterNotBusy)}
                     ${chip('data-type="Public"', state.type === "Public", t.filterPublic)}
                     ${chip('data-type="Private"', state.type === "Private", t.filterPrivate)}
-                    <button type="button" id="btn-comparing" aria-pressed="${state.comparing}" class="btn-text sm:ml-auto">${x.comparePlaces}</button>
                 </div>
 
                 <p id="live-notice" role="status" class="${LIVE_NOTICE_CLASS}">${liveNotice(state)}</p>
@@ -746,6 +755,7 @@ export function renderPatientView(container, facilities, state, callbacks) {
             </section>
         </div></div>
         <div id="compare-bar" class="print:hidden fixed inset-x-0 bottom-0 z-30 bg-[#0C2A22] py-3 text-white empty:hidden">${compareBar(facilities, state)}</div>
+        <p id="compare-said" role="status" class="sr-only"></p>
     `;
 
     const $ = (selector) => container.querySelector(selector);
@@ -939,34 +949,34 @@ export function renderPatientView(container, facilities, state, callbacks) {
     bindLocation(container, state, callbacks.onOrigin);
 
     const compareEl = $("#compare-bar");
-    function updateCompare() {
-        compareEl.innerHTML = compareBar(facilities, state);
-        listEl.classList.toggle("is-comparing", state.comparing);
-        $("#btn-comparing").setAttribute("aria-pressed", String(state.comparing));
+    function updateCompare(note = "") {
+        const html = compareBar(facilities, state, note);
+        compareEl.innerHTML = html;
         listEl.querySelectorAll("[data-pick]").forEach((box) => {
             box.checked = state.picks.includes(box.dataset.pick);
-            box.disabled = !box.checked && state.picks.length >= 2;
         });
+        const isFull = state.picks.length === 2;
+        const problem = note || (isFull && sharedService(facilities, state) === null ? x.noShared : "");
+        setText("#compare-said", problem || ["", x.pickOne, x.picked][state.picks.length]);
     }
     compareEl.addEventListener("click", (e) => {
         if (e.target.closest("#btn-compare")) return callbacks.onOpenCompare();
-        if (!e.target.closest("#btn-compare-clear")) return;
-        setComparing(false);
-        $("#btn-comparing").focus({ preventScroll: true }); // The bar is gone
-    });
-    const setComparing = (isOn) => {
-        state.comparing = isOn;
-        if (!isOn) state.picks = [];
+        const isClear = Boolean(e.target.closest("#btn-compare-clear"));
+        const id = isClear ? state.picks[0] : e.target.closest("[data-unpick]")?.dataset.unpick;
+        if (!id) return;
+        state.picks = isClear ? [] : state.picks.filter((other) => other !== id);
         updateCompare();
-    };
-    $("#btn-comparing").addEventListener("click", () => setComparing(!state.comparing));
+        // The button that was pressed is gone
+        (compareEl.querySelector("[data-unpick]") || listEl.querySelector(`[data-pick="${id}"]`))?.focus({ preventScroll: true });
+    });
     updateCompare();
 
     // On the list itself, because the cards inside it are redrawn while typing or changing service
     listEl.addEventListener("change", (e) => {
         const id = e.target.dataset.pick;
         if (!id) return;
-        state.picks = e.target.checked ? [...state.picks, id].slice(0, 2) : state.picks.filter((other) => other !== id);
+        if (e.target.checked && state.picks.length === 2) return updateCompare(x.onlyTwo); // Unticks it again and says why
+        state.picks = e.target.checked ? [...state.picks, id] : state.picks.filter((other) => other !== id);
         updateCompare();
     });
     listEl.addEventListener("click", (e) => {

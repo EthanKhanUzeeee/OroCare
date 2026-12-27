@@ -2,7 +2,6 @@
 // Pure functions: "now" is passed in as minutes since midnight.
 
 export const TIGHT_MINUTES = 30;
-export const MAX_TRIP_MINUTES = 300;
 
 // "4:00 PM" -> 960. Returns null for anything that is not a clock time.
 export function parseTime(text) {
@@ -16,13 +15,6 @@ export function formatTime(minutes) {
     const ofDay = minutes % 1440;
     const hour = Math.floor(ofDay / 60);
     return `${hour % 12 || 12}:${String(ofDay % 60).padStart(2, "0")} ${hour < 12 ? "AM" : "PM"}`;
-}
-
-// Typed trip length -> whole minutes from 1 to 300, or null when nothing usable was typed
-export function parseTripMinutes(text) {
-    const value = Math.round(Number(text));
-    if (String(text).trim() === "" || !Number.isFinite(value) || value < 1) return null;
-    return Math.min(MAX_TRIP_MINUTES, value);
 }
 
 // status:

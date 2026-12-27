@@ -162,8 +162,6 @@ Code file: `src/js/finder-text.js`. `{a}` and `{b}` are numbers, services or pla
 | Directions | Direksyon | Direksyon |
 | Hide details | Itago ang detalye | Tagoa ang detalye |
 | Compare | Ikumpara | Itandi |
-| Pick one more place to compare | Pumili ng isa pang lugar na ikukumpara | Pagpili og usa pa ka lugar nga itandi |
-| 2 places selected | 2 lugar ang napili | 2 ka lugar ang napili |
 | Clear | Alisin | Tangtanga |
 | These two places have no service in common. | Walang parehong serbisyo ang dalawang lugar na ito. | Walay parehas nga serbisyo kining duha ka lugar. |
 
@@ -240,7 +238,7 @@ Code file: `src/js/patientView.js`
 | opens in a new tab | magbubukas sa bagong tab | moabli sa bag-ong tab |
 | Contact details checked 23 Dec 2026. Call to confirm. | Sinuri ang mga detalye ng contact noong 23 Dis 2026. Tumawag para makasiguro. | Gisusi ang mga detalye sa kontak niadtong 23 Dis 2026. Tawag aron masiguro. |
 
-## Compare trips
+## Compare places (new wording, 27 Dec 2026)
 
 Code file: `src/js/compare-view.js`
 
@@ -248,48 +246,42 @@ Code file: `src/js/compare-view.js`
 |---|---|---|
 | Back to results | Bumalik sa mga resulta | Balik sa mga resulta |
 | Demo | Demo | Demo |
-| Leaving now? Enter your own time to each registration desk, including the wait for a ride, transfers and walking. | Aalis na? Ilagay ang sarili mong oras papunta sa bawat registration desk, kasama ang paghihintay ng sasakyan, paglipat ng sakay, at paglalakad. | Molakaw na? Ibutang ang imong oras padulong sa matag registration desk, apil ang paghulat og sakyanan, pagbalhin og sakay, ug paglakaw. |
-| Simulation only. Times are examples. No place is reserved. Do not use for care decisions. | Simulation lang ito. Halimbawa lang ang mga oras. Walang nakareserbang puwesto. Huwag gamitin sa mga desisyon sa pagpapagamot. | Simulation lang kini. Mga pananglitan lang ang oras. Walay gireserba nga lugar. Ayaw gamita sa mga desisyon sa pagpatambal. |
+| Sample data. Nothing is reserved. Not for care decisions. | Halimbawa lang ito. Walang nakareserba. Hindi para sa mga desisyon sa pagpapagamot. | Pananglitan lang kini. Walay gireserba. Dili para sa mga desisyon sa pagpatambal. |
+| Comparing for | Pinaghahambing para sa | Gitandi para sa |
+| Change | Palitan | Usba |
+| Walk-ins | Walk-in | Walk-in |
+| Before | Bago ang | Sa wala pa ang |
+| How busy now | Gaano ka-busy ngayon | Unsa ka busy karon |
+| Distance | Layo | Gilay-on |
+| Type | Uri | Matang |
+| Public | Pampubliko | Publiko |
+| Private, fees apply | Pribado, may bayad | Pribado, adunay bayad |
+| Use your location to see this | Gamitin ang lokasyon mo para makita | Gamita ang imong lokasyon aron makita |
+| Go or call | Pumunta o tumawag | Adto o tawag |
+| Directions | Direksyon | Direksyon |
+| Calls go to the (name). | Ang tawag ay mapupunta sa (name). | Ang tawag moadto sa (name). |
 | Facility | Pasilidad | Pasilidad |
-| Minutes to this desk | Minuto papunta sa desk | Minuto padulong sa desk |
-| min | min | min |
-| Health center | Health center | Health center |
-| City health office | City health office | City health office |
-| Public hospital | Pampublikong ospital | Publikong ospital |
-| Private hospital | Pribadong ospital | Pribadong ospital |
-| Your arrival | Iyong pagdating | Imong pag-abot |
-| tomorrow | bukas | ugma |
-| Register before | Magparehistro bago ang | Magparehistro sa wala pa ang |
-| How long is your trip? | Gaano katagal ang biyahe mo? | Unsa kadugay imong biyahe? |
-| Include transfers. | Isama ang mga paglipat ng sakay. | Iapil ang mga pagbalhin og sakay. |
-| You should make it | Aabot ka | Makaabot ra ka |
-| 8 min before the cutoff. | 8 min bago ang cutoff. | 8 min sa wala pa ang cutoff. |
-| Cutting it close | Gahol sa oras | Hapit na ang cutoff |
-| Only 8 min to spare. Call first. | 8 min na lang ang palugit. Tumawag muna. | 8 min na lang ang sobra. Tawag usa. |
-| You may miss the cutoff | Baka hindi ka umabot sa cutoff | Basin dili ka makaabot sa cutoff |
-| You would arrive right at the cutoff. Call first. | Darating ka sa mismong cutoff. Tumawag muna. | Moabot ka sa mismong cutoff. Tawag usa. |
-| You would arrive 8 min late. Call first. | Mahuhuli ka nang 8 min. Tumawag muna. | Moabot ka nga ulahi og 8 min. Tawag usa. |
+| Doctor today | Doktor ngayon | Doktor karon |
+| Call | Tawagan | Tawag |
 | Walk-ins closed for today | Sarado na ang walk-in ngayong araw | Sirado na ang walk-in karong adlawa |
-| Call to ask about tomorrow. | Tumawag para magtanong tungkol sa bukas. | Tawag aron mangutana bahin sa ugma. |
 | Not available today | Walang serbisyo ngayon | Walay serbisyo karon |
-| Call to ask about another day. | Tumawag para magtanong tungkol sa ibang araw. | Tawag aron mangutana bahin sa laing adlaw. |
 | Call to confirm the cutoff | Tumawag para makasiguro sa cutoff | Tawag aron masiguro ang cutoff |
-| Service ends | Tapos ng serbisyo | Mahuman ang serbisyo |
 | Updated | Na-update | Gi-update |
-| Today | Ngayong araw | Karong adlawa |
-| Line | Pila | Linya |
-| Doctor in today | May doktor ngayon | Naay doktor karon |
-| Not confirmed, call to ask | Hindi pa kumpirmado, tumawag para magtanong | Wala pa makumpirma, tawag aron mangutana |
 | Yes | Oo | Oo |
 | No | Wala | Wala |
-| Recheck by | Suriin muli bago ang | Susiha pag-usab sa dili pa |
-| Call to confirm | Tumawag para makasiguro | Tawag aron masiguro |
+| Not confirmed | Hindi pa kumpirmado | Wala pa makumpirma |
 | No confirmed number | Walang kumpirmadong numero | Walay kumpirmadong numero |
-| Ask the desk | Magtanong sa desk | Pangutana sa desk |
-| “Are you still accepting walk-ins for this service when I arrive? What do I need to bring?” | “Tumatanggap pa ba kayo ng walk-in para sa serbisyong ito pagdating ko? Ano ang kailangan kong dalhin?” | “Modawat pa ba mo og walk-in para ani nga serbisyo inig-abot nako? Unsa ang akong dad-on?” |
+| When you call, ask | Kapag tumawag ka, itanong | Kung motawag ka, ipangutana |
+| “Will you still take walk-ins when I arrive? What should I bring?” | “Tumatanggap pa ba kayo ng walk-in pagdating ko? Ano ang kailangan kong dalhin?” | “Modawat pa ba mo og walk-in inig-abot nako? Unsa ang akong dad-on?” |
 | A printout cannot update. Recheck before traveling. | Hindi naa-update ang naka-print. Suriin muli bago bumiyahe. | Dili ma-update ang giprinta. Susiha pag-usab sa dili pa mobiyahe. |
 | Print for family | I-print para sa pamilya | I-print para sa pamilya |
 | Printed | Na-print | Giprinta |
+| Compare | Ikumpara | Itandi |
+| Pick 1 more place | Pumili ng 1 pang lugar | Pili og 1 pa ka lugar |
+| 2 places picked. Press Compare. | 2 lugar ang napili. Pindutin ang Ikumpara. | 2 ka lugar ang napili. Pinduta ang Itandi. |
+| You can compare 2 places. Remove one first. | 2 lugar lang ang maikukumpara. Alisin muna ang isa. | 2 ra ka lugar ang matandi. Kuhaa una ang usa. |
+| Remove | Alisin | Kuhaa |
+| Clear all | Alisin lahat | Kuhaa tanan |
 
 ## Time since an update
 
@@ -532,9 +524,6 @@ These replace older wording above for the same places on the site.
 |---|---|---|
 | Best match for you | Pinakaangkop sa iyo | Labing angay nimo |
 | Details | Detalye | Detalye |
-| Compare places | Paghambingin ang mga lugar | Itandi ang mga lugar |
-| Add to compare | Isama sa paghahambing | Iapil sa pagtandi |
-| Tick 2 places to compare | Pumili ng 2 lugar na ikukumpara | Pagpili og 2 ka lugar nga itandi |
 | Cancel | Kanselahin | Kanselahon |
 | 9 places | 9 lugar | 9 ka lugar |
 | Show all 9 places | Ipakita lahat ng 9 lugar | Ipakita ang tanang 9 ka lugar |
@@ -544,8 +533,6 @@ These replace older wording above for the same places on the site.
 | Oldest update: | Pinakalumang update: | Pinakakaraan nga update: |
 | Enter your minutes to each place, with waiting and walking. | Ilagay ang iyong minuto papunta sa bawat lugar, kasama ang paghihintay at paglalakad. | Ibutang ang imong minuto padulong sa matag lugar, apil ang paghulat ug paglakaw. |
 | Sample data. Nothing is reserved. Not for care decisions. | Halimbawa lang ito. Walang nakareserba. Hindi para sa mga desisyon sa pagpapagamot. | Pananglitan lang kini. Walay gireserba. Dili para sa mga desisyon sa pagpatambal. |
-| Travel minutes | Minuto ng biyahe | Minuto sa biyahe |
-| You arrive | Iyong pagdating | Imong pag-abot |
 | Doctor today | Doktor ngayon | Doktor karon |
 | Not confirmed | Hindi pa kumpirmado | Wala pa makumpirma |
 | “Will you still take walk-ins when I arrive? What should I bring?” | “Tumatanggap pa ba kayo ng walk-in pagdating ko? Ano ang kailangan kong dalhin?” | “Modawat pa ba mo og walk-in inig-abot nako? Unsa ang akong dad-on?” |

@@ -99,11 +99,20 @@ h3 {
     .busy.is-chosen { @apply border-pine; }
     .place-acts { @apply mt-5 grid grid-cols-3 gap-2; }
     .place-acts .btn { @apply px-1.5 text-[15px]; }
-    /* Names another office, so on a phone it needs its own row */
-    .place-acts:has(.is-long) { @apply grid-cols-2; }
-    .place-acts .is-long { @apply col-span-2; }
-    .place-pick { @apply hidden; }
-    .is-comparing .place-pick { @apply mt-3 flex min-h-[44px] cursor-pointer items-center gap-3 font-semibold has-[:disabled]:cursor-default has-[:disabled]:opacity-50; }
+    .place-pick { @apply mt-2 inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-full border-[1.5px] border-stoneborder px-3.5 text-[15px] font-semibold text-pine hover:border-pine has-[:checked]:border-pine has-[:checked]:bg-pine-light has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-pine has-[:focus-visible]:ring-offset-2; }
+
+    /* The bar with the places picked to compare */
+    .tray { @apply grid gap-2.5 sm:flex sm:items-center sm:gap-4; }
+    .tray-slots { @apply grid min-w-0 flex-1 grid-cols-2 gap-2; }
+    .tray-slot { @apply flex min-h-[48px] min-w-0 items-center justify-between gap-2 rounded-xl bg-white/15 px-3 py-1.5 text-left text-[15px] font-semibold leading-tight focus:outline-none focus-visible:ring-2 focus-visible:ring-white; }
+    .tray-acts { @apply grid auto-cols-fr grid-flow-col gap-2 sm:flex sm:shrink-0; }
+    button.tray-slot { @apply hover:bg-white/25; }
+    .tray-slot.is-empty { @apply justify-center border-2 border-dashed border-white/50 bg-transparent text-center; }
+
+    /* Compare screen. The bar with "Back" and the names stay in view under the page header (62px on phones, 68px on wider screens). */
+    .compare-top { @apply sticky top-[62px] sm:top-[68px] z-20 border-b border-stoneborder bg-paper print:hidden; }
+    .compare-names { @apply sticky top-[114px] sm:top-[120px] z-10 rounded-t-2xl border-b border-stoneborder bg-white print:static; }
+    .compare-row { @apply grid grid-cols-2 gap-x-3 gap-y-1 px-3.5 py-3.5 sm:grid-cols-[150px_minmax(0,1fr)_minmax(0,1fr)] sm:gap-x-6 sm:px-6; }
 
     /* Three bars and a word, so the level never depends on color alone */
     .crowd { @apply inline-flex items-center gap-2 font-semibold; }

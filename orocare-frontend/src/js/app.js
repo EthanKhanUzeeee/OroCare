@@ -34,7 +34,6 @@ const state = {
     calmOnly: false,
     type: "all", // or "Public" or "Private"
     showAll: false, // true after "Show all places"
-    comparing: false, // true while choosing places to compare
     picks: [], // up to 2 facilities to compare
     origin: null, // where the trip starts: the phone's location. Never saved.
     comparison: null, // set while the compare screen is open
@@ -124,7 +123,7 @@ function render() {
     updateTabs();
 
     refreshScreen = state.comparison
-        ? renderCompareView(patientSection, facilities, state, closeCompare)
+        ? renderCompareView(patientSection, facilities, state, { onBack: closeCompare, onDirections: openDirections })
         : renderPatient();
 }
 
@@ -141,6 +140,7 @@ function openCompare() {
 }
 
 function closeCompare() {
+    state.picks = state.comparison.cards.map((card) => card.facilityId); // They may have changed a place there
     state.comparison = null;
     render();
     document.getElementById("btn-compare")?.focus({ preventScroll: true });

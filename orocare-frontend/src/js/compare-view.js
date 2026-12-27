@@ -1,7 +1,9 @@
 import { DEMO_CLOCK, nowMinutes, todayText } from "./clock.js";
-import { checkTrip, formatTime, MAX_TRIP_MINUTES, parseTripMinutes } from "./cutoff.js";
+import { checkTrip, formatTime } from "./cutoff.js";
 import { escapeHtml } from "./escape-html.js";
-import { LIVE_NOTICE_CLASS, liveNotice, offeredServices, serviceLabel, sharedService, showNotice, stateTag } from "./patientView.js";
+import { finderText } from "./finder-text.js";
+import { distanceKm, formatKm, hasPoint } from "./geo.js";
+import { callTarget, LIVE_NOTICE_CLASS, liveNotice, offeredServices, serviceLabel, sharedService, showNotice, stateTag } from "./patientView.js";
 import { doctorToday, updatedText } from "./service-status.js";
 
 const COLUMN_LETTERS = ["A", "B"];
@@ -11,62 +13,50 @@ const NOTHING = "—";
 const COMPARE_TEXT = {
     en: {
         back: "Back to results", demo: "Demo",
-        intro: "Enter your minutes to each place, with waiting and walking.",
         warning: "Sample data. Nothing is reserved. Not for care decisions.",
-        facility: "Facility", verdict: "Will you make it?", desk: "Line", minutes: "Travel minutes",
-        arrival: "You arrive", cutoff: "Walk-in cutoff", doctor: "Doctor today", call: "Call",
+        title: "Comparing for", change: "Change", walkIns: "Walk-ins", before: "Before", busy: "How busy now", distance: "Distance", cost: "Type", isPublic: "Public", fees: "Private, fees apply", noDistance: "Use your location to see this", go: "Go or call", directions: "Directions", goesTo: (name) => `Calls go to the ${name}.`,
+        facility: "Facility",
+        doctor: "Doctor today", call: "Call",
         status: {
-            ask: "How long is your trip?",
-            ok: "You should make it",
-            soon: "Cutting it close",
-            late: "You may miss the cutoff",
             closed: "Walk-ins closed for today",
             unavailable: "Not available today",
             unknown: "Call to confirm the cutoff",
         },
-        tomorrow: "tomorrow", reported: "Updated", yes: "Yes", no: "No", doctorUnknown: "Not confirmed",
-        callConfirm: "Call to confirm", noNumber: "No confirmed number",
-        ask: "Ask the desk", question: "“Will you still take walk-ins when I arrive? What should I bring?”",
+        reported: "Updated", yes: "Yes", no: "No", doctorUnknown: "Not confirmed",
+        noNumber: "No confirmed number",
+        ask: "When you call, ask", question: "“Will you still take walk-ins when I arrive? What should I bring?”",
         note: "A printout cannot update. Recheck before traveling.", print: "Print for family", printed: "Printed",
     },
     bis: {
         back: "Balik sa mga resulta", demo: "Demo",
-        intro: "Ibutang ang imong minuto padulong sa matag lugar, apil ang paghulat ug paglakaw.",
         warning: "Pananglitan lang kini. Walay gireserba. Dili para sa mga desisyon sa pagpatambal.",
-        facility: "Pasilidad", verdict: "Makaabot ba ka?", desk: "Linya", minutes: "Minuto sa biyahe",
-        arrival: "Imong pag-abot", cutoff: "Cutoff sa walk-in", doctor: "Doktor karon", call: "Tawag",
+        title: "Gitandi para sa", change: "Usba", walkIns: "Walk-in", before: "Sa wala pa ang", busy: "Unsa ka busy karon", distance: "Gilay-on", cost: "Matang", isPublic: "Publiko", fees: "Pribado, adunay bayad", noDistance: "Gamita ang imong lokasyon aron makita", go: "Adto o tawag", directions: "Direksyon", goesTo: (name) => `Ang tawag moadto sa ${name}.`,
+        facility: "Pasilidad",
+        doctor: "Doktor karon", call: "Tawag",
         status: {
-            ask: "Unsa kadugay imong biyahe?",
-            ok: "Makaabot ra ka",
-            soon: "Hapit na ang cutoff",
-            late: "Basin dili ka makaabot sa cutoff",
             closed: "Sirado na ang walk-in karong adlawa",
             unavailable: "Walay serbisyo karon",
             unknown: "Tawag aron masiguro ang cutoff",
         },
-        tomorrow: "ugma", reported: "Gi-update", yes: "Oo", no: "Wala", doctorUnknown: "Wala pa makumpirma",
-        callConfirm: "Tawag aron masiguro", noNumber: "Walay kumpirmadong numero",
-        ask: "Pangutana sa desk", question: "“Modawat pa ba mo og walk-in inig-abot nako? Unsa ang akong dad-on?”",
+        reported: "Gi-update", yes: "Oo", no: "Wala", doctorUnknown: "Wala pa makumpirma",
+        noNumber: "Walay kumpirmadong numero",
+        ask: "Kung motawag ka, ipangutana", question: "“Modawat pa ba mo og walk-in inig-abot nako? Unsa ang akong dad-on?”",
         note: "Dili ma-update ang giprinta. Susiha pag-usab sa dili pa mobiyahe.", print: "I-print para sa pamilya", printed: "Giprinta",
     },
     fil: {
         back: "Bumalik sa mga resulta", demo: "Demo",
-        intro: "Ilagay ang iyong minuto papunta sa bawat lugar, kasama ang paghihintay at paglalakad.",
         warning: "Halimbawa lang ito. Walang nakareserba. Hindi para sa mga desisyon sa pagpapagamot.",
-        facility: "Pasilidad", verdict: "Aabot ka ba?", desk: "Pila", minutes: "Minuto ng biyahe",
-        arrival: "Iyong pagdating", cutoff: "Cutoff ng walk-in", doctor: "Doktor ngayon", call: "Tawagan",
+        title: "Pinaghahambing para sa", change: "Palitan", walkIns: "Walk-in", before: "Bago ang", busy: "Gaano ka-busy ngayon", distance: "Layo", cost: "Uri", isPublic: "Pampubliko", fees: "Pribado, may bayad", noDistance: "Gamitin ang lokasyon mo para makita", go: "Pumunta o tumawag", directions: "Direksyon", goesTo: (name) => `Ang tawag ay mapupunta sa ${name}.`,
+        facility: "Pasilidad",
+        doctor: "Doktor ngayon", call: "Tawagan",
         status: {
-            ask: "Gaano katagal ang biyahe mo?",
-            ok: "Aabot ka",
-            soon: "Gahol sa oras",
-            late: "Baka hindi ka umabot sa cutoff",
             closed: "Sarado na ang walk-in ngayong araw",
             unavailable: "Walang serbisyo ngayon",
             unknown: "Tumawag para makasiguro sa cutoff",
         },
-        tomorrow: "bukas", reported: "Na-update", yes: "Oo", no: "Wala", doctorUnknown: "Hindi pa kumpirmado",
-        callConfirm: "Tumawag para makasiguro", noNumber: "Walang kumpirmadong numero",
-        ask: "Magtanong sa desk", question: "“Tumatanggap pa ba kayo ng walk-in pagdating ko? Ano ang kailangan kong dalhin?”",
+        reported: "Na-update", yes: "Oo", no: "Wala", doctorUnknown: "Hindi pa kumpirmado",
+        noNumber: "Walang kumpirmadong numero",
+        ask: "Kapag tumawag ka, itanong", question: "“Tumatanggap pa ba kayo ng walk-in pagdating ko? Ano ang kailangan kong dalhin?”",
         note: "Hindi naa-update ang naka-print. Suriin muli bago bumiyahe.", print: "I-print para sa pamilya", printed: "Na-print",
     },
 };
@@ -76,59 +66,32 @@ function icon(paths, sizeClass) {
 }
 
 const ARROW_LEFT = '<path d="M19 12H5M11 6l-6 6 6 6" />';
-const CHEVRON_DOWN = '<path d="M6 9l6 6 6-6" />';
+const PHONE = '<path d="M6 3h3l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z" />';
+const PIN = '<path d="M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z" /><circle cx="12" cy="9" r="2.5" />';
 const PRINTER = '<path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2" /><rect x="7" y="14" width="10" height="7" rx="1" />';
-const INFO = '<circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8v.01" />';
-const CHECK = '<circle cx="12" cy="12" r="9" /><path d="M8 12.5l2.7 2.7L16 9.5" />';
-const CLOCK = '<circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" />';
-const ALERT = '<path d="M12 4 2.5 20h19L12 4z" /><path d="M12 10v4M12 17v.01" />';
-
-const STATUS_LOOK = {
-    ask: [INFO, "bg-paper border-stoneborder text-ink"],
-    unknown: [INFO, "bg-paper border-stoneborder text-ink"],
-    ok: [CHECK, "bg-pine-light border-pine/30 text-pine-dark"],
-    soon: [CLOCK, "bg-oro-light border-[#8F5200]/30 text-[#8F5200]"],
-    unavailable: [ALERT, "bg-[#FDF2F2] border-[#B3261E]/30 text-[#B3261E]"],
-    late: [ALERT, "bg-[#FDF2F2] border-[#B3261E]/30 text-[#B3261E]"],
-    closed: [ALERT, "bg-[#FDF2F2] border-[#B3261E]/30 text-[#B3261E]"],
-};
 
 const facilitiesOffering = (facilities, service) => facilities.filter((f) => offeredServices(f, service).length > 0);
 
-// What the screen starts with: the two facilities in state.picks, with the trip left for the person to type. The caller keeps this object, so language and tab changes do not lose it.
+// What the screen starts with: the two facilities in state.picks. The caller keeps this object, so language and tab changes do not lose it.
 export function createComparison(facilities, state) {
     return {
         service: sharedService(facilities, state),
-        cards: state.picks.map((facilityId) => ({ facilityId, minutes: "" })),
+        cards: state.picks.map((facilityId) => ({ facilityId })),
     };
 }
 
-function verdictHtml(kind, t) {
-    const [paths, look] = STATUS_LOOK[kind];
-    return `
-        <div class="flex flex-1 flex-col gap-1.5 rounded-xl border px-3 py-3 sm:flex-row sm:items-center sm:gap-2.5 ${look}">
-            ${icon(paths, "w-5 h-5")}<span class="text-base font-bold leading-snug">${t.status[kind]}</span>
-        </div>`;
+const isOff = (kind) => kind === "closed" || kind === "unavailable";
+
+// Whether walk-ins are still taken today, and until when
+function walkInsHtml(desk, kind, t) {
+    if (kind !== "open") return `<b class="leading-snug ${isOff(kind) ? "text-[#B3261E]" : ""}">${t.status[kind]}</b>`;
+    return `<span class="text-sm text-stone-600">${t.before}</span><b class="whitespace-nowrap font-serif text-2xl font-semibold leading-tight tabular-nums">${escapeHtml(desk.cutoff)}</b>`;
 }
 
-// The verdict already says "closed" or "not available", so the line is left out then
-function lineHtml(desk, kind, lang, t) {
-    const line = kind === "closed" || kind === "unavailable" ? NOTHING : stateTag(desk, lang);
+// The walk-ins row already says "closed" or "not available", so the level is left out then
+function busyHtml(desk, kind, lang, t) {
     const updated = updatedText(desk, lang);
-    return `<div>${line}</div>${updated ? `<p class="mt-1 text-sm text-stone-600">${t.reported} ${escapeHtml(updated)}</p>` : ""}`;
-}
-
-const timeHtml = (text) => `<span class="whitespace-nowrap text-xl font-bold tabular-nums">${escapeHtml(text)}</span>`;
-
-function arrivalHtml(arrival, t) {
-    if (arrival === null) return NOTHING;
-    return timeHtml(formatTime(arrival)) + (arrival >= 1440 ? `<span class="text-sm font-semibold">${t.tomorrow}</span>` : "");
-}
-
-// An unavailable service shows no cutoff
-function cutoffHtml(desk, cutoff, t) {
-    if (desk.today === "unavailable") return NOTHING;
-    return cutoff === null ? escapeHtml(desk.cutoff ?? t.callConfirm) : timeHtml(desk.cutoff);
+    return `<div>${isOff(kind) ? NOTHING : stateTag(desk, lang)}</div>${updated ? `<p class="mt-1 text-sm text-stone-600">${t.reported} ${escapeHtml(updated)}</p>` : ""}`;
 }
 
 function doctorText(f, t) {
@@ -137,33 +100,41 @@ function doctorText(f, t) {
     return doctor ? t.yes : t.no;
 }
 
-function phoneHtml(f, t) {
-    const link = (tel, label) => `<a href="tel:${tel}" class="btn w-full max-w-[240px] px-2">${label}</a>`;
-    if (f.tel) return link(f.tel, f.phone);
-    const other = f.booking?.referTo;
-    return `<p>${t.noNumber}</p>${other?.tel ? `<div class="mt-2">${link(other.tel, `${other.name} ${other.phone}`)}</div>` : ""}`;
+function distanceHtml(f, state, t) {
+    if (!hasPoint(state.origin)) return `<span class="text-stone-600">${t.noDistance}</span>`;
+    return hasPoint(f) ? escapeHtml(finderText(state.lang).kmAway(formatKm(distanceKm(state.origin, f)))) : NOTHING;
 }
 
-// Everything in a column that depends on the choice of facility, the minutes, the status or the clock
-function columnContent(f, card, service, lang, t) {
-    const [desk] = offeredServices(f, service);
-    const isUnavailable = desk.today === "unavailable";
-    const minutes = parseTripMinutes(card.minutes);
-    const { status, cutoff, arrival } = checkTrip(isUnavailable ? null : desk.cutoff, minutes, nowMinutes());
-    let kind = status === "open" ? "ask" : status;
-    if (isUnavailable) kind = "unavailable";
+// Both columns have the same two buttons in the same order and size, so they always line up
+function actionsHtml(f, t) {
+    const target = callTarget(f);
+    const button = "btn min-h-[52px] w-full px-2 print:hidden";
+    const call = target
+        ? `<a href="tel:${target.tel}" aria-label="${escapeHtml(`${t.call}: ${target.name || f.name}, ${target.phone}`)}" class="${button} btn-main">${icon(PHONE, "hidden h-5 w-5 sm:block")}<span><span class="block">${t.call}</span><span class="block whitespace-nowrap text-sm font-medium">${target.phone}</span></span></a>
+            <span class="hidden print:block">${target.phone}</span>`
+        : `<p class="grid min-h-[52px] place-items-center rounded-xl bg-paper px-2 text-center text-sm text-stone-600">${t.noNumber}</p>`;
+    return `
+        <div class="grid gap-2">
+            ${call}
+            <button type="button" data-directions="${f.id}" aria-label="${escapeHtml(`${t.directions}: ${f.name}`)}" class="${button}">${icon(PIN, "hidden h-5 w-5 sm:block")}${t.directions}</button>
+            ${target?.name ? `<p class="text-sm text-stone-600">${t.goesTo(target.name)}</p>` : ""}
+        </div>`;
+}
 
+// Everything in a column that depends on the choice of facility, the status or the clock
+function columnContent(f, state, t) {
+    const [desk] = offeredServices(f, state.comparison.service);
+    const kind = desk.today === "unavailable" ? "unavailable" : checkTrip(desk.cutoff, null, nowMinutes()).status;
     return {
         kind,
         parts: {
             name: escapeHtml(f.name),
-            verdict: verdictHtml(kind, t),
-            line: lineHtml(desk, kind, lang, t),
-            minutes: String(minutes ?? NOTHING),
-            arrival: arrivalHtml(arrival, t),
-            cutoff: cutoffHtml(desk, cutoff, t),
+            walkIns: walkInsHtml(desk, kind, t),
+            busy: busyHtml(desk, kind, state.lang, t),
             doctor: doctorText(f, t),
-            phone: phoneHtml(f, t),
+            distance: distanceHtml(f, state, t),
+            type: f.type === "Private" ? t.fees : t.isPublic,
+            actions: actionsHtml(f, t),
         },
     };
 }
@@ -171,51 +142,40 @@ function columnContent(f, card, service, lang, t) {
 // The select is invisible on top of the name, because a select cuts long names off in a narrow column
 function chooserHtml(card, index, options, t) {
     return `
-        <div class="relative flex flex-1 items-center justify-between gap-1 min-h-[52px] rounded-xl border-[1.5px] border-[#7E9C91] bg-white px-3 py-2 focus-within:ring-2 focus-within:ring-pine print:border-0 print:p-0">
-            <span data-part="name" data-col="${index}" aria-hidden="true" class="min-w-0 break-words text-base font-bold leading-snug text-ink"></span>
-            <span class="text-pine print:hidden">${icon(CHEVRON_DOWN, "w-5 h-5")}</span>
+        <div class="relative flex-1 rounded-lg focus-within:ring-2 focus-within:ring-pine focus-within:ring-offset-2">
+            <span data-part="name" data-col="${index}" aria-hidden="true" class="line-clamp-3 break-words font-serif text-[17px] print:line-clamp-none font-semibold leading-tight text-pine-dark"></span>
+            <span aria-hidden="true" class="mt-0.5 block text-sm font-semibold text-pine underline underline-offset-4 print:hidden">${t.change}</span>
             <select id="compare-facility-${index}" aria-label="${t.facility} ${COLUMN_LETTERS[index]}" class="absolute inset-0 h-full w-full cursor-pointer text-base opacity-0 print:hidden">
                 ${options.map((f) => `<option value="${f.id}" ${f.id === card.facilityId ? "selected" : ""}>${escapeHtml(f.name)}</option>`).join("")}
             </select>
         </div>`;
 }
 
-function minutesHtml(card, index, t) {
-    return `
-        <input id="compare-minutes-${index}" aria-label="${t.minutes}, ${t.facility} ${COLUMN_LETTERS[index]}" type="number" inputmode="numeric" min="1" max="${MAX_TRIP_MINUTES}" step="1" value="${escapeHtml(card.minutes)}"
-            class="field max-w-[120px] text-xl font-bold print:hidden" />
-        <span data-part="minutes" data-col="${index}" class="hidden print:inline"></span>`;
-}
-
-const ROW_CLASS = "grid grid-cols-2 gap-x-3 gap-y-1.5 py-4 sm:grid-cols-[150px_minmax(0,1fr)_minmax(0,1fr)] sm:gap-x-6 print:grid-cols-[130px_minmax(0,1fr)_minmax(0,1fr)] print:py-2.5";
-const LABEL_CLASS = "col-span-2 text-left text-sm font-semibold text-stone-600 sm:col-span-1 sm:self-center sm:text-base print:col-span-1";
-const CELL_CLASS = "flex min-w-0 flex-col text-left text-base font-normal text-ink sm:justify-center";
+const LABEL_CLASS = "col-span-2 text-left text-sm font-semibold text-stone-600 sm:col-span-1 sm:self-center sm:text-base";
+const CELL_CLASS = "flex min-w-0 flex-col text-left text-base font-medium text-ink sm:justify-center";
 
 // Browsers drop table meaning when a table is laid out as a grid, so the roles are written out
 function tableHtml(cards, options, t) {
-    const row = (label, cell) => `
-        <tr role="row" class="${ROW_CLASS}">
+    const factRow = (label, part) => `
+        <tr role="row" class="compare-row">
             <th role="rowheader" scope="row" class="${LABEL_CLASS}">${label}</th>
-            ${cards.map(cell).join("")}
+            ${cards.map((_, i) => `<td role="cell" data-part="${part}" data-col="${i}" class="${CELL_CLASS} ${part === "actions" ? "!justify-start" : ""}"></td>`).join("")}
         </tr>`;
-    const factRow = (label, part) => row(label, (_, i) => `<td role="cell" data-part="${part}" data-col="${i}" class="${CELL_CLASS}"></td>`);
-
     return `
-        <table role="table" aria-labelledby="compare-title" class="block rounded-2xl border border-stoneborder bg-white px-3 sm:px-6 print:border-0 print:p-0">
-            <thead role="rowgroup" class="block">
-                <tr role="row" class="${ROW_CLASS}">
-                    <th role="columnheader" scope="col" class="${LABEL_CLASS}">${t.facility}</th>
-                    ${cards.map((card, i) => `<th role="columnheader" scope="col" id="compare-column-${i}" class="${CELL_CLASS}">${chooserHtml(card, i, options, t)}</th>`).join("")}
+        <table role="table" aria-labelledby="compare-title" class="block rounded-2xl border border-stoneborder bg-white print:border-0">
+            <thead role="rowgroup" class="compare-names block">
+                <tr role="row" class="compare-row">
+                    <th role="columnheader" scope="col" class="${LABEL_CLASS} max-sm:sr-only">${t.facility}</th>
+                    ${cards.map((card, i) => `<th role="columnheader" scope="col" id="compare-column-${i}" class="${CELL_CLASS} !justify-start">${chooserHtml(card, i, options, t)}</th>`).join("")}
                 </tr>
             </thead>
-            <tbody role="rowgroup" class="block divide-y divide-stoneborder border-t border-stoneborder">
-                ${factRow(t.verdict, "verdict")}
-                ${factRow(t.desk, "line")}
-                ${row(t.minutes, (card, i) => `<td role="cell" class="${CELL_CLASS}">${minutesHtml(card, i, t)}</td>`)}
-                ${factRow(t.arrival, "arrival")}
-                ${factRow(t.cutoff, "cutoff")}
+            <tbody role="rowgroup" class="block divide-y divide-stoneborder">
+                ${factRow(t.walkIns, "walkIns")}
+                ${factRow(t.busy, "busy")}
                 ${factRow(t.doctor, "doctor")}
-                ${factRow(t.call, "phone")}
+                ${factRow(t.distance, "distance")}
+                ${factRow(t.cost, "type")}
+                ${factRow(t.go, "actions")}
             </tbody>
         </table>`;
 }
@@ -223,32 +183,32 @@ function tableHtml(cards, options, t) {
 function screenHtml(state, options, t) {
     const { service, cards } = state.comparison;
     return `
-        <div id="compare-screen" class="wrap py-5 sm:py-8 print:p-0">
-            <div class="flex flex-wrap items-center justify-between gap-x-4">
-                <button type="button" id="btn-compare-back" class="btn-text print:hidden">${icon(ARROW_LEFT, "w-5 h-5")}<span>${t.back}</span></button>
-                <p id="compare-now" class="text-sm text-stone-600"></p>
+        <div id="compare-screen">
+            <div class="compare-top">
+                <div class="wrap flex min-h-[52px] items-center justify-between gap-3">
+                    <button type="button" id="btn-compare-back" class="btn-text">${icon(ARROW_LEFT, "w-5 h-5")}<span>${t.back}</span></button>
+                    <button type="button" id="btn-print" class="btn-text">${icon(PRINTER, "w-5 h-5")}<span>${t.print}</span></button>
+                </div>
             </div>
+            <div class="wrap pb-10 pt-5 sm:pt-7 print:p-0">
+                <h1 id="compare-title" tabindex="-1" class="focus:outline-none"><span class="block font-sans text-base font-medium text-stone-600">${t.title}</span> <span class="block text-[28px] font-semibold leading-tight text-pine">${serviceLabel(service, state.lang)}</span></h1>
+                <p id="compare-live-notice" role="status" class="mt-4 ${LIVE_NOTICE_CLASS}">${liveNotice(state)}</p>
+                <p id="compare-announcer" aria-live="polite" class="sr-only"></p>
 
-            <h1 id="compare-title" tabindex="-1" class="mt-2 text-[28px] font-semibold leading-tight text-pine focus:outline-none">${serviceLabel(service, state.lang)}</h1>
-            <p class="mt-2 text-base text-ink print:hidden">${t.intro}</p>
-            <p id="compare-live-notice" role="status" class="mt-4 ${LIVE_NOTICE_CLASS}">${liveNotice(state)}</p>
-            <p id="compare-announcer" aria-live="polite" class="sr-only"></p>
-
-            <div class="mt-6 print:mt-3">${tableHtml(cards, options, t)}</div>
-            <p class="mt-3 text-sm text-[#8F5200]">${t.warning}</p>
-
-            <div class="mt-8 print:mt-4">
-                <h2 class="text-lg font-bold text-ink">${t.ask}</h2>
-                <p class="mt-1 text-base text-ink">${t.question}</p>
+                <div class="mt-4">${tableHtml(cards, options, t)}</div>
+                <div class="mt-4 rounded-2xl bg-pine-light px-4 py-3.5">
+                    <h2 class="font-semibold text-pine">${t.ask}</h2>
+                    <p class="mt-0.5 text-base text-ink">${t.question}</p>
+                </div>
+                <p class="mt-4 text-sm text-stone-600"><span id="compare-now"></span>. ${t.warning}</p>
+                <p class="mt-3 hidden text-sm print:block">${t.note} <span id="compare-printed"></span></p>
             </div>
-            <button type="button" id="btn-print" class="btn-text mt-6 print:hidden">${icon(PRINTER, "w-5 h-5")}<span>${t.print}</span></button>
-            <p class="hidden print:block mt-3 text-sm">${t.note} <span id="compare-printed"></span></p>
         </div>`;
 }
 
-// state.comparison comes from createComparison and is updated as the person types or chooses.
+// state.comparison comes from createComparison and is updated as the person chooses.
 // Returns a function that refreshes the times in place. Give it the facilities again when their status changed.
-export function renderCompareView(container, facilities, state, onBack) {
+export function renderCompareView(container, facilities, state, { onBack, onDirections }) {
     const { lang } = state;
     const t = COMPARE_TEXT[lang] || COMPARE_TEXT.en;
     const { service, cards } = state.comparison;
@@ -259,11 +219,11 @@ export function renderCompareView(container, facilities, state, onBack) {
     const selects = cards.map((_, i) => container.querySelector(`#compare-facility-${i}`));
     const shown = cards.map(() => ({ kind: null, parts: {} }));
 
-    // Changes only what is different, so focus and typed text stay. Returns what to read out, if anything.
+    // Changes only what is different, so focus stays. Returns what to read out, if anything.
     function updateColumn(index) {
         const card = cards[index];
         const facility = facilities.find((f) => f.id === card.facilityId);
-        const { kind, parts } = columnContent(facility, card, service, lang, t);
+        const { kind, parts } = columnContent(facility, state, t);
         const before = shown[index];
 
         Object.entries(parts).forEach(([name, html]) => {
@@ -291,27 +251,18 @@ export function renderCompareView(container, facilities, state, onBack) {
     }
 
     cards.forEach((card, index) => {
-        const input = container.querySelector(`#compare-minutes-${index}`);
-
         selects[index].addEventListener("change", (e) => {
             card.facilityId = e.target.value;
             announcer.textContent = ""; // it may name the facility that was just replaced
             refresh();
         });
-
-        input.addEventListener("input", () => {
-            card.minutes = input.value;
-            refresh();
-        });
-        // Once typing is finished, show the number actually used (1 to 300)
-        input.addEventListener("change", () => {
-            card.minutes = String(parseTripMinutes(input.value) ?? "");
-            input.value = card.minutes;
-            refresh();
-        });
     });
 
     container.querySelector("#btn-compare-back").addEventListener("click", onBack);
+    container.querySelector("#compare-screen").addEventListener("click", (e) => {
+        const button = e.target.closest("[data-directions]");
+        if (button) onDirections(button.dataset.directions);
+    });
     container.querySelector("#btn-print").addEventListener("click", () => window.print());
 
     refresh();

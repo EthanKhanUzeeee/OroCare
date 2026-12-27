@@ -58,7 +58,7 @@ To try the Staff Desk, sign in with a beta account. They are listed in `backend/
 - A crowd level disappears after 2 hours and becomes "Line unknown".
 - Find the nearest suitable places from your location, with a map.
 - See "Try another place" when a service is Very Busy, closed or not available today.
-- Check if they will make the cutoff, and compare two trips side by side.
+- See when walk-ins end, and compare two places side by side.
 - See what to bring and how to book, and save a visit summary as a text file.
 - Read the privacy notice from the bottom of the page.
 
@@ -89,7 +89,7 @@ Other documents:
 
 - **Statuses:** today's state, people waiting, crowd level, cutoff, doctor and note. They are in `backend/src/sample-data.js`. The Staff Desk marks them "Sample data".
 - Sample rows get fresh times each time the beta starts. Once staff save a row, it is no longer sample and it stays.
-- **Closing times** ("Service ends" in Compare trips) are in `orocare-frontend/src/data/facilities.js`.
+- **Closing times** ("Walk-ins" on the Compare screen) are in `orocare-frontend/src/data/facilities.js`.
 - **Crowd ranges** (how many people waiting means Busy) are starting values. No facility has confirmed them.
 - **The cutoff clock** starts at 10:10 AM. "Updated" times and the 2-hour limit use the real time.
 
