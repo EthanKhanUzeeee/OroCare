@@ -1,4 +1,4 @@
-// Phones only: "How to use OroCare", a row of cards to swipe. A card opens a short explanation from the bottom of the screen.
+// "How to use OroCare": cards to swipe on phones, a grid on wider screens. A card opens a short explanation.
 // The pictures are pieces of OroCare itself and photos of the real places.
 import { finderText } from "./finder-text.js";
 import { bringFor, crowdLabel, serviceLabel } from "./patientView.js";

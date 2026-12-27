@@ -523,7 +523,6 @@ These replace older wording above for the same places on the site.
 | English | Filipino | Bisaya |
 |---|---|---|
 | Best match for you | Pinakaangkop sa iyo | Labing angay nimo |
-| Details | Detalye | Detalye |
 | Cancel | Kanselahin | Kanselahon |
 | 9 places | 9 lugar | 9 ka lugar |
 | Show all 9 places | Ipakita lahat ng 9 lugar | Ipakita ang tanang 9 ka lugar |

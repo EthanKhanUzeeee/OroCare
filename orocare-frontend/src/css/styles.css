@@ -73,8 +73,8 @@ h3 {
 
     .finder-where { @apply mt-3.5 md:mt-8; }
 
-    /* "How to use OroCare", phones only (src/js/guide.js). The next card always peeks in, so people see there is more. */
-    .guide { @apply mt-10 border-y border-stoneborder bg-white py-9 md:hidden print:hidden; }
+    /* "How to use OroCare" (src/js/guide.js). Phones swipe, wider screens show all four. The next card always peeks in, so people see there is more. */
+    .guide { @apply mt-10 border-y border-stoneborder bg-white py-9 md:mt-14 md:py-12 print:hidden; }
     .swipe { @apply flex snap-x snap-mandatory gap-3 overflow-x-auto px-3.5 pb-1; scroll-padding-inline: 14px; scrollbar-width: none; }
     .swipe::-webkit-scrollbar { display: none; }
     .swipe li { @apply flex shrink-0 snap-start; width: min(78%, 300px); }
@@ -111,11 +111,11 @@ h3 {
     .show-tick svg { @apply h-6 w-6 shrink-0 rounded-md border-2 border-pine bg-white; }
     .show-tick svg.is-on { @apply bg-pine text-white; }
 
+    .place-list { @apply grid gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-3; }
+
     /* Facility cards. .is-best is the "Best match" look of the same card. */
     .place { @apply overflow-hidden rounded-2xl border border-stoneborder bg-white scroll-mt-20 focus:outline-none focus-visible:ring-2 focus-visible:ring-pine; }
     .place.is-best { @apply border-2 border-brand; }
-    .is-best .btn-call { @apply bg-brand border-brand text-pine-dark hover:bg-[#7FD9B6]; }
-    /* Phones */
     .slim { @apply flex w-full items-center gap-3 p-4 text-left font-sans text-base font-normal focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-pine; }
     .slim-photo { @apply h-14 w-14 shrink-0 self-start rounded-xl bg-pine-light object-cover; }
     .slim-time { @apply mt-1 flex flex-wrap items-baseline gap-x-1.5 text-[15px] text-stone-600 empty:hidden; }
@@ -124,10 +124,6 @@ h3 {
     .slim-acts { @apply grid auto-cols-fr grid-flow-col divide-x divide-stoneborder border-t border-stoneborder; }
     .slim-acts > * { @apply flex min-h-[48px] cursor-pointer items-center justify-center gap-2 text-[15px] font-semibold text-pine hover:bg-pine-light has-[:checked]:bg-pine-light focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-pine has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-inset has-[:focus-visible]:ring-pine; }
     .place-why { @apply bg-brand px-5 py-2 font-serif font-semibold text-pine-dark; }
-    .place-body { @apply p-5; }
-    .place-top { @apply grid gap-x-4 gap-y-4 items-center; grid-template-columns: 60px minmax(0, 1fr); }
-    .place-photo { @apply w-[60px] h-[60px] rounded-xl object-cover bg-pine-light; }
-    .place-name { @apply font-semibold text-[19px] leading-tight text-ink; }
     .place-time { @apply col-span-2 flex flex-wrap items-baseline gap-x-2 rounded-[10px] bg-paper px-3 py-2 text-sm text-stone-600 empty:hidden; }
     .place-time b { @apply font-serif font-semibold text-xl leading-tight text-ink tabular-nums; }
     .place-time b.is-bad { @apply text-[#B3261E]; }
@@ -136,20 +132,6 @@ h3 {
     .answer-hint { @apply rounded-2xl bg-pine-light px-4 py-4 font-medium text-pine-dark; }
     .answer-top { @apply mt-1 grid gap-3; }
     .answer .place-time { @apply bg-white; }
-    .busy-grid { @apply mt-2 grid grid-cols-2 gap-2; }
-    .busy { @apply flex h-full min-h-[44px] w-full items-center gap-1.5 sm:gap-2.5 rounded-xl border-2 border-transparent bg-[#F1F4F3] px-2.5 py-2 text-left leading-snug transition-colors hover:border-pine/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-pine focus-visible:ring-offset-2; }
-    .busy-art { @apply hidden; }
-    .busy-name { @apply block text-[15px] font-medium text-ink; }
-    .busy .crowd { @apply gap-1.5 text-[15px]; }
-    .busy .crowd i span { @apply w-2.5 bg-black/10; }
-    .busy .crowd-1 i span:nth-child(-n + 1), .busy .crowd-2 i span:nth-child(-n + 2), .busy .crowd-3 i span { background: currentColor; }
-    .is-calm { @apply bg-[#E3F5EB]; }
-    .is-busy { @apply bg-[#FDF0D9]; }
-    .is-full { @apply bg-[#FBE6E3]; }
-    .busy.is-chosen { @apply border-pine; }
-    .place-acts { @apply mt-5 grid grid-cols-3 gap-2; }
-    .place-acts .btn { @apply px-1.5 text-[15px]; }
-    .place-pick { @apply mt-2 inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-full border-[1.5px] border-stoneborder px-3.5 text-[15px] font-semibold text-pine hover:border-pine has-[:checked]:border-pine has-[:checked]:bg-pine-light has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-pine has-[:focus-visible]:ring-offset-2; }
 
     /* The bar with the places picked to compare */
     .tray { @apply grid gap-2.5 sm:flex sm:items-center sm:gap-4; }
@@ -175,23 +157,35 @@ h3 {
     .crowd-1 i span:nth-child(-n + 1), .crowd-2 i span:nth-child(-n + 2), .crowd-3 i span { background: currentColor; }
 
     @screen sm {
-        .place-top { grid-template-columns: 72px minmax(0, 1fr) auto; }
         .answer-top { @apply items-center; grid-template-columns: minmax(0, 1fr) auto; }
         .answer .place-time { @apply bg-transparent; }
-        .busy-grid { @apply grid-cols-3 gap-2.5; }
-        .busy { @apply px-3 py-2.5; }
-        .busy-art { @apply block; }
-        .busy-art svg { @apply w-9 h-9; }
-        .place-photo { @apply w-[72px] h-[72px]; }
         .place-time { @apply col-span-1 block max-w-[170px] min-w-[128px] bg-transparent p-0 text-right; }
         .place-time > * { @apply block; }
         .place-time b { @apply text-[23px]; }
-        .place-acts { @apply flex; }
-        .place-acts .btn { @apply min-w-[120px] px-5; }
     }
 }
 
 @media (min-width: 768px) {
+    /* The guide: all cards at once, so there is nothing to swipe */
+    .swipe { @apply mx-auto grid max-w-[920px] grid-cols-2 gap-4 overflow-visible px-5 pb-0 lg:grid-cols-4; }
+    .swipe li { width: auto; }
+    .swipe-arrow, .swipe-dots { display: none; }
+    .swipe-card { @apply transition-shadow hover:shadow-[0_10px_28px_rgba(18,91,73,0.14)]; }
+    .guide-sheet { @apply m-auto max-w-[520px] rounded-[20px]; }
+
+    /* Places: a grid of cards with the photo on top. The buttons line up at the bottom of each row. */
+    .place { @apply relative flex flex-col transition-shadow hover:shadow-[0_10px_28px_rgba(18,91,73,0.14)]; }
+    .place h3 { @apply flex flex-1; }
+    .place-why { @apply absolute left-3 top-3 z-10 rounded-full px-3.5 py-1 text-[15px]; }
+    .slim { @apply flex-col items-stretch justify-start gap-0 p-0; }
+    .slim-photo { @apply h-[150px] w-full rounded-none; }
+    .slim > span { @apply flex-none px-4 pb-4 pt-3.5; }
+    .slim > svg { display: none; }
+    .slim-acts { @apply flex; }
+    .slim-acts > * { flex: 1 1 auto; @apply px-2; }
+    .swipe-card > :last-child { @apply flex flex-1 flex-col; }
+    .swipe-card > :last-child > :last-child { @apply mt-auto pt-3; }
+    .slim:hover [id^="facility-"] { @apply underline underline-offset-4; }
     .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); }
     .city-map::after { background: linear-gradient(90deg, rgba(220, 244, 234, 0.8) 34%, rgba(220, 244, 234, 0) 56%); }
 }
@@ -201,6 +195,19 @@ h3 {
     .hero-title, .hero-lead { animation: hero-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
     .hero-lead { animation-delay: 0.1s; }
     .is-tucked .hero-grid > * { transform: none; opacity: 1; }
+}
+
+/* Four guide cards in a row are narrow */
+@media (min-width: 1024px) {
+    .show { @apply h-[156px]; }
+    .show-line, .show-time, .show-list { @apply px-4; }
+    .show-row { @apply px-3; }
+    .show-row .crowd { @apply gap-2.5 text-[15px]; }
+    .show-row .crowd i span { @apply w-4; }
+    .show-time b { @apply text-[42px]; }
+    .show-list { @apply text-[15px] leading-tight; }
+    .show-tick .truncate { white-space: normal; }
+    .show-two em { @apply px-2 text-sm; }
 }
 
 /* Very small phones: keeps the logo and the language menu apart */

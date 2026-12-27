@@ -9,9 +9,9 @@ import { bindPinTag } from "./phone-hero.js";
 import { matchPhrase } from "./phrase-search.js";
 import { orderPlaces, recommend } from "./recommend.js";
 import { serviceArt } from "./service-art.js";
-import { doctorToday, manilaDate, manilaTime, realNow, serviceStatus, updatedAt, updatedText } from "./service-status.js";
+import { doctorToday, manilaDate, manilaTime, realNow, serviceStatus, updatedAt } from "./service-status.js";
 
-// Phones get shorter cards and a shorter list. The same width as in styles.css. Missing in the tests, which have no browser.
+// Phones get a shorter list and fewer hints. The same width as in styles.css. Missing in the tests, which have no browser.
 const phone = globalThis.matchMedia?.("(max-width: 767px)");
 const isPhone = () => Boolean(phone?.matches);
 
@@ -326,48 +326,29 @@ export function whereLine(f, state, t = TRANSLATIONS[state.lang] || TRANSLATIONS
         .filter(Boolean).map((part) => `<span class="inline-block">${escapeHtml(part)}</span>`).join(" · ");
 }
 
-// Short words for the service tiles, where "Scheduled, not confirmed" does not fit. Bis and fil are drafts to check.
+// Short words for the cards, where "Scheduled, not confirmed" does not fit. Bis and fil are drafts to check.
 const TILE_TEXT = {
-    en: { title: "How busy now", closed: "Closed", unavailable: "Not today", scheduled: "Not confirmed", unknown: "Unknown", updated: "Updated", oldest: "Oldest update:",
+    en: { closed: "Closed", unavailable: "Not today", scheduled: "Not confirmed", unknown: "Unknown",
         names: { consultation: "Consultation", prenatal: "Prenatal", vaccination: "Vaccination", refill: "Refill", medcert: "Med. certificate" } },
-    bis: { title: "Unsa ka busy karon", closed: "Sirado na", unavailable: "Wala karon", scheduled: "Wala pa masiguro", unknown: "Wala mahibaloi", updated: "Gi-update", oldest: "Pinakakaraan nga update:",
+    bis: { closed: "Sirado na", unavailable: "Wala karon", scheduled: "Wala pa masiguro", unknown: "Wala mahibaloi",
         names: { prenatal: "Prenatal", vaccination: "Bakuna", dental: "Ngipon", refill: "Tambal", medcert: "Med. certificate" } },
-    fil: { title: "Gaano ka-busy ngayon", closed: "Sarado na", unavailable: "Wala ngayon", scheduled: "Di pa sigurado", unknown: "Hindi alam", updated: "Na-update", oldest: "Pinakalumang update:",
+    fil: { closed: "Sarado na", unavailable: "Wala ngayon", scheduled: "Di pa sigurado", unknown: "Hindi alam",
         names: { prenatal: "Prenatal", vaccination: "Bakuna", dental: "Ngipin", refill: "Gamot", medcert: "Med. certificate" } },
 };
 
 // Says that a row or tile opens something
 export const chevron = (size) => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-pine ${size}"><path d="M9 5l7 7-7 7" /></svg>`;
 
-const LEVEL_TILE = { "Not Busy": "is-calm", Busy: "is-busy", "Very Busy": "is-full" };
+const LEVELS = ["Not Busy", "Busy", "Very Busy"]; // shortest line first
 
 // Whether the level is true right now, and the short words for when it is not
 function busyNow(row, lang) {
     const x = TILE_TEXT[lang] || TILE_TEXT.en;
     const isOff = row.today === "unavailable" || isClosed(row.cutoff);
     return {
-        isLive: !isOff && row.today === "confirmed" && row.crowd in LEVEL_TILE,
+        isLive: !isOff && row.today === "confirmed" && LEVELS.includes(row.crowd),
         off: row.today === "unavailable" ? x.unavailable : isClosed(row.cutoff) ? x.closed : row.today === "scheduled" ? x.scheduled : x.unknown,
     };
-}
-
-// A color and bars only for a level that is true right now. Closed, not today and unknown stay grey.
-// Pressing it opens that service at this facility.
-function busyTile(f, row, isChosen, lang) {
-    const x = TILE_TEXT[lang] || TILE_TEXT.en;
-    const { isLive, off } = busyNow(row, lang);
-    return `
-        <li>
-            <button type="button" id="busy-${f.id}-${row.cat.key}" data-busy="${row.cat.key}" data-at="${f.id}" aria-haspopup="dialog" class="busy ${isLive ? LEVEL_TILE[row.crowd] : ""} ${isChosen ? "is-chosen" : ""}">
-                <span class="busy-art">${serviceArt(row.cat.key)}</span>
-                <span class="min-w-0 flex-1">
-                    <span class="busy-name">${x.names[row.cat.key] || serviceLabel(row.cat.key, lang)}</span><span class="sr-only">, </span>
-                    ${isLive ? stateTag(row, lang) : `<span class="crowd crowd-0">${off}</span>`}
-                    <span class="sr-only">, ${escapeHtml(f.name)}</span>
-                </span>
-                ${chevron("h-3 w-3 sm:h-4 sm:w-4")}
-            </button>
-        </li>`;
 }
 
 // How busy one service is, in a few words
@@ -376,7 +357,7 @@ function shortState(row, state) {
     return isLive ? stateTag(row, state.lang) : `<span class="crowd crowd-0">${off}</span>`;
 }
 
-// Phones: one line instead of a tile per service. With no service chosen, it names the services with the shortest line.
+// One line for the card. With no service chosen, it names the services with the shortest line.
 function busyLine(f, state) {
     if (!hasAnswer(state)) return "";
     const rows = offeredServices(f, state.service);
@@ -384,29 +365,11 @@ function busyLine(f, state) {
     const c = CARD_TEXT[state.lang] || CARD_TEXT.en;
     const { names } = TILE_TEXT[state.lang] || TILE_TEXT.en;
     const live = rows.filter((row) => busyNow(row, state.lang).isLive);
-    const level = Object.keys(LEVEL_TILE).find((crowd) => live.some((row) => row.crowd === crowd));
+    const level = LEVELS.find((crowd) => live.some((row) => row.crowd === crowd));
     if (!level) return `<span class="crowd crowd-0">${c.confirmCall}</span>`;
     const same = live.filter((row) => row.crowd === level);
     const some = same.slice(0, 2).map(({ cat }) => names[cat.key] || serviceLabel(cat.key, state.lang)).join(", ");
     return `${stateTag(same[0], state.lang)}<span class="block text-[15px] text-stone-600">${some}${same.length > 2 ? ` ${c.andMore(same.length - 2)}` : ""}</span>`;
-}
-
-// Every service here and how busy it is, the chosen one first
-function busyGrid(f, state) {
-    if (!hasAnswer(state)) return "";
-    const x = TILE_TEXT[state.lang] || TILE_TEXT.en;
-    const isChosen = (row) => row.cat.key === state.service;
-    const rows = offeredServices(f, "all").sort((a, b) => isChosen(b) - isChosen(a));
-    if (rows.length === 0) return "";
-    // The oldest time, so no tile looks fresher than it is
-    const timed = rows.filter((row) => updatedAt(row) !== null).sort((a, b) => updatedAt(a) - updatedAt(b));
-    const isSame = timed.length > 0 && updatedText(timed[0], state.lang) === updatedText(timed.at(-1), state.lang);
-    return `
-        <div class="flex flex-wrap items-baseline justify-between gap-x-3">
-            <h4 class="font-semibold text-pine">${x.title}</h4>
-            ${timed.length > 0 ? `<p class="text-sm text-stone-600">${isSame ? x.updated : x.oldest} ${escapeHtml(updatedText(timed[0], state.lang))}</p>` : ""}
-        </div>
-        <ul class="busy-grid">${rows.map((row) => busyTile(f, row, isChosen(row), state.lang)).join("")}</ul>`;
 }
 
 // The time that matters most for the chosen service: when walk-ins end
@@ -432,53 +395,14 @@ function buildFacilityRows(list, state, t) {
         `;
     }
     const best = bestMatch(list, state);
-    const build = isPhone() ? buildPhoneCard : buildCard;
-    return list.map((f) => build(f, best?.facility === f ? best : null, state, t)).join("");
+    return list.map((f) => buildCard(f, best?.facility === f ? best : null, state, t)).join("");
 }
 
 export const bestMatch = (list, state) => recommend(list, state.service, state.origin, nowMinutes(), offers, 1)[0] || null;
 
 // Only what helps to choose a place. Everything else is in the details panel (facility-details.js).
+// The whole top of the card opens the details. A small photo on the left on phones, a big one on top on wider screens (styles.css).
 function buildCard(f, best, state, t) {
-    const c = CARD_TEXT[state.lang] || CARD_TEXT.en;
-    const x = finderText(state.lang);
-    const b = BOOKING_TEXT[state.lang] || BOOKING_TEXT.en;
-    const chosen = state.service === "all" ? null : offeredServices(f, state.service)[0];
-    const target = callTarget(f);
-    const action = (word) => `aria-label="${escapeHtml(`${word}: ${f.name}`)}"`;
-
-    return `
-        <article data-facility-card="${f.id}" tabindex="-1" aria-labelledby="facility-${f.id}" class="place ${best ? "is-best" : ""}">
-            <div data-live>${best ? `<p class="place-why">${x.best}</p>` : ""}</div>
-            <div class="place-body">
-                <div class="place-top">
-                    <img src="${f.image}" alt="" class="place-photo" onerror="this.style.visibility='hidden'" />
-                    <div class="min-w-0">
-                        <h3 id="facility-${f.id}" class="place-name">${f.name}</h3>
-                        <p data-live class="mt-1 text-[15px] text-stone-600">${whereLine(f, state, t, c)}</p>
-                        <div data-live class="mt-1 font-semibold text-[#B3261E] empty:hidden">${doctorToday(f) === false ? c.noDoctor : ""}</div>
-                        <label class="place-pick">
-                            <input type="checkbox" data-pick="${f.id}" ${action(x.compare)} class="h-5 w-5 accent-pine" ${state.picks.includes(f.id) ? "checked" : ""} />
-                            <span>${x.compare}</span>
-                        </label>
-                    </div>
-                    <div data-live class="place-time">${timeBox(f, chosen, state)}</div>
-                </div>
-
-                <div data-live class="mt-5 empty:hidden">${busyGrid(f, state)}</div>
-
-                <div class="place-acts">
-                    ${target ? `<a href="tel:${target.tel}" aria-label="${escapeHtml(`${c.call}: ${target.name || f.name}, ${target.phone}`)}" class="btn btn-call">${c.call}</a>` : ""}
-                    <button type="button" data-directions="${f.id}" ${action(x.directions)} class="btn">${x.directions}</button>
-                    <button type="button" data-details="${f.id}" ${action(x.details)} aria-haspopup="dialog" class="btn">${x.details}</button>
-                </div>
-                ${target?.name ? `<p class="mt-2 text-sm text-stone-600">${b.answers(target.name)}</p>` : ""}
-            </div>
-        </article>`;
-}
-
-// Phones: the whole top of the card opens the details, so four or five places fit where one did
-function buildPhoneCard(f, best, state, t) {
     const c = CARD_TEXT[state.lang] || CARD_TEXT.en;
     const x = finderText(state.lang);
     const b = BOOKING_TEXT[state.lang] || BOOKING_TEXT.en;
@@ -802,7 +726,7 @@ export function renderPatientView(container, facilities, state, callbacks) {
                 </div>
 
                 <p id="live-notice" role="status" class="${LIVE_NOTICE_CLASS}">${liveNotice(state)}</p>
-                <div id="facility-list" class="space-y-4"></div>
+                <div id="facility-list" class="place-list"></div>
                 <button type="button" id="btn-show-all" class="btn mt-5 min-h-[48px] w-full"></button>
                 <p class="mt-6 text-sm text-stone-600">${(BOOKING_TEXT[state.lang] || BOOKING_TEXT.en).checked}</p>
             </section>
@@ -991,7 +915,7 @@ export function renderPatientView(container, facilities, state, callbacks) {
         target.scrollIntoView({ behavior: isCalm ? "auto" : "smooth", block: "start" });
     });
 
-    // The other kind of card, when a phone is turned or a window is resized
+    // A shorter or longer list, when a phone is turned or a window is resized
     const redrawList = () => {
         if (!listEl.isConnected) return phone.removeEventListener("change", redrawList); // the page was drawn again
         updateListOnly();
@@ -1032,11 +956,6 @@ export function renderPatientView(container, facilities, state, callbacks) {
     listEl.addEventListener("click", (e) => {
         const directions = e.target.closest("[data-directions]");
         if (directions) return callbacks.onDirections(directions.dataset.directions);
-        const busy = e.target.closest("[data-busy]");
-        if (busy) {
-            busy.focus({ preventScroll: true }); // Safari does not focus a button that is tapped
-            return callbacks.onDetails(busy.dataset.at, busy.dataset.busy);
-        }
         const details = e.target.closest("[data-details]");
         if (details) callbacks.onDetails(details.dataset.details);
     });

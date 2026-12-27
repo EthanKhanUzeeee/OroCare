@@ -2,6 +2,13 @@
 
 Run it with the backend: `npm run beta` in `backend`. Steps are in `../README.md`. `npm run dev` alone also opens the site, but it says that live status is not available.
 
+## 27 Dec 2026: the phone cards on computers and tablets
+- "How to use OroCare" now shows on wider screens too: four cards in a row (two by two on tablets), with nothing to swipe. A card opens a window in the middle.
+- Places are a grid with a big photo on top: three across, or two on tablets. Clicking the photo or the name opens the details, so the Details button is gone.
+- A card shows how busy the place is in one line. The list of every service with its line is in the details window.
+- "Best match for you" is a label on the photo.
+- The hero, "What do you need today?" and the phone page did not change. This replaces "Computers keep the look they had" below.
+
 ## 27 Dec 2026: new phone design
 Phones only (narrower than 768px). Computers keep the look they had.
 - Top: a bigger title and a roomier city map. The pins take turns, and a name tag shows the place and how busy its consultations are (`src/js/phone-hero.js`). It replaces the green bar, which opened the place when tapped. The tag is not a button.
