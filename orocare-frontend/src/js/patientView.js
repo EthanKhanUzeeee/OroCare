@@ -286,11 +286,11 @@ export function whereLine(f, state, t = TRANSLATIONS[state.lang] || TRANSLATIONS
 
 // Short words for the service tiles, where "Scheduled, not confirmed" does not fit. Bis and fil are drafts to check.
 const TILE_TEXT = {
-    en: { title: "How busy now", closed: "Closed", unavailable: "Not today", scheduled: "Not confirmed", unknown: "Unknown", updated: "Last Updated:",
+    en: { title: "How busy now", closed: "Closed", unavailable: "Not today", scheduled: "Not confirmed", unknown: "Unknown", updated: "Last Updated:", old: "This may have changed. Call before you go.",
         names: { consultation: "Consultation", prenatal: "Prenatal", vaccination: "Vaccination", refill: "Refill", medcert: "Med. certificate" } },
-    bis: { title: "Unsa ka busy karon", closed: "Sirado na", unavailable: "Wala karon", scheduled: "Wala pa masiguro", unknown: "Wala mahibaloi", updated: "Katapusang update:",
+    bis: { title: "Unsa ka busy karon", closed: "Sirado na", unavailable: "Wala karon", scheduled: "Wala pa masiguro", unknown: "Wala mahibaloi", updated: "Katapusang update:", old: "Basin nausab na kini. Tawag una sa dili pa ka molakaw.",
         names: { prenatal: "Prenatal", vaccination: "Bakuna", dental: "Ngipon", refill: "Tambal", medcert: "Med. certificate" } },
-    fil: { title: "Gaano ka-busy ngayon", closed: "Sarado na", unavailable: "Wala ngayon", scheduled: "Di pa sigurado", unknown: "Hindi alam", updated: "Huling update:",
+    fil: { title: "Gaano ka-busy ngayon", closed: "Sarado na", unavailable: "Wala ngayon", scheduled: "Di pa sigurado", unknown: "Hindi alam", updated: "Huling update:", old: "Baka nagbago na ito. Tumawag muna bago pumunta.",
         names: { prenatal: "Prenatal", vaccination: "Bakuna", dental: "Ngipin", refill: "Gamot", medcert: "Med. certificate" } },
 };
 
@@ -351,11 +351,20 @@ function busyTile(f, row, isChosen, lang) {
 }
 
 // "Last Updated: 23m ago". For several services it is the oldest time, so none of them looks fresher than it is.
-export function updatedLine(rows, lang) {
-    const timed = rows.filter((row) => updatedAt(row) !== null);
+// A level that already expired is not shown anymore, so its time only counts when there is no other.
+export function updatedLine(rows, lang, name = "") {
+    const all = rows.filter((row) => updatedAt(row) !== null);
+    const live = all.filter((row) => busyNow(row, lang).isLive);
+    const timed = live.length ? live : all;
     if (!timed.length) return "";
     const oldest = timed.reduce((a, b) => (updatedAt(b) < updatedAt(a) ? b : a));
-    return `<p class="text-sm text-stone-600">${(TILE_TEXT[lang] || TILE_TEXT.en).updated} ${escapeHtml(updatedText(oldest, lang))}</p>`;
+    return `<p class="text-sm text-stone-600">${name && `${name} · `}${(TILE_TEXT[lang] || TILE_TEXT.en).updated} ${escapeHtml(updatedText(oldest, lang))}</p>`;
+}
+
+// Said once when any of these levels is an hour old or more. Nothing for a service that cannot be visited anymore.
+export function oldLine(rows, lang) {
+    const isOld = rows.some((row) => row.isOld && busyNow(row, lang).isLive);
+    return isOld ? `<p class="text-[15px] font-semibold text-[#8F5200]">${(TILE_TEXT[lang] || TILE_TEXT.en).old}</p>` : "";
 }
 
 // Every service here and how busy it is, the chosen one first and with a border
@@ -365,11 +374,16 @@ function busyGrid(f, state) {
     const isChosen = (row) => row.cat.key === state.service;
     const rows = offeredServices(f, "all").sort((a, b) => isChosen(b) - isChosen(a));
     if (rows.length === 0) return "";
+    // With a service chosen, the time and the warning are about that one
+    const [first] = rows;
+    const about = isChosen(first) ? [first] : rows;
+    const name = isChosen(first) ? x.names[first.cat.key] || serviceLabel(first.cat.key, state.lang) : "";
     return `
         <div class="flex flex-wrap items-baseline justify-between gap-x-3">
             <h5 class="font-semibold text-pine">${x.title}</h5>
-            ${updatedLine(rows, state.lang)}
+            ${updatedLine(about, state.lang, name)}
         </div>
+        ${oldLine(about, state.lang)}
         <ul class="busy-grid">${rows.map((row) => busyTile(f, row, isChosen(row), state.lang)).join("")}</ul>`;
 }
 

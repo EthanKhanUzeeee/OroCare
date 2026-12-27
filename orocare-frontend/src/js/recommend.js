@@ -42,7 +42,8 @@ export function orderPlaces(facilities, state, nowMins) {
 const mostOf = (count) => (count === 2 ? 1 : Math.floor(count / 2) + 1);
 
 // For "In a Rush": the places that fit the chosen services best, nearest first. { kind, places }
-// "calm": Not Busy for every service. When there are none and more than one service was chosen, the first of these that has places:
+// "calm": Not Busy for every service, updated in the last hour. When there are none, the first of these that has places:
+// "earlier" (one service): Not Busy, but updated longer ago. The others are for more than one service:
 // "mostly": offer every service, most of them Not Busy. "offered": offer every service, however busy.
 // "partly": no place can do all of them today, so the places that can do the most.
 // "none": nothing to show. Each place is { facility, missing }: missing lists the services it cannot do today, as
@@ -51,21 +52,26 @@ export function rushPlaces(facilities, services, origin, nowMins, offers) {
     if (!hasPoint(origin) || !services.length) return { kind: "none", places: [] };
     const all = facilities.filter(hasPoint).map((facility) => {
         let calm = 0;
+        let earlier = 0;
         const missing = [];
         for (const key of services) {
             const isOffered = offers(facility, key);
             const status = serviceStatus(facility, key);
             const group = isOffered ? groupOf(facility, status, nowMins) : 3;
             if (group > 1) missing.push({ key, isOffered });
-            else if (group === 0 && status.crowd === "Not Busy") calm += 1;
+            else if (group === 0 && status.crowd === "Not Busy") {
+                if (status.isOld) earlier += 1;
+                else calm += 1;
+            }
         }
-        return { facility, missing, calm };
+        return { facility, missing, calm, earlier };
     }).sort((a, b) => distanceKm(origin, a.facility) - distanceKm(origin, b.facility));
 
     const full = all.filter(({ missing }) => !missing.length);
     const fewest = Math.min(...all.map(({ missing }) => missing.length));
     const tiers = [["calm", full.filter(({ calm }) => calm === services.length)]];
-    if (services.length > 1) {
+    if (services.length === 1) tiers.push(["earlier", full.filter(({ earlier }) => earlier === 1)]);
+    else {
         tiers.push(["mostly", full.filter(({ calm }) => calm >= mostOf(services.length))], ["offered", full]);
         if (fewest < services.length) tiers.push(["partly", all.filter(({ missing }) => missing.length === fewest)]);
     }

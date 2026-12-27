@@ -57,7 +57,7 @@ To try a manager, choose **Sign in with an account instead**. The beta accounts 
 - Search by facility, barangay or service, or type an everyday phrase such as "magpabakuna". The website asks which service you mean.
 - If the phrase sounds like an emergency, it shows a button to call 911 and the emergency contacts.
 - See first if a service is confirmed **today**, then how busy it is, the walk-in cutoff and when staff updated it.
-- A crowd level disappears after 2 hours and becomes "Line unknown".
+- After 1 hour, a crowd level says that it may have changed, and "In a Rush" no longer counts it. After 2 hours it disappears and becomes "Unknown".
 - Get directions on a map. A location is asked for only there and in "In a Rush", and is never saved. People from outside Cagayan de Oro can use it too.
 - See how much time is left when the cutoff is an hour away or less. Google Maps shows the travel time.
 - Use "In a Rush" to find the nearest places that are Not Busy for one or more services.
@@ -70,6 +70,7 @@ To try a manager, choose **Sign in with an account instead**. The beta accounts 
 
 - Confirm all services for today with one button, or set each service.
 - Type how many people are waiting. The website suggests Not Busy, Busy or Very Busy. Patients never see the number.
+- After 1 hour 30 minutes, the Staff Desk asks if a crowd level is still right. "Still the same" keeps it for 2 more hours.
 - Set the cutoff, whether a doctor is in, and a short advisory.
 - Open **Shift handoff** to see what the next clerk should check. Gemini can suggest the order if it is turned on.
 

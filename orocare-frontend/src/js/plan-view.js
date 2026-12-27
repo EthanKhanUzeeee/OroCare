@@ -4,7 +4,7 @@
 import { nowMinutes } from "./clock.js";
 import { escapeHtml } from "./escape-html.js";
 import { finderText } from "./finder-text.js";
-import { bringFor, callTarget, hasAnswer, isClosed, LIVE_NOTICE_CLASS, liveNotice, offeredServices, offers, serviceLabel, SERVICES, stateTag, timeBox, whereLine } from "./patientView.js";
+import { bringFor, callTarget, hasAnswer, isClosed, LIVE_NOTICE_CLASS, liveNotice, offeredServices, offers, oldLine, serviceLabel, SERVICES, stateTag, timeBox, updatedLine, whereLine } from "./patientView.js";
 import { planNotes, sortByCutoff } from "./plan-rules.js";
 import { planText } from "./plan-text.js";
 import { serviceArt } from "./service-art.js";
@@ -62,7 +62,7 @@ function serviceCard(row, { f, state }) {
             <div class="min-w-0 flex-1">
                 <h3 class="text-lg font-semibold leading-tight">${serviceLabel(row.key, state.lang)}</h3>
                 ${hasAnswer(state) ? `
-                <div class="mt-1.5 empty:hidden">${isPast ? "" : stateTag(row, state.lang)}</div>
+                <div class="mt-1.5 space-y-1 empty:hidden">${isPast ? "" : `${stateTag(row, state.lang)}${updatedLine([row], state.lang)}${oldLine([row], state.lang)}`}</div>
                 <p class="place-time mt-3 sm:!flex sm:!max-w-none sm:!bg-paper sm:!px-3.5 sm:!py-2.5 sm:!text-left">${timeBox(f, row, state)}</p>` : ""}
             </div>
         </li>`;

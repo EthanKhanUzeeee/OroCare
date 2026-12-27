@@ -5,7 +5,7 @@ import { nowMinutes } from "./clock.js";
 import { checkCutoff } from "./cutoff.js";
 import { escapeHtml } from "./escape-html.js";
 import { finderText } from "./finder-text.js";
-import { bringFor, callTarget, chevron, closeButton, isClosed, liveNotice, offeredServices, serviceLabel, stateTag, updatedLine } from "./patientView.js";
+import { bringFor, callTarget, chevron, closeButton, isClosed, liveNotice, offeredServices, oldLine, serviceLabel, stateTag, updatedLine } from "./patientView.js";
 import { planText } from "./plan-text.js";
 import { doctorToday } from "./service-status.js";
 
@@ -120,7 +120,7 @@ function visitHtml(view) {
             ${isClosedNow ? "" : `<div class="rounded-full border border-stoneborder bg-white px-3.5 py-1.5">${stateTag(chosen, state.lang)}</div>`}
         </div>` : ""}
         ${isLive ? doctorHtml(view) : ""}
-        ${isLive && chosen ? updatedLine([chosen], state.lang) : ""}
+        ${isLive && chosen ? `<div>${updatedLine([chosen], state.lang)}${oldLine([chosen], state.lang)}</div>` : ""}
         ${isLive && f.note ? `<p class="flex items-start gap-3 rounded-xl bg-oro-light px-4 py-3">${icon("info", "mt-0.5 text-[#B0461E]")}<span class="min-w-0 break-words">${escapeHtml(f.note)}</span></p>` : ""}`;
 }
 

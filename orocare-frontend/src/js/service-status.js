@@ -1,6 +1,6 @@
 // The only place that decides what patients see for one service at one facility: today's state, crowd level,
 // cutoff and "updated" time. Nothing here is made up: what the backend did not say stays unknown.
-import { CROWD_LEVELS, LEVEL_EXPIRY } from "./crowd-level.js";
+import { CROWD_LEVELS, LEVEL_EXPIRY, LEVEL_OLD } from "./crowd-level.js";
 import { formatTime, parseTime } from "./cutoff.js";
 import { timeAgoShort } from "./time-ago.js";
 
@@ -29,7 +29,7 @@ export const manilaTime = (ms) => formatTime(manila(ms).getUTCHours() * 60 + man
 
 const isToday = (ms) => Number.isFinite(ms) && manilaDate(ms) === manilaDate(realNow());
 
-const NO_ANSWER = { today: null, todayAt: null, crowd: "Unknown", crowdAt: null, cutoff: null, sample: false };
+const NO_ANSWER = { today: null, todayAt: null, crowd: "Unknown", crowdAt: null, isOld: false, cutoff: null, sample: false };
 
 // Puts the backend's answer (from status-api.js, or null) onto the directory in facilities.js.
 // The directory's own crowd, doctor, cutoff, note and "updated" values are made up, so none of them may get through.
@@ -47,6 +47,7 @@ export function withStatus(directory, answer) {
 }
 
 // today: "confirmed", "scheduled", "unavailable" or null (not known). todayAt and crowdAt are times in ms or null.
+// isOld: the level still counts, but is an hour old or more, so it may have changed.
 // Checked again on every call, so a level expires by itself even when no new answer comes.
 export function serviceStatus(facility, key) {
     const saved = facility.serviceStates?.[key];
@@ -57,7 +58,8 @@ export function serviceStatus(facility, key) {
     const isOldAnswer = ["confirmed", "unavailable"].includes(status.today) && !isToday(status.todayAt);
     const today = isOldAnswer ? "scheduled" : status.today;
     const isCurrent = today === "confirmed" && status.crowdAt !== null && realNow() - status.crowdAt <= LEVEL_EXPIRY;
-    return { ...status, today, crowd: isCurrent ? status.crowd : "Unknown" };
+    const crowd = isCurrent ? status.crowd : "Unknown";
+    return { ...status, today, crowd, isOld: crowd !== "Unknown" && realNow() - status.crowdAt >= LEVEL_OLD };
 }
 
 // true, false, or null when nobody said so today

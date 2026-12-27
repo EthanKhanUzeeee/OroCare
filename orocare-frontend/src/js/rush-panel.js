@@ -6,7 +6,7 @@ import { checkCutoff } from "./cutoff.js";
 import { escapeHtml } from "./escape-html.js";
 import { finderText } from "./finder-text.js";
 import { hasPoint, locate } from "./geo.js";
-import { callTarget, closeButton, hasAnswer, liveNotice, offeredServices, offers, serviceLabel, SERVICES, stateTag, timeBox, updatedLine, whereLine } from "./patientView.js";
+import { callTarget, closeButton, hasAnswer, liveNotice, offeredServices, offers, oldLine, serviceLabel, SERVICES, stateTag, timeBox, updatedLine, whereLine } from "./patientView.js";
 import { planText } from "./plan-text.js";
 import { SELECTED_MARK } from "./plan-view.js";
 import { rushPlaces } from "./recommend.js";
@@ -17,17 +17,18 @@ import { doctorToday } from "./service-status.js";
 const TEXT = {
     en: {
         open: "In a Rush", close: "Close", intro: "See the nearest places that are Not Busy right now.",
-        emergency: "Is this an emergency? Do not wait.", er: "Emergency Help",
+        emergency: "Is this an emergency? Do not wait.", er: "Emergency help",
         place: "Share your location", share: "Use my location", locating: "Finding your location...", ready: "We have your location.", again: "Update",
         why: "We need it to find the nearest place. OroCare does not save it.",
         denied: "Location is turned off for this site. Turn it on in your browser settings, then try again.", unavailable: "We could not find your location. Try again.",
         need: "What do you need?", needHint: "Choose one or more.", first: "Share your location first, then the places show here.",
         found: (n) => `${n} Not Busy ${n === 1 ? "place" : "places"}, nearest first`,
-        none: (what) => `No place is Not Busy for ${what} right now.`, noneAll: "No place can do any of these services today.", all: "See all places",
+        none: (what) => `No place was updated as Not Busy for ${what} in the last hour.`, noneAll: "No place can do any of these services today.", all: "See all places",
         places: (n) => `${n} ${n === 1 ? "place" : "places"}, nearest first`,
         fallback: {
+            earlier: () => "No place was updated as Not Busy in the last hour. These were Not Busy earlier. Call before you go.",
             mostly: (n) => `No place is Not Busy for all of these right now. You can choose fewer services, or pick from these places. They offer all of them, and ${n === 2 ? "one is" : "most are"} Not Busy.`,
-            offered: () => "The places that offer all of these are busy or not confirmed right now. You can choose fewer services, or pick from these places.",
+            offered: () => "The places that offer all of these are busy, not confirmed or not updated in the last hour. You can choose fewer services, or pick from these places.",
             partly: () => "No place can do all of these today. You can choose fewer services, or pick from these places. They can do the most of them.",
         },
         notOffered: "Not offered here:", notToday: "Not possible today:",
@@ -41,11 +42,12 @@ const TEXT = {
         denied: "Wala gitugotan ang lokasyon para ani nga site. I-on kini sa settings sa imong browser, unya sulayi pag-usab.", unavailable: "Wala namo makit-i ang imong lokasyon. Sulayi pag-usab.",
         need: "Unsa ang imong kinahanglan?", needHint: "Pagpili og usa o daghan pa.", first: "Ipaambit una ang imong lokasyon, unya mogawas dinhi ang mga lugar.",
         found: (n) => `${n} ka lugar nga dili busy, una ang pinakaduol`,
-        none: (what) => `Walay lugar nga dili busy para sa ${what} karon.`, noneAll: "Walay lugar nga makahimo ani nga mga serbisyo karon.", all: "Tan-awa ang tanang lugar",
+        none: (what) => `Walay lugar nga gi-update nga dili busy para sa ${what} sa miaging oras.`, noneAll: "Walay lugar nga makahimo ani nga mga serbisyo karon.", all: "Tan-awa ang tanang lugar",
         places: (n) => `${n} ka lugar, una ang pinakaduol`,
         fallback: {
+            earlier: () => "Walay lugar nga gi-update nga dili busy sa miaging oras. Kini sila dili busy ganina. Tawag una sa dili pa ka molakaw.",
             mostly: (n) => `Walay lugar nga dili busy para sa tanan ani karon. Pwede ka mopili og mas gamay nga serbisyo, o mopili ani nga mga lugar. Naa nila ang tanan, ug ${n === 2 ? "usa ang" : "kadaghanan"} dili busy.`,
-            offered: () => "Busy o wala pa makumpirma karon ang mga lugar nga naay tanan ani. Pwede ka mopili og mas gamay nga serbisyo, o mopili ani nga mga lugar.",
+            offered: () => "Busy, wala pa makumpirma o wala ma-update sa miaging oras ang mga lugar nga naay tanan ani. Pwede ka mopili og mas gamay nga serbisyo, o mopili ani nga mga lugar.",
             partly: () => "Walay lugar nga makahimo sa tanan ani karon. Pwede ka mopili og mas gamay nga serbisyo, o mopili ani nga mga lugar. Sila ang makahimo sa pinakadaghan.",
         },
         notOffered: "Wala diri:", notToday: "Dili mahimo karon:",
@@ -59,11 +61,12 @@ const TEXT = {
         denied: "Hindi pinayagan ang lokasyon para sa site na ito. I-on ito sa settings ng iyong browser, saka subukan ulit.", unavailable: "Hindi namin mahanap ang iyong lokasyon. Subukan ulit.",
         need: "Ano ang kailangan mo?", needHint: "Pumili ng isa o higit pa.", first: "Ibahagi muna ang iyong lokasyon, saka lalabas dito ang mga lugar.",
         found: (n) => `${n} lugar na hindi busy, una ang pinakamalapit`,
-        none: (what) => `Walang lugar na hindi busy para sa ${what} ngayon.`, noneAll: "Walang lugar na makakagawa ng mga serbisyong ito ngayon.", all: "Tingnan ang lahat ng lugar",
+        none: (what) => `Walang lugar na na-update bilang hindi busy para sa ${what} sa nakaraang oras.`, noneAll: "Walang lugar na makakagawa ng mga serbisyong ito ngayon.", all: "Tingnan ang lahat ng lugar",
         places: (n) => `${n} lugar, una ang pinakamalapit`,
         fallback: {
+            earlier: () => "Walang lugar na na-update bilang hindi busy sa nakaraang oras. Hindi busy ang mga ito kanina. Tumawag muna bago pumunta.",
             mostly: (n) => `Walang lugar na hindi busy para sa lahat ng ito ngayon. Pwede kang pumili ng mas kaunting serbisyo, o pumili sa mga lugar na ito. Mayroon sila ng lahat, at ${n === 2 ? "isa ang" : "karamihan ay"} hindi busy.`,
-            offered: () => "Busy o hindi pa kumpirmado ngayon ang mga lugar na may lahat ng ito. Pwede kang pumili ng mas kaunting serbisyo, o pumili sa mga lugar na ito.",
+            offered: () => "Busy, hindi pa kumpirmado o hindi na-update sa nakaraang oras ang mga lugar na may lahat ng ito. Pwede kang pumili ng mas kaunting serbisyo, o pumili sa mga lugar na ito.",
             partly: () => "Walang lugar na makakagawa ng lahat ng ito ngayon. Pwede kang pumili ng mas kaunting serbisyo, o pumili sa mga lugar na ito. Sila ang makakagawa ng pinakamarami.",
         },
         notOffered: "Wala rito:", notToday: "Hindi pwede ngayon:",
@@ -124,6 +127,7 @@ function manyServices(f, missing, { state, services, t }) {
             </li>`;
     }).join("")}
         </ul>
+        <div class="mt-2.5 empty:hidden">${oldLine(services.filter((key) => !isMissing(key)).map((key) => offeredServices(f, key)[0]), state.lang)}</div>
         ${services.some((key) => !isMissing(key) && checkCutoff(offeredServices(f, key)[0].cutoff, nowMinutes()).status === "soon") ? `<p class="mt-2.5 text-[15px] text-stone-600">${x.checkMap}</p>` : ""}
         ${lines.filter(([, list]) => list.length).map(([words, list]) => `<p class="mt-2.5 text-[#B3261E]"><b class="font-semibold">${words}</b> ${names(list)}</p>`).join("")}`;
 }

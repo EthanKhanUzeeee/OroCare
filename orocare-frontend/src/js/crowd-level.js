@@ -6,6 +6,12 @@ export const CROWD_LEVELS = ["Not Busy", "Busy", "Very Busy", "Unknown"];
 // After this long, a level saved by staff is too old to trust. The server uses the same limit.
 export const LEVEL_EXPIRY = 2 * 60 * 60000;
 
+// After this long, patients are told that the level may have changed, and "In a Rush" no longer counts it as Not Busy
+export const LEVEL_OLD = 60 * 60000;
+
+// After this long, the Staff Desk asks if the level is still right
+export const LEVEL_CHECK = 90 * 60000;
+
 // "12" -> 12. Returns null for anything that is not a whole number from 0 to 999, the most the server accepts.
 export function parseCount(text) {
     const trimmed = String(text ?? "").trim();

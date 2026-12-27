@@ -47,14 +47,14 @@ test("no answer: nothing from the sample directory gets through", () => {
         const rows = offeredServices(facility, "all");
         assert.ok(rows.length > 0);
         rows.forEach(({ cat, ...status }) =>
-            assert.deepEqual(status, { today: null, todayAt: null, crowd: "Unknown", crowdAt: null, cutoff: null, sample: false }));
+            assert.deepEqual(status, { today: null, todayAt: null, crowd: "Unknown", crowdAt: null, isOld: false, cutoff: null, sample: false }));
     }
 });
 
 test("a good answer is shown as sent", () => {
     const { facility, dental } = statusFor();
     assert.deepEqual(dental, {
-        today: "confirmed", todayAt: NOON - 2 * HOUR, crowd: "Busy", crowdAt: NOON - HOUR, cutoff: "3:00 PM", sample: false,
+        today: "confirmed", todayAt: NOON - 2 * HOUR, crowd: "Busy", crowdAt: NOON - HOUR, isOld: true, cutoff: "3:00 PM", sample: false,
     });
     assert.equal(doctorToday(facility), true);
     assert.equal(facility.note, "Bring ID");
@@ -98,7 +98,7 @@ test("a level only counts when the service is confirmed today", () => {
 test("bad fields are dropped one by one", () => {
     const bad = { today: "yes", todayAt: "soon", crowd: "Empty", crowdAt: iso(NOON + HOUR), cutoff: "<b>noon</b>", sample: "true" };
     const { facility, dental } = statusFor({ service: bad, facility: { doctorIn: "yes", note: { a: 1 }, detailsAt: 5 } });
-    assert.deepEqual(dental, { today: null, todayAt: null, crowd: "Unknown", crowdAt: null, cutoff: null, sample: false });
+    assert.deepEqual(dental, { today: null, todayAt: null, crowd: "Unknown", crowdAt: null, isOld: false, cutoff: null, sample: false });
     assert.deepEqual([facility.doctorIn, facility.note, facility.detailsAt], [null, "", null]);
 
     const answer = readStatus(body({ facility: { note: "x".repeat(500), services: [null, 5, { service: "surgery" }, { service: "__proto__" }] } }));
@@ -138,4 +138,12 @@ test("a slow old answer never replaces a newer one", async () => {
     waiting[0]("old");
     await Promise.all(both);
     assert.deepEqual(shown, ["new"]);
+});
+
+test("a level is marked old after 1 hour and gone after 2", () => {
+    const at = (minutes) => { const { crowd, isOld } = statusFor({}, minutes * 60000 - HOUR).dental; return [crowd, isOld]; };
+    assert.deepEqual(at(59), ["Busy", false]);
+    assert.deepEqual(at(60), ["Busy", true]);
+    assert.deepEqual(at(120), ["Busy", true]);
+    assert.deepEqual(at(121), ["Unknown", false]);
 });
