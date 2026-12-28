@@ -1,4 +1,4 @@
-// "npm start": what the hosting service runs. Settings come from the environment, or from .env.local. See DEPLOY.md.
+// "npm start": what the hosting service runs. Settings come from the environment, or from .env.local. See README.md.
 import { fileURLToPath } from "node:url";
 import { loadNeonEnv, ownerAddress } from "./neon-env.js";
 import { startOnline } from "./online.js";

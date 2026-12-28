@@ -69,7 +69,7 @@ async function start() {
     });
     await listen(server, API_PORT);
     cleanups.push(() => closeServer(server));
-    console.log(`API ready: http://127.0.0.1:${API_PORT}/api/status`);
+    console.log(`API ready: http://127.0.0.1:${API_PORT}/api/health`);
 
     if (withWebsite) {
         const website = startWebsite(WEBSITE_FOLDER, WEBSITE_PORT);

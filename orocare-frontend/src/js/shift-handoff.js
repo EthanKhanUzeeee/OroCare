@@ -5,7 +5,7 @@ import { nowMinutes } from "./clock.js";
 import { LEVEL_EXPIRY } from "./crowd-level.js";
 import { parseTime } from "./cutoff.js";
 import { escapeHtml } from "./escape-html.js";
-import { crowdBadge, serviceLabel } from "./patientView.js";
+import { crowdBadge, serviceLabel } from "./service-labels.js";
 import { askHandoff, getDesk, getHandoffReady } from "./staff-api.js";
 import { timeAgo } from "./time-ago.js";
 

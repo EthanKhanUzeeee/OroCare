@@ -1,7 +1,7 @@
-# Render reads this file to set up the site. See DEPLOY.md.
+# Render reads this file to set up the site. See README.md.
 services:
   - type: web
-    name: orocare
+    name: orocare-staff
     runtime: node
     plan: free
     region: singapore

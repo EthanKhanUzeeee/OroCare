@@ -1,12 +1,11 @@
 {
-  "name": "orocare",
+  "name": "orocare-staff",
   "private": true,
   "scripts": {
+    "setup": "npm ci --prefix backend && npm ci --prefix orocare-frontend",
+    "dev": "node backend/src/beta.js",
     "build": "npm run build --prefix orocare-frontend",
-    "start": "node backend/src/start.js"
-  },
-  "dependencies": {
-    "@neon/config": "^1.19.0",
-    "@neon/env": "^2.2.0"
+    "start": "node backend/src/start.js",
+    "test": "npm test --prefix orocare-frontend && npm test --prefix backend"
   }
 }

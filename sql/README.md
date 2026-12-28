@@ -2,7 +2,7 @@
 
 The files that build the OroCare database. SQL is the language used to create and read database tables. The database is Postgres.
 
-You do not run these by hand. `npm run beta` in the `backend` folder applies any file the database does not have yet, in order.
+You do not run these by hand. `npm run dev` in the project folder applies any file the database does not have yet, in order.
 
 | File | What it does |
 | --- | --- |
@@ -31,7 +31,7 @@ You do not run these by hand. `npm run beta` in the `backend` folder applies any
 
 - No patient data, locations or internet (IP) addresses are stored.
 - `is_sample` marks made-up rows. It turns off when staff save the row.
-- Names, addresses, phone numbers and links are not here. They are in `orocare-frontend/src/data/facilities.js`.
+- Facility names are not here. They are in `orocare-frontend/src/data/facilities.js`.
 
 ## How security works
 
@@ -46,6 +46,6 @@ You do not run these by hand. `npm run beta` in the `backend` folder applies any
 
 - Add a new numbered file, for example `007_new_table.sql`. Do not edit a file that was already applied, because the change would be skipped.
 - Turn on Row Level Security for each new table, as `002_security.sql` does.
-- If a facility's services change, change the website's list too (`orocare-frontend/src/data/facilities.js`).
+- If you add a facility, add its name to `orocare-frontend/src/data/facilities.js` too.
 - Try each file on the beta first, not on a real database.
 - Never put passwords or secret keys in these files. The backend makes the database passwords by itself.

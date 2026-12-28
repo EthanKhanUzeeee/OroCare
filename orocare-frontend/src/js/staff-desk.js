@@ -4,7 +4,7 @@
 import { formatTime, parseTime } from "./cutoff.js";
 import { CROWD_LEVELS, LEVEL_CHECK, LEVEL_EXPIRY, levelForCount, parseCount } from "./crowd-level.js";
 import { escapeHtml } from "./escape-html.js";
-import { serviceLabel } from "./patientView.js";
+import { serviceLabel } from "./service-labels.js";
 import { createTabs, ICONS, initials, panelHtml, tabBarHtml } from "./desk-tabs.js";
 import { createSelectMenu } from "./select-menu.js";
 import { serviceArt } from "./service-art.js";
@@ -81,9 +81,6 @@ const describeDetails = ({ doctorIn, note, doctors }) => `Doctor in today: ${doc
 
 /* ---------- HTML ---------- */
 
-// The page has no top bar here, so this is the way back
-const LEAVE_BUTTON = `<button type="button" data-leave class="min-h-[44px] text-sm font-semibold text-pine underline underline-offset-4 rounded ${RING}">Go to the Patient Page</button>`;
-
 const signInHtml = () => `
     <form novalidate class="${PANEL_CLASS} max-w-md mx-auto space-y-4">
         <p class="flex items-center gap-2 font-brand font-semibold text-xl text-pine"><img src="/images/logo-mark.svg" alt="" width="37" height="44" class="h-8 w-auto" />OroCare</p>
@@ -103,8 +100,7 @@ const signInHtml = () => `
         <p id="signin-error" data-error role="alert" class="${ERROR_CLASS}"></p>
         <button type="submit" class="${MAIN_BUTTON} w-full">Sign In</button>
         <p class="text-sm text-stone-600">No account? Ask your facility manager for an account.</p>
-    </form>
-    <p class="mt-3 text-center">${LEAVE_BUTTON}</p>`;
+    </form>`;
 
 // Beta only: the server offers this, and never does online
 const pickerHtml = (facilities) => `
@@ -232,7 +228,6 @@ function accountHtml(user, facilityId, nameOf, isManager) {
         <div class="grid gap-3 sm:grid-cols-2">
             ${tile("data-handoff", "handoff", "Shift Handoff", "See what the next clerk should check first.", ["#E1EEFB", "#1F5488"])}
             ${user.shared ? "" : tile("data-password", "key", "Change Password", "Use at least 12 characters.", ["#EAE6FA", "#5A4392"])}
-            ${tile("data-leave", "page", "Patient Page", "See what patients see. You stay signed in.", ["#DCF4EA", "#0E5A47"])}
             ${tile("data-signout", "signout", user.shared ? "Choose Another Facility" : "Sign Out", user.shared ? "Go back to the list of facilities." : "Do this when you leave a shared computer.", ["#FCE9E6", "#B3261E"])}
         </div>
         ${isManager ? `<section data-accounts class="desk-card space-y-3" style="--tint: #DDF1F6; --on-tint: #1B6379"></section>` : ""}`;
@@ -857,15 +852,12 @@ function createDialog() {
 
 /* ---------- The desk ---------- */
 
-export function createStaffDesk(container, { facilities, onStatusChanged, onLeave }) {
+export function createStaffDesk(container, { facilities }) {
     const nameOf = (id) => facilities.find((f) => f.id === id)?.name ?? id;
     container.innerHTML = `<div data-signin hidden></div><div data-problem hidden></div><div data-desk hidden class="space-y-6"></div><p data-loading role="status" class="text-center text-stone-600">Loading...</p>`;
     const signInBox = container.querySelector("[data-signin]");
     const problemBox = container.querySelector("[data-problem]");
     const deskBox = container.querySelector("[data-desk]");
-    container.addEventListener("click", (e) => {
-        if (e.target.closest("[data-leave]")) onLeave();
-    });
     const dialog = createDialog();
     const handoff = createShiftHandoff(document.getElementById("shift-handoff"), {
         onSignedOut: () => showSignIn(SESSION_ENDED),
@@ -1098,7 +1090,6 @@ export function createStaffDesk(container, { facilities, onStatusChanged, onLeav
 
     function afterSave() {
         drawSummary();
-        onStatusChanged();
     }
 
     function applyDesk(desk, readAt) {

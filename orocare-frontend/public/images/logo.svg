@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="26 12 468 177" role="img" aria-label="OroCare CDO Health">
-  <path fill="none" stroke="#5CCB9F" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" d="M108 24.5A60 60 0 0 0 40 84C40 124 82 148 100 176C118 148 160 124 160 84H138L126 106L109 62L98 84H82"/>
-  <path fill="#F0802B" stroke="#F0802B" stroke-width="4" stroke-linejoin="round" d="M143 20h12v13h13v12h-13v13h-12V45h-13V33h13Z"/>
-  <g font-family="Outfit, Figtree, 'Segoe UI', sans-serif">
-    <text x="192" y="109" fill="#0E5A47" font-size="78" font-weight="600" letter-spacing="-1.56" textLength="299.2" lengthAdjust="spacingAndGlyphs">OroCare</text>
-    <text x="194" y="147" fill="#1B2A41" font-size="23" textLength="124" lengthAdjust="spacingAndGlyphs">CDO Health</text>
-  </g>
-</svg>
