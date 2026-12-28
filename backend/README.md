@@ -61,13 +61,13 @@ npm test
 | Address | Who | What it does |
 | --- | --- | --- |
 | `GET /api/health` | Everyone | Says if the database answers |
-| `GET /api/status` | Everyone | The status of all nine facilities |
+| `GET /api/status` | Everyone | The status of all nine facilities, with the doctors of the ones that take part |
 | `POST /api/login`, `POST /api/logout`, `GET /api/me` | Everyone | Sign in, sign out, who am I |
 | `POST /api/password` | Signed in | Change your own password |
 | `GET /api/desk` | That facility's staff | Everything on the Staff Desk |
 | `PUT /api/desk/service` | That facility's staff | Save one service |
-| `POST /api/desk/confirm-all` | That facility's staff | Confirm the services nobody decided on yet today |
-| `PUT /api/desk/details` | That facility's staff | Save the doctor status and advisory |
+| `POST /api/desk/confirm-all` | That facility's staff | Confirm the services nobody decided on yet today. The website has no button for it anymore |
+| `PUT /api/desk/details` | That facility's staff | Save the doctors' statuses and notes, and the advisory |
 | `GET`, `POST`, `PATCH /api/staff` | That facility's manager | List, add, or turn staff access on and off |
 | `GET /api/handoff` | Signed in | Says if Gemini is set up |
 | `POST /api/handoff` | That facility's staff | Ask Gemini for an order |

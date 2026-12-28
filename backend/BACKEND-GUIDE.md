@@ -2,7 +2,7 @@
 
 For the backend/database team. This covers the whole website.
 
-> **Update, 25 Dec 2026: a local beta now does what this guide asks.** It has a real Postgres database, staff login and shared statuses, but it runs only on your own computer. To run it, see [README.md](README.md). The guide below is still the plan for going live. Where it differs from the beta, use the table here.
+> **Update, 25 Dec 2026: a local beta now does what this guide asks.** It has a real Postgres database, staff login and shared statuses, and it runs on your own computer. To run it, see [README.md](README.md). On 28 Dec 2026: a demo of it can also go online with Render and Neon, still with sample data. See [../DEPLOY.md](../DEPLOY.md). The guide below is still the plan for going live. Where it differs from the beta, use the table here.
 
 ### Where the beta differs from this guide
 
@@ -21,15 +21,18 @@ For the backend/database team. This covers the whole website.
 | Do not write your own password storage | The beta stores passwords itself, as scrypt hashes, because there is no login service on your computer |
 | Staff are invited by email and set their own password | The manager types a temporary password and shares it privately. No email is sent, and a forgotten password cannot be reset yet |
 | Removing a staff member | The manager turns their access off, and can turn it on again. The change history keeps their name |
-| Not in this guide | A change history, a "confirm all" button, crowd ranges per facility, sample data marks, and the Shift handoff with Gemini |
+| One doctor status per facility | Also the doctors of each service: in, on a break or out today, with a short note. Patients see their names. There is no screen to add or rename doctors yet |
+| No reason for a service that is not available | Staff can give a reason, and patients can read it |
+| Not in this guide | A change history, crowd ranges per facility, sample data marks, and the Shift handoff with Gemini |
 
 ### What is left before going live
 
-- [ ] A hosted Postgres database, with backups. Only the project owner's login may change its tables.
-- [ ] The API and the website online, with HTTPS.
+- [ ] Backups for the hosted Postgres database (Neon). Only the project owner's login may change its tables.
+- [ ] The real version online. Render has only the demo, with sample data.
 - [ ] Real accounts in place of the beta ones, and password reset by email. Decide if a ready-made login service should do this.
 - [ ] A legal and privacy review. The privacy notice on the website is a draft.
 - [ ] A nurse to review the phrase list, above all the emergency phrases, and native speakers to review the wording.
+- [ ] Real doctor names in place of the placeholders, with each facility's agreement, and a screen for managers to add and rename them.
 - [ ] Each facility to confirm its own crowd ranges, services and cutoffs. Its own ranges go in `facility_crowd_ranges`.
 - [ ] `DEMO_CLOCK` set to `false` in `orocare-frontend/src/js/clock.js`, and `OROCARE_DEMO_CLOCK` not set on the server.
 - [ ] A test with the real Gemini. So far only a pretend one was used.
@@ -47,7 +50,7 @@ The website is plain JavaScript with Vite (not React). It reads statuses from th
 
 | Problem now | Why it matters |
 |---|---|
-| The beta runs on one computer only | Patients on their own phones cannot open it |
+| The online version is only a demo | A free Render site sleeps after 15 minutes without visitors |
 | Most statuses are sample data | Nobody can use them to choose a facility |
 | The accounts are pretend ones, and only two facilities have them | Real staff cannot sign in yet |
 
@@ -322,7 +325,7 @@ If two staff save the same service at nearly the same time, the last one wins. T
 
 ## Files and handover
 
-- Put database changes in the `sql/` folder as numbered migration files. The next one starts with `004_`. Do not edit the files that are already there.
+- Put database changes in the `sql/` folder as numbered migration files. The next one starts with `007_`. Do not edit the files that are already there.
 - Test on a test project first, not the real one.
 - Send the frontend team the server address, the public key and two test accounts for one facility: a manager and a staff member. Share the test passwords privately, not in a file.
 - If you need to change a name or value in steps 1 or 2, tell the frontend team before they connect it.
