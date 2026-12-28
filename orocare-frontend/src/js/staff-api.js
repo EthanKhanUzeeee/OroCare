@@ -50,7 +50,6 @@ export const changePassword = (current, next) => call("POST", "/password", { cur
 export const getDesk = (facility) => call("GET", at("/desk", facility));
 export const saveService = (edit) => call("PUT", "/desk/service", edit);
 export const saveDetails = (edit) => call("PUT", "/desk/details", edit);
-export const confirmAll = (facility) => call("POST", "/desk/confirm-all", { facility });
 
 export const getStaff = (facility) => call("GET", at("/staff", facility)).then(({ staff }) => staff);
 export const addStaff = (person) => call("POST", "/staff", person);

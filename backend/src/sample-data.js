@@ -8,7 +8,7 @@
 // minutes: how long ago it was updated
 
 const confirmed = (waiting, minutes, cutoff) => ({ today: "confirmed", waiting, minutes, cutoff });
-const unavailable = (minutes, cutoff) => ({ today: "unavailable", waiting: null, minutes, cutoff });
+const unavailable = (minutes, cutoff, reason) => ({ today: "unavailable", waiting: null, minutes, cutoff, reason });
 const scheduled = (cutoff) => ({ today: "scheduled", waiting: null, minutes: 0, cutoff });
 
 export const SAMPLE_FACILITIES = {
@@ -18,7 +18,7 @@ export const SAMPLE_FACILITIES = {
         services: {
             consultation: confirmed(22, 12, "4:00 PM"),
             prenatal: confirmed(11, 18, "2:00 PM"),
-            dental: unavailable(45, "4:00 PM"),
+            dental: unavailable(45, "4:00 PM", "The dental chair is being repaired."),
             refill: confirmed(12, 25, "4:00 PM"),
             lab: confirmed(19, 9, "10:00 AM"),
             medcert: scheduled("4:00 PM"),
@@ -108,3 +108,40 @@ export const SAMPLE_FACILITIES = {
         },
     },
 };
+
+// PLACEHOLDER DOCTORS. These are not real people, and nobody at any facility works under these names here.
+// Real names need the facility's agreement first.
+const SPECIALTIES = {
+    consultation: ["Family Medicine", "Internal Medicine", "General Practice"],
+    prenatal: ["OB-GYN", "OB-GYN"],
+    vaccination: ["Pediatrics", "Pediatrics"],
+    dental: ["General Dentistry", "Oral Surgery"],
+    refill: ["Family Medicine", "Internal Medicine"],
+    lab: ["Pathology", "Pathology"],
+    medcert: ["Family Medicine", "General Practice"],
+};
+const FIRST_NAMES = ["Alma", "Benjie", "Carla", "Dario", "Elena", "Felix", "Gina", "Hector", "Irene", "Jomar", "Karina", "Leo", "Mila"];
+const LAST_NAMES = ["Abellar", "Bantilan", "Cordova", "Dumalag", "Estrella", "Fontanilla", "Galvez", "Hilario", "Ibarra", "Jacinto", "Lagrimas"];
+
+// By place in the list, so the demo shows every status. Other services: the first is in, the second is out.
+const SAMPLE_MARKS = {
+    consultation: [["in", "Available until 3:00 PM"], ["break", "Back at 11:00 AM"], ["out", "Available from 1:00 PM"]],
+    prenatal: [["in", ""], ["out", "Available from 1:00 PM"]],
+    lab: [["in", ""], ["break", ""]],
+};
+
+// One entry per doctor. state: "in", "break", "out" or null (not marked yet), so it fits the sample status of the service
+export function sampleDoctors(facility) {
+    const start = Object.keys(SAMPLE_FACILITIES).indexOf(facility) * 17;
+    let count = 0;
+    return Object.entries(SAMPLE_FACILITIES[facility].services).flatMap(([service, { today }]) =>
+        SPECIALTIES[service].map((specialty, place) => {
+            const n = start + count++;
+            const [state, note] = SAMPLE_MARKS[service]?.[place] ?? [place === 0 ? "in" : "out", ""];
+            return {
+                service, specialty, place,
+                name: `Dr. ${FIRST_NAMES[n % FIRST_NAMES.length]} ${LAST_NAMES[n % LAST_NAMES.length]}`,
+                ...(today === "confirmed" ? { state, note } : { state: today === "scheduled" ? null : "out", note: "" }),
+            };
+        }));
+}

@@ -3,7 +3,7 @@
 const WORDS = {
     en: {
         banner: "Beta with sample data. Do not use it to decide where to go for care.",
-        title: "Privacy notice",
+        title: "Privacy Notice",
         close: "Close",
         points: [
             "OroCare does not ask for your name or contact details.",
@@ -18,7 +18,7 @@ const WORDS = {
     },
     bis: {
         banner: "Beta kini nga adunay sampol nga datos. Ayaw kini gamita sa pagpili kung asa magpatambal.",
-        title: "Pahibalo sa privacy",
+        title: "Pahibalo sa Privacy",
         close: "Isira",
         points: [
             "Ang OroCare dili mangayo sa imong ngalan o contact details.",
@@ -33,7 +33,7 @@ const WORDS = {
     },
     fil: {
         banner: "Beta ito na may sample na datos. Huwag itong gamitin sa pagpili kung saan magpapagamot.",
-        title: "Paunawa sa privacy",
+        title: "Paunawa sa Privacy",
         close: "Isara",
         points: [
             "Hindi hinihingi ng OroCare ang iyong pangalan o contact details.",

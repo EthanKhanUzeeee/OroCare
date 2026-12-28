@@ -253,7 +253,7 @@ export function createShiftHandoff(dialog, { onReview, onSignedOut }) {
                 <div class="p-4 sm:p-6 space-y-4">
                     <div class="flex items-start justify-between gap-3 border-b border-stoneborder pb-3">
                         <div>
-                            <h2 id="handoff-title" tabindex="-1" class="font-serif text-2xl font-bold text-ink focus:outline-none">Shift handoff</h2>
+                            <h2 id="handoff-title" tabindex="-1" class="font-serif text-2xl font-bold text-ink focus:outline-none">Shift Handoff</h2>
                             <p class="text-sm text-stone-600">${escapeHtml(facility.name)}. Shows saved updates only.</p>
                         </div>
                         <button type="button" data-close aria-label="Close" class="w-11 h-11 shrink-0 border border-stoneborder rounded-lg text-stone-700 hover:bg-paper font-semibold ${RING}">✕</button>

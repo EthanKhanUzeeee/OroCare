@@ -2,6 +2,48 @@
 
 Run it with the backend: `npm run beta` in `backend`. Steps are in `../README.md`. `npm run dev` alone also opens the site, but it says that live status is not available.
 
+## 28 Dec 2026: a small window for one service
+- Pressing a service on a card opens its own small window, not the details: how busy it is, the walk-in cutoff, what to bring, and the doctors of that service with their status and note. The code is in `src/js/service-details.js`. "Details" still opens the whole facility.
+- "Clear" is above the services, on the right. The line under them ("2 chosen") is gone.
+- Visit Info has its own icon, and its order is Location, Booking, "Save as My Hospital".
+- Staff Desk, Doctors: "Hide Note" closes the note field. A closed note stays as one short line with "Edit Note", because patients still see it. Save is wide and in the center.
+
+## 28 Dec 2026: choose one or more services
+- The seven services are in rows of four and three. Each tap adds a service or takes it away, and "Clear" removes them all. The "All services" tile is gone.
+- With one service, the list shows only the places where it is available now: confirmed today and before its cutoff. The card shows only that service.
+- With several, the places that have all of them come first, then the ones that have some. Each card says which chosen services are not available, closed, not confirmed or not offered.
+- With none, every place shows, with only the number of services available now. The details list them.
+- "Plan My Visit" starts with all the chosen services. The order is in `orderPlaces` in `src/js/recommend.js`.
+
+## 28 Dec 2026: Details with three tabs, and doctors for patients
+- The details window has three tabs. **Services:** Available Services, Not Confirmed Yet, Not Available and Closed. An available service opens to show what to bring. **Doctors:** one box per service, with each doctor's status and note. **Visit Info:** Location, "Save as My Hospital" and Booking. The code is in `src/js/facility-details.js`.
+- Patients now see doctors' names. The server gives only the service, name, specialty, status and note (`../sql/006_doctor_status.sql`), and nothing for a facility that does not take part. This replaces the older notes below that say patients never see names.
+- Staff can also mark a doctor "On a Break" and add a note such as "Back at 1:00 PM". Status and note count only on the day they were saved. A doctor on a break still counts as in for the facility.
+- The doctors of a service that is not available or closed are gray for patients.
+- Headings on the patient page now start each main word with a capital letter, in all three languages. The new Bisaya and Filipino is a draft.
+
+## 28 Dec 2026: Staff Desk with three tabs
+- **Services:** How to Choose a Level and Services Today. Each card asks "Available Today?": Yes, No or Not confirmed. Only No locks the other boxes, and typing a count changes the answer to Yes. The "Confirm all" button is gone, but the server still answers `/api/desk/confirm-all`. **Doctors:** the doctors of each service, and the advisory. **Account:** Shift Handoff, Change Password, Patient Page, Sign Out, and Staff Accounts for managers. The bar is in `src/js/desk-tabs.js`.
+- Each doctor can be marked In or Out, and it is saved on the server (`../sql/004_doctors.sql`). Patients still see one "doctor in" for the facility, and no names. The names are placeholders, not real doctors. There is no screen to add or rename doctors yet.
+- The cards on the patient page show only services confirmed today that still take walk-ins. The details window has three new sections: "Not Confirmed Yet", "Closed" (the walk-in cutoff has passed), and "Not Available Today", where each service opens to show the reason. The Bisaya and Filipino are drafts.
+- When staff answer No, they can type a reason or tap a common one (`../sql/005_reason.sql`). The reason is shown as typed, in any language.
+- The doctors of a service marked No are gray and locked, and do not count for "doctor in". Their marks come back with the service.
+- The advisory box wraps and grows with its text.
+- "How to Choose a Level" has a new table with the colors of the levels.
+- Headings and buttons on the Staff Desk now start each main word with a capital letter.
+
+## 28 Dec 2026: Staff Desk check
+- The bar at the top is for patients, so it is hidden on the sign-in page and the Staff Desk. "Go to the patient page" and the browser's Back button leave the desk.
+- New look for "Services today": one card per service with its picture, and four boxes of the same size. The dropdowns are our own (`src/js/select-menu.js`), because Safari ignores the height of the usual ones. Each status and level has its own color.
+- The numbers behind a level are only in "How to choose a level" now. The card just says "Suggested: Busy".
+- A Save button turns solid green when its card has something to save.
+- New: 1 hour 30 minutes after a crowd level was set, its row asks if it is still right. "Still the same" keeps it for 2 more hours and leaves anything being typed alone. Sample levels are not asked about.
+- The desk reads the statuses again each minute, so two computers at one facility show the same thing.
+- An advisory from an earlier day now has a warning, because saving the doctor status shows it to patients again.
+- Fixed: every 15 minutes, the online sample refresh made the next save on an open desk fail with "Someone else saved this". The fix is in `../backend/src/seed.js`.
+- Fixed: after adding a person who already has an account, the message said to give them the temporary password, which does not work for them.
+- A new day starts at midnight in the Philippines, even if the computer is set to another time zone.
+
 ## 28 Dec 2026: "My hospital"
 - The trusted place is now called "My hospital" or "My health center" on the page. The code still says "trusted".
 - The bar shows a status only for a chosen service. It says when the place does not offer it, when there is no doctor today, and how old the crowd level is.
@@ -124,7 +166,7 @@ Run it with the backend: `npm run beta` in `backend`. Steps are in `../README.md
 - Demo clock: the app starts at 10:10 AM on each page load. For real use, set `DEMO_CLOCK` to `false` in `src/js/clock.js`.
 - The cards and the compare screen share the same cutoff rules (`src/js/cutoff.js`).
 - "Service ends" times (`closes` in `src/data/facilities.js`) are samples. Replace them with real ones.
-- Carmen still has no confirmed phone number, so its card gives the City Health Office number.
+- Carmen still has no confirmed phone number. Its Call button dials the City Health Office, (088) 880-3199. Since 28 Dec 2026 the page shows only the number, like every other place (`referTo` in `src/data/facilities.js`).
 
 ## 23 Dec 2026: logo, colors, services and booking
 - New vector logo (`public/images/logo-mark.svg`). Teal, orange and navy colors now come from it. One typeface: Figtree.
@@ -145,7 +187,6 @@ Only what is still true of the site today.
 
 ## Not on the site
 Older notes listed these, but they are not in the website now:
-- The "Still accurate" button. Staff can press Save again without changes instead.
 - City Health Office notices that override a facility's status
 - City requests to verify a line, which the older handoff included
 

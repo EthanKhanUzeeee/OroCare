@@ -33,6 +33,126 @@ h3 {
     .panel-top p { @apply mt-1.5 text-[15px] leading-snug text-[#CFEADF]; }
     .panel-close { @apply inline-flex shrink-0 items-center justify-center gap-1.5 min-h-[44px] rounded-full bg-white pl-3 pr-4 font-semibold text-pine transition-colors hover:bg-pine-light focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-pine; }
     .btn-er { @apply min-h-[44px] px-3 sm:px-4 rounded-[10px] bg-[#B3261E] hover:bg-[#8F1D17] text-white; }
+    /* Staff Desk: one card per service. Every box has the same height and shape. */
+    .desk-card { @apply rounded-2xl border border-stoneborder bg-white p-4 sm:p-5; box-shadow: 0 2px 10px rgba(12, 42, 34, 0.05); }
+    .desk-art { @apply grid h-12 w-12 shrink-0 place-items-center rounded-xl; background: var(--tint, #DCF4EA); }
+    .desk-art svg { @apply h-9 w-9; }
+    [data-service="consultation"] { --tint: #DCF4EA; }
+    [data-service="prenatal"] { --tint: #FBE4EA; }
+    [data-service="vaccination"] { --tint: #E1EEFB; }
+    [data-service="dental"] { --tint: #DDF1F6; }
+    [data-service="refill"] { --tint: #FDEBD8; }
+    [data-service="lab"] { --tint: #EAE6FA; }
+    [data-service="medcert"] { --tint: #FBF1CF; }
+    .desk-label { @apply mb-1.5 block text-[13px] font-medium text-stone-600; }
+    .desk-field, .menu-button { @apply h-12 w-full rounded-xl border-[1.5px] border-stoneborder bg-white px-3.5 text-[15px] font-semibold text-ink transition-colors hover:border-pine/50 focus:outline-none focus-visible:border-pine focus-visible:ring-2 focus-visible:ring-pine/40; }
+    .desk-field[aria-invalid="true"], .menu-button.is-invalid { @apply border-[#B3261E]; }
+    .desk-field:disabled, .menu-button:disabled { @apply cursor-not-allowed border-stone-200 bg-stone-100 text-stone-500; }
+    .desk-suggested { @apply mt-1.5 min-h-[20px] text-[13px] font-semibold leading-5; color: var(--level-text); }
+    .save-button { @apply inline-flex h-11 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-pine/40 bg-white px-5 text-[15px] font-semibold text-pine transition-colors hover:bg-pine-light focus:outline-none focus-visible:ring-2 focus-visible:ring-pine focus-visible:ring-offset-2 disabled:opacity-60; }
+    [data-unsaved] .save-button { @apply border-pine bg-pine text-white hover:bg-pine-dark; }
+
+    /* The bar with the three tabs (src/js/desk-tabs.js). On phones the name scrolls away and the tabs stay. */
+    .desk-bar { @apply sticky -top-[62px] z-40 rounded-[22px] bg-pine p-2.5 text-white sm:p-3 md:top-3 md:flex md:items-center md:gap-4; box-shadow: 0 10px 28px rgba(12, 42, 34, 0.22); }
+    .desk-bar-name { @apply flex h-[52px] min-w-0 items-center gap-3 px-1 max-md:mb-2.5 md:flex-1 md:px-0; }
+    .desk-logo { @apply grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-white; }
+    .desk-logo img { @apply h-8 w-auto; }
+    .desk-bar h1 { @apply line-clamp-2 text-[17px] font-semibold leading-[1.15] focus:outline-none; }
+    .desk-bar p { @apply mt-0.5 truncate text-[13px] text-[#BFE3D5]; }
+    .desk-tabs { @apply relative grid grid-cols-3 rounded-2xl bg-pine-dark/45 p-1 md:w-[396px] md:shrink-0; }
+    .desk-tabs.is-wide { @apply w-full; }
+    /* The white shape slides to the chosen tab */
+    .desk-tabs::before { content: ""; @apply absolute bottom-1 left-1 top-1 rounded-xl bg-white transition-transform duration-200 ease-out; width: calc((100% - 8px) / 3); }
+    .desk-tabs[data-index="1"]::before { transform: translateX(100%); }
+    .desk-tabs[data-index="2"]::before { transform: translateX(200%); }
+    .desk-tab { @apply relative inline-flex h-11 items-center justify-center gap-2 rounded-xl px-2 text-[15px] font-semibold text-[#D6EFE5] transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand; }
+    .desk-tab[aria-selected="true"] { @apply text-pine; }
+    .desk-tab svg { @apply h-[18px] w-[18px] shrink-0; }
+    .desk-tab-dot { @apply absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-oro; }
+    .desk-tab-dot[hidden] { display: none; }
+
+    .desk-icon { @apply grid h-10 w-10 shrink-0 place-items-center rounded-xl; background: var(--tint, #DCF4EA); color: var(--on-tint, #0E5A47); }
+    .desk-icon svg { @apply h-5 w-5; }
+    .desk-avatar { @apply grid h-10 w-10 shrink-0 place-items-center rounded-full text-sm font-bold text-ink/80; background: var(--tint, #DCF4EA); }
+    .desk-avatar-big { @apply h-16 w-16 bg-pine text-xl text-white; }
+    .desk-pill { @apply inline-flex items-center rounded-full bg-[#E8F1FB] px-2.5 py-0.5 text-[13px] font-semibold text-[#1F5488]; }
+    .desk-pill.is-on { @apply bg-[#E5F6EC] text-[#17734A]; }
+    .desk-pill.is-off { @apply bg-[#FCE9E6] text-[#B3261E]; }
+    .desk-profile { @apply flex flex-wrap items-center gap-4; background: linear-gradient(120deg, #DCF4EA, #FFFFFF 65%); }
+    .desk-tile { @apply flex items-center gap-3.5 rounded-2xl border border-stoneborder bg-white p-4 text-left transition hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-pine focus-visible:ring-offset-2 motion-reduce:transform-none; box-shadow: 0 2px 10px rgba(12, 42, 34, 0.05); }
+    .desk-tile:hover { border-color: var(--on-tint); box-shadow: 0 8px 20px rgba(12, 42, 34, 0.1); }
+    .desk-tile .desk-icon { @apply h-12 w-12; }
+    .desk-tile .desk-icon svg { @apply h-6 w-6; }
+    .desk-tile-title { @apply block text-base font-semibold; color: var(--on-tint); }
+    .desk-tile-next svg { @apply h-4 w-4 text-stone-400; }
+    .access-on, .access-off { @apply min-h-[44px] rounded-xl border-[1.5px] px-4 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-pine focus-visible:ring-offset-2 disabled:opacity-60; }
+    .access-on { @apply border-[#B5DFC6] bg-[#E5F6EC] text-[#17734A] hover:border-[#17734A]; }
+    .access-off { @apply border-[#F2C2BB] bg-white text-[#B3261E] hover:bg-[#FCE9E6]; }
+
+    .desk-reason { @apply mt-1 rounded-xl bg-[#F5F6F8] p-3.5; }
+    .desk-chip { @apply min-h-[36px] rounded-full border-[1.5px] border-[#CDD3DB] bg-white px-3.5 text-sm font-semibold text-[#475467] transition-colors hover:border-[#475467] focus:outline-none focus-visible:ring-2 focus-visible:ring-pine aria-pressed:border-[#475467] aria-pressed:bg-[#475467] aria-pressed:text-white; }
+    /* The doctors of a service that is not available today */
+    .desk-card.is-off { @apply bg-[#F5F6F6] shadow-none; }
+    .desk-card.is-off > * { @apply opacity-50 grayscale; }
+    .desk-card.is-off .desk-switch label { @apply cursor-not-allowed; }
+
+    /* In or Out for one doctor */
+    .desk-switch { @apply inline-grid rounded-xl bg-[#EEF3F1] p-1; grid-template-columns: repeat(var(--choices, 2), minmax(0, 1fr)); }
+    [data-doctor] .desk-switch { @apply grid; }
+    .desk-switch label { @apply cursor-pointer; }
+    .desk-switch label > span { @apply grid h-9 min-w-[48px] place-items-center rounded-lg px-2.5 text-sm font-semibold text-stone-600 transition-colors; }
+    .desk-switch input:checked + span { @apply bg-[#17734A] text-white; }
+    .desk-switch input[value="break"]:checked + span { @apply bg-[#A05E00] text-white; }
+    .desk-switch input[value="out"]:checked + span { @apply bg-[#5B6675]; }
+    .desk-switch input:focus-visible + span { @apply ring-2 ring-pine ring-offset-2; }
+    .desk-add-note { @apply min-h-[44px] shrink-0 rounded-lg px-2 text-sm font-semibold text-pine underline underline-offset-4 hover:text-pine-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-pine; }
+    .desk-note { @apply h-auto min-h-[76px] resize-none overflow-hidden py-3 font-medium leading-relaxed; }
+    .desk-savebar { @apply sticky bottom-3 z-20 flex items-center gap-4 rounded-2xl border border-stoneborder bg-white px-4 py-3 sm:px-5; box-shadow: 0 10px 28px rgba(12, 42, 34, 0.16); }
+    .desk-savebar.is-center { @apply flex-col gap-2 text-center; }
+    .desk-savebar.is-center .save-button { @apply w-full max-w-sm; }
+    .desk-note-line { @apply break-words text-[15px] leading-snug text-stone-700; }
+
+    /* How to Choose a Level */
+    .desk-guide summary { @apply flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl; }
+    .desk-guide summary::-webkit-details-marker { display: none; }
+    .desk-guide-arrow svg { @apply h-5 w-5 text-stone-500 transition-transform; }
+    .desk-guide[open] .desk-guide-arrow svg { @apply rotate-90; }
+    .desk-tick { @apply mt-px grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#E5F6EC] text-[#17734A]; }
+    .desk-tick svg { @apply h-3 w-3; stroke-width: 3.5; }
+    .desk-art-small { @apply h-9 w-9 rounded-lg; }
+    .desk-art-small svg { @apply h-7 w-7; }
+    .level-table { @apply w-full border-separate text-sm; border-spacing: 0 6px; }
+    .level-table caption { @apply pb-2 text-left font-serif text-base font-semibold text-ink; }
+    .level-table thead th { @apply px-1 pb-1 text-center text-[13px] font-semibold text-stone-600 sm:px-1.5; }
+    .level-table thead th:first-child, .level-table tbody th { @apply text-left; }
+    .level-table thead span { @apply inline-flex items-center gap-1.5 whitespace-nowrap max-[420px]:gap-1; color: var(--level-text, inherit); }
+    .level-table tbody th { @apply pr-2 text-[15px] font-semibold leading-tight text-ink; }
+    .level-table td { @apply w-[21%] px-1 text-center font-semibold sm:px-1.5; }
+    .level-table td span { @apply grid min-h-[44px] place-items-center rounded-xl leading-tight; background: var(--level-back); color: var(--level-text); }
+
+    /* The designed dropdown (src/js/select-menu.js). Each choice has its own color, always with its word. */
+    .menu-button { @apply flex items-center gap-2 text-left max-[420px]:px-3 max-[420px]:text-sm; }
+    .menu-button:not(:disabled) { background: var(--level-back, #fff); color: var(--level-text, #1B2A41); border-color: var(--level-line, #CFE3DB); }
+    .menu-value { @apply min-w-0 flex-1 truncate; }
+    .menu-dot { @apply h-2.5 w-2.5 shrink-0 rounded-full; background: var(--level-dot, #5CCB9F); }
+    .menu-button .menu-dot { @apply max-[420px]:hidden; }
+    .menu-button:disabled .menu-dot { @apply bg-stone-300; }
+    .menu-chevron { @apply h-4 w-4 shrink-0 transition-transform; }
+    .menu-button[aria-expanded="true"] .menu-chevron { @apply rotate-180; }
+    .menu-list { @apply absolute left-0 top-[78px] z-30 w-full min-w-[210px] rounded-2xl border border-stoneborder bg-white p-1.5 focus:outline-none; box-shadow: 0 14px 34px rgba(12, 42, 34, 0.18); }
+    .menu-list.is-above { @apply bottom-full top-auto; }
+    .menu-option { @apply flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-xl px-3 text-[15px] font-semibold; color: var(--level-text); }
+    .menu-option.is-active { background: var(--level-back, #DCF4EA); }
+    .menu-check { @apply h-4 w-4 shrink-0; }
+    .menu-option:not([aria-selected="true"]) .menu-check { @apply invisible; }
+    [data-value="Not Busy"] { --level-back: #E5F6EC; --level-line: #B5DFC6; --level-text: #17734A; --level-dot: #2FA36B; }
+    [data-value="Busy"] { --level-back: #FEF2DC; --level-line: #F1D5A2; --level-text: #8F5200; --level-dot: #E59A2C; }
+    [data-value="Very Busy"] { --level-back: #FCE9E6; --level-line: #F2C2BB; --level-text: #B3261E; --level-dot: #D9483D; }
+    [data-value="Unknown"] { --level-back: #F5F5F4; --level-line: #D6D3D1; --level-text: #57534E; --level-dot: #A8A29E; }
+    [data-value="confirmed"] { --level-back: #E8F1FB; --level-line: #BDD5EE; --level-text: #1F5488; --level-dot: #3F86C9; }
+    [data-value="scheduled"] { --level-back: #F0ECFA; --level-line: #D3C8EE; --level-text: #5A4392; --level-dot: #8E74CC; }
+    [data-value="unavailable"] { --level-back: #EEF0F3; --level-line: #CDD3DB; --level-text: #475467; --level-dot: #7A8699; }
+
     /* Page header: a dark green bar that floats over the page, with one round shape for every button.
        82px (92px on larger screens) is its height with the space around it. */
     .topbar { @apply pointer-events-none sticky top-0 z-40 px-3.5 py-2.5 sm:px-5 sm:py-3; }
@@ -105,8 +225,15 @@ h3 {
     .group-title span { @apply font-sans text-[15px] font-normal text-stone-600; }
 
     /* The main page: 7 services and "All services", 4 above and 4 below. Three in a row on the smallest phones. */
-    .tiles-4 { @apply min-[360px]:grid-cols-4 max-sm:gap-1.5; }
-    .tiles-4 .tile { @apply px-0 text-[12px] max-[389px]:text-[11px] sm:px-2 sm:text-[15px]; }
+
+    /* Four services, then three in the middle of the second row */
+    .tiles-top { @apply mt-2 flex min-h-[44px] scroll-mt-20 items-center justify-between gap-3; }
+    .tiles-top h3 { @apply text-base font-semibold text-pine; }
+    .tiles-7 { @apply grid-cols-8 max-sm:gap-1.5; }
+    .tiles-7 .tile { @apply relative col-span-2 px-0.5 text-[12px] max-[389px]:text-[11px] max-[359px]:px-0 max-[359px]:text-[10px] sm:px-2 sm:text-[15px]; }
+    .tiles-7 .tile:nth-child(5) { @apply col-start-2; }
+    .tile-mark { @apply absolute right-1 top-1 hidden h-5 w-5 rounded-full bg-pine p-1 text-white sm:right-2 sm:top-2 sm:h-6 sm:w-6; }
+    .tile[aria-pressed="true"] .tile-mark { @apply block; }
 
     .place-list { @apply grid gap-4 md:grid-cols-2 md:gap-5; }
 
@@ -133,12 +260,13 @@ h3 {
     .is-calm { @apply bg-[#E3F5EB]; }
     .is-busy { @apply bg-[#FDF0D9]; }
     .is-full { @apply bg-[#FBE6E3]; }
-    .busy.is-chosen { @apply border-pine; }
+    .busy.is-off .busy-art { @apply opacity-50 grayscale; }
+    .busy.is-off .busy-name { @apply text-stone-600; }
+    div.busy { @apply hover:border-transparent; }
     .place-acts { @apply mt-5 grid grid-cols-3 gap-2.5; }
+    .place-acts:not(:has(.btn-call)) { @apply grid-cols-2; }
     .place-acts .btn { @apply px-1.5 text-[15px]; }
     /* Names another office, so on a phone it needs its own row */
-    .place-acts:has(.is-long) { @apply grid-cols-2; }
-    .place-acts .is-long { @apply col-span-2; }
     /* Three bars and a word, so the level never depends on color alone */
     .crowd { @apply inline-flex items-center gap-2 font-semibold; }
     .crowd i { @apply inline-flex gap-[3px]; }
@@ -147,6 +275,39 @@ h3 {
     .crowd-2 { @apply text-[#8F5200]; }
     .crowd-3 { @apply text-[#B3261E]; }
     .crowd-0 { @apply text-stone-600; }
+    .crowd-wait { @apply text-[#5A4392]; }
+
+    /* In the details: services that are not confirmed or not available today */
+    .off-row { @apply flex min-h-[56px] items-center gap-3 rounded-xl px-3.5 py-2 text-left; }
+    .off-art svg { @apply h-9 w-9; }
+    .off-item { @apply rounded-xl bg-[#F1F4F3]; }
+    .off-item .off-art { @apply opacity-60 grayscale; }
+    .off-item summary { @apply cursor-pointer list-none transition-colors hover:bg-[#E6ECEA] focus:outline-none focus-visible:ring-2 focus-visible:ring-pine; }
+    .off-item summary::-webkit-details-marker { display: none; }
+    .off-arrow { @apply rotate-90 transition-transform; }
+    .off-item[open] .off-arrow, .on-item[open] .off-arrow { @apply -rotate-90; }
+    .on-item { @apply rounded-xl; }
+    .on-item .crowd { @apply gap-1.5 whitespace-nowrap; }
+    .on-item .crowd i { @apply gap-0.5; }
+    .on-item .crowd i span { @apply w-2.5 bg-black/10; }
+    .on-item .crowd-1 i span:nth-child(-n + 1), .on-item .crowd-2 i span:nth-child(-n + 2), .on-item .crowd-3 i span { background: currentColor; }
+    .on-item summary { @apply cursor-pointer list-none rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-pine; }
+    .on-item summary::-webkit-details-marker { display: none; }
+
+    /* The doctors in the details. Not in = pale, on a break = amber, in = green. */
+    .doc-box { @apply rounded-2xl border border-stoneborder bg-white p-4 pb-2 sm:p-5 sm:pb-3; }
+    .doc-box.is-off { @apply bg-[#F1F3F2]; }
+    .doc-box.is-off > * { @apply opacity-55 grayscale; }
+    .doc { @apply flex flex-wrap items-start gap-x-3 py-3; }
+    .doc-face { @apply grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#E4F4EA] text-sm font-bold text-[#17734A]; }
+    .doc-name { @apply block font-semibold leading-snug text-ink; }
+    .doc-state { @apply mt-0.5 shrink-0 rounded-full bg-[#E4F4EA] px-2.5 py-1 text-sm font-semibold leading-tight text-[#17734A]; }
+    .doc-note { @apply mt-1 flex basis-full items-start pl-[52px] gap-1.5 text-[15px] font-medium leading-snug text-ink; }
+    .doc-note svg { @apply mt-0.5; }
+    .doc.is-break .doc-face, .doc.is-break .doc-state { @apply bg-[#FCF0DA] text-[#8F5200]; }
+    .doc.is-unset .doc-face, .doc.is-unset .doc-state { @apply bg-[#F0ECFA] text-[#5A4392]; }
+    .doc.is-out .doc-face, .doc.is-out .doc-state { @apply bg-stone-100 text-stone-500; }
+    .doc.is-out .doc-name { @apply text-stone-500; }
     .crowd-1 i span:nth-child(-n + 1), .crowd-2 i span:nth-child(-n + 2), .crowd-3 i span { background: currentColor; }
 
     @screen sm {
@@ -226,3 +387,6 @@ input[type="number"] {
     -moz-appearance: textfield;
     appearance: textfield;
 }
+
+/* One chosen service fills the card */
+.place-list .busy-grid.is-one { grid-template-columns: minmax(0, 1fr); }

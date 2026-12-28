@@ -61,7 +61,7 @@ Code file: `src/js/patientView.js`
 | English | Filipino | Bisaya |
 |---|---|---|
 | Confirmed today | Kumpirmado ngayon | Kumpirmado karon |
-| Scheduled, not confirmed | Nakaiskedyul, hindi pa kumpirmado | Naka-iskedyul, wala pa makumpirma |
+| Not confirmed yet, may change anytime | Hindi pa kumpirmado, maaaring magbago | Wala pa makumpirma, mahimong mausab |
 | Not available today | Walang serbisyo ngayon | Walay serbisyo karon |
 | Not known today | Hindi pa alam ngayong araw | Wala pa mahibaloi karong adlawa |
 
@@ -773,3 +773,49 @@ Code files: `src/js/plan-text.js` (from `trusted` to `trustRemove`), `src/js/pri
 | Saved. It is at the top of the main page. | Na-save na. Makikita ito sa itaas ng main page. | Na-save na. Makita kini sa ibabaw sa main page. |
 | It replaces J.R. Borja General Hospital. | Papalitan nito ang J.R. Borja General Hospital. | Ilisan niini ang J.R. Borja General Hospital. |
 | No doctor today | Walang doktor ngayon | Walay doktor karon |
+
+## Services not confirmed or not available (new, 28 Dec 2026)
+
+Code files: `src/js/facility-details.js` and `src/js/patientView.js`
+
+| English | Filipino | Bisaya |
+|---|---|---|
+| Not Confirmed Yet | Hindi Pa Kumpirmado | Wala Pa Makumpirma |
+| These may change anytime today. Call before you go. | Maaari itong magbago anumang oras ngayon. Tumawag muna bago pumunta. | Mahimong mausab kini bisan unsang orasa karon. Tawag una sa dili pa ka molakaw. |
+| Not Available | Hindi Available | Dili Available |
+| Reason | Dahilan | Hinungdan |
+| No reason given. Call the facility to ask. | Walang ibinigay na dahilan. Tumawag sa pasilidad para magtanong. | Walay gihatag nga hinungdan. Tawag sa pasilidad aron mangutana. |
+| No services confirmed yet today. | Wala pang nakumpirmang serbisyo ngayon. | Wala pay nakumpirma nga serbisyo karon. |
+| No more services today. | Wala nang serbisyo ngayong araw. | Wala nay serbisyo karong adlawa. |
+| Closed | Sarado Na | Sirado Na |
+| Available earlier today. Walk-ins ended at {time}. | Available ito kanina. Natapos ang walk-in nang {time}. | Available kini ganina. Natapos ang walk-in sa {time}. |
+| Walk-ins ended at {time}. | Natapos ang walk-in nang {time}. | Natapos ang walk-in sa {time}. |
+| Services, Doctors, Visit Info (tabs) | Serbisyo, Doktor, Pagbisita | Serbisyo, Doktor, Pagbisita |
+| Location | Lokasyon | Lokasyon |
+| Available Services | Mga Available na Serbisyo | Available nga Serbisyo |
+| No services available right now. | Walang available na serbisyo ngayon. | Walay available nga serbisyo karon. |
+| Walk in before | Pumunta bago ang | Adto sa wala pa ang |
+| 2 of 3 available | 2 sa 3 ang available | 2 sa 3 ang available |
+| On a Break | Nakapahinga | Nagpahulay |
+| Not In | Wala Rito | Wala Diri |
+| Sample names, not real doctors. | Mga sample na pangalan, hindi totoong doktor. | Sampol nga mga ngalan, dili tinuod nga doktor. |
+| A doctor is in today. | May doktor ngayon. | Naay doktor karon. |
+| The facility has not confirmed its doctors today. Call to ask. | Hindi pa kinukumpirma ng pasilidad ang mga doktor ngayon. Tumawag para magtanong. | Wala pa makumpirma sa pasilidad ang mga doktor karon. Tawag aron mangutana. |
+
+The headings on the patient page now use capital letters. Older tables above may still show them in lowercase.
+
+## Choosing several services (new, 28 Dec 2026)
+
+Code file: `src/js/finder-text.js`. "Not available" on the cards is in `src/js/patientView.js`.
+
+| English | Filipino | Bisaya |
+|---|---|---|
+| Services | Mga Serbisyo | Mga Serbisyo |
+| No doctors are listed for this service. | Walang doktor na nakalista para sa serbisyong ito. | Walay doktor nga nalista alang niini nga serbisyo. |
+| Clear | Alisin | Tangtanga |
+| 3 Services | 3 Serbisyo | 3 ka Serbisyo |
+| All 3 Services Available | Available ang Lahat ng 3 Serbisyo | Available ang Tanang 3 ka Serbisyo |
+| Only Some Available | Ilan Lang ang Available | Pipila Ra ang Available |
+| 3 services available now | 3 serbisyo ang available ngayon | 3 ka serbisyo ang available karon |
+| No place has this available right now. | Walang lugar na available ito ngayon. | Walay lugar nga available kini karon. |
+| Not available | Hindi available | Dili available |

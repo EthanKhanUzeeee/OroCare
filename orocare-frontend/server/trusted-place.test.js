@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { buildDetails } from "../src/js/facility-details.js";
+import { buildServiceDetails } from "../src/js/service-details.js";
 import { shortStatus } from "../src/js/patientView.js";
 import { createPlan } from "../src/js/plan-view.js";
 import { isHealthCenter, loadTrusted, planPlaceAfterChange, saveTrusted, trustedFirst } from "../src/js/trusted-place.js";
@@ -26,9 +27,9 @@ test("blocked storage does not break the page", () => {
 });
 
 test("a new plan starts at the trusted place", () => {
-    assert.equal(createPlan("all", "trusted").facilityId, "trusted");
-    assert.equal(createPlan("all").facilityId, null);
-    assert.deepEqual(createPlan("lab", "trusted").needs, ["lab"]);
+    assert.equal(createPlan([], "trusted").facilityId, "trusted");
+    assert.equal(createPlan([]).facilityId, null);
+    assert.deepEqual(createPlan(["lab", "dental"], "trusted").needs, ["lab", "dental"]);
 });
 
 test("changing the trusted place moves the plan, but not a place chosen by hand", () => {
@@ -48,6 +49,34 @@ test("knows a health center from a hospital", () => {
     assert.equal(isHealthCenter({ name: "Maria Reyna Hospital" }), false);
 });
 
+test("the details show each doctor, and a service that is off grays out its doctors", () => {
+    const now = Date.now();
+    const doctor = (service, name, state, note = "") => ({ service, name, specialty: "", state, note, placeholder: false });
+    const facility = {
+        id: "a", name: "A Hospital", type: "Public", barangay: "Carmen", services: ["Dental", "Prenatal"], doctorIn: true, detailsAt: now, note: "",
+        doctors: [doctor("dental", "Dr. Out", "out", "Available from 1:00 PM"), doctor("dental", "Dr. <b>", "break", "Back at 1:00 PM"), doctor("prenatal", "Dr. Off", "in", "Hidden")],
+        serviceStates: {
+            dental: { service: "dental", today: "confirmed", todayAt: now, crowd: "Unknown", crowdAt: null, cutoff: null, sample: false },
+            prenatal: { service: "prenatal", today: "unavailable", todayAt: now, crowd: "Unknown", crowdAt: null, cutoff: null, sample: false },
+        },
+    };
+    const state = { service: "all", lang: "en", live: "ok", trustedId: null };
+    const { doctors } = buildDetails(facility, state);
+    assert.ok(doctors.indexOf("On a Break") < doctors.indexOf("Not In"));
+    assert.ok(doctors.includes("Dr. &lt;b&gt;") && doctors.includes("Back at 1:00 PM") && doctors.includes("Available from 1:00 PM"));
+    assert.ok(doctors.includes("doc-box is-off") && !doctors.includes("Hidden"));
+    // The window of one service is only about that service
+    const dental = buildServiceDetails(facility, "dental", state);
+    assert.ok(dental.includes("What to Bring") && dental.includes("Back at 1:00 PM") && !dental.includes("Dr. Off"));
+    const prenatal = buildServiceDetails(facility, "prenatal", state);
+    assert.ok(prenatal.includes("No reason given") && prenatal.includes("doc-box is-off") && !prenatal.includes("Hidden"));
+    assert.equal(buildServiceDetails(facility, "lab", state), "");
+    // Yesterday's marks do not count
+    const old = buildDetails({ ...facility, detailsAt: now - 26 * 3600000 }, state).doctors;
+    assert.ok(!old.includes("On a Break") && old.includes("Not Confirmed"));
+    assert.match(buildDetails({ ...facility, doctors: [] }, state).doctors, /A doctor is in today/);
+});
+
 test("the bar is about the chosen service only, and says when the place does not have it", () => {
     const facility = {
         id: "a", name: "A Hospital", type: "Public", barangay: "Carmen", services: ["Dental"], doctorIn: true, detailsAt: Date.now(), note: "",
@@ -61,7 +90,9 @@ test("the bar is about the chosen service only, and says when the place does not
 
     const missing = buildDetails(facility, state("vaccination"));
     assert.match(missing.visit, /Child Vaccination is not offered here/);
-    assert.equal(missing.bring, "");
-    assert.match(buildDetails(facility, state("dental")).trusted, /Save as my hospital/);
-    assert.match(buildDetails(facility, state("dental", "a")).trusted, /Change my hospital/);
+    assert.doesNotMatch(missing.available, / open>/);
+    // The chosen service is open, with what to bring
+    assert.match(buildDetails(facility, state("dental")).available, / open>[\s\S]*What to Bring/);
+    assert.match(buildDetails(facility, state("dental")).trusted, /Save as My Hospital/);
+    assert.match(buildDetails(facility, state("dental", "a")).trusted, /Change My Hospital/);
 });

@@ -54,7 +54,7 @@ To try the Staff Desk, sign in with a beta account. They are listed in `backend/
 
 - Search by facility, barangay or service, or type an everyday phrase such as "magpabakuna". The website asks which service you mean.
 - If the phrase sounds like an emergency, it shows a button to call 911 and the emergency contacts.
-- See first if a service is confirmed **today**, then how busy it is, the walk-in cutoff and when staff updated it.
+- Choose one or more services at the top. The list then shows only the places where at least one of them is available now, and each card shows only the chosen services. With several, places that have all of them come first. With none chosen, a card says how many services are available. Pressing a service on a card opens a small window about that service only: how busy it is, the cutoff, what to bring and its doctors. **Details** has three tabs: **Services** (available, not confirmed yet, not available with the reason, and closed), **Doctors** (who is available, on a break or not in, with a note such as "Available until 3:00 PM") and **Visit Info** (location, booking and "Save as My Hospital").
 - After 1 hour, a crowd level says that it may have changed, and "In a Rush" no longer counts it. After 2 hours it disappears and becomes "Unknown".
 - Get directions on a map. A location is asked for only there and in "In a Rush", and is never saved. People from outside Cagayan de Oro can use it too.
 - See how much time is left when the cutoff is an hour away or less. Google Maps shows the travel time.
@@ -64,12 +64,16 @@ To try the Staff Desk, sign in with a beta account. They are listed in `backend/
 - Save one hospital or health center as "My hospital", from the top of the page or from its details. It stays at the top of the page and has a star in the list, and "Plan My Visit" starts there. It does not change the order of the list or "In a Rush". It is saved only in that browser.
 - Read the privacy notice from the bottom of the page.
 
-**Staff** sign in to the Staff Desk. Patients see no button for it: add `#staff` to the website address. Staff see only their own facility.
+**Staff** sign in to the Staff Desk. Patients see no button for it: add `#staff` to the website address. The patient bar at the top is hidden there, and "Patient page" goes back. Staff see only their own facility.
 
-- Confirm all services for today with one button, or set each service.
+The desk has three tabs: **Services**, **Doctors** and **Account**. A dot on a tab means that something there is not saved.
+
+- Answer "Available Today?" for each service: Yes, No or Not confirmed. It starts as Not confirmed each day. With No, staff can give a reason that patients can read, and the doctors of that service are grayed out.
 - Type how many people are waiting. The website suggests Not Busy, Busy or Very Busy. Patients never see the number.
 - After 1 hour 30 minutes, the Staff Desk asks if a crowd level is still right. "Still the same" keeps it for 2 more hours.
-- Set the cutoff, whether a doctor is in, and a short advisory.
+- Mark each doctor of each service as In, On a Break or Out, with an optional short note. Patients see the name, status and note. The names in the demo are placeholders (`backend/src/sample-data.js`). Real names need the facility's agreement.
+- Set the cutoff and a short advisory. The desk warns when the advisory is from an earlier day.
+- See what a colleague saved on another computer within about a minute.
 - Open **Shift handoff** to see what the next clerk should check. Gemini can suggest the order if it is turned on.
 
 **Facility managers** can also add staff accounts and turn a person's access on or off.

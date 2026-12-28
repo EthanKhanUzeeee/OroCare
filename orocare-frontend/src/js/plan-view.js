@@ -13,7 +13,7 @@ import { trustedBadge } from "./trusted-bar.js";
 import { trustedFirst } from "./trusted-place.js";
 
 // trustedId is filled in as the place to go, and the patient can still change it
-export const createPlan = (service, trustedId = null) => ({ facilityId: trustedId, needs: service === "all" ? [] : [service], fromRush: false });
+export const createPlan = (services, trustedId = null) => ({ facilityId: trustedId, needs: [...services], fromRush: false });
 
 const CARD = "rounded-2xl border border-stoneborder bg-white p-4 sm:p-6";
 const step = (n, text) => `<h2 class="flex items-center gap-3 text-xl font-semibold leading-tight text-pine"><span aria-hidden="true" class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-pine text-base text-white">${n}</span>${text}</h2>`;
@@ -96,7 +96,7 @@ function visitHtml(view) {
         </div>
         <div class="mt-5 grid gap-3 sm:flex">
             <button type="button" data-key="directions" data-directions class="btn btn-main min-h-[52px] sm:min-w-[200px]">${x.directions}</button>
-            ${target ? `<a href="tel:${escapeHtml(target.tel)}" data-key="call" class="btn min-h-[52px] sm:min-w-[200px]">${escapeHtml([t.call, target.name, target.phone].filter(Boolean).join(" "))}</a>` : ""}
+            ${target ? `<a href="tel:${escapeHtml(target.tel)}" data-key="call" class="btn min-h-[52px] sm:min-w-[200px]">${escapeHtml(`${t.call} ${target.phone}`)}</a>` : ""}
         </div>
         <p class="mt-4 text-[15px] text-stone-600">${t.guide}</p>`;
 }

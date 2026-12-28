@@ -1,6 +1,6 @@
 // Checks everything the website sends. Each check returns the clean value or refuses with a 400.
 import { HttpError } from "./http-error.js";
-import { CROWD_LEVELS, FACILITIES, formatTime, parseTime, SERVICES, TODAY_STATES } from "./rules.js";
+import { CROWD_LEVELS, DOCTOR_STATES, FACILITIES, formatTime, parseTime, SERVICES, TODAY_STATES } from "./rules.js";
 
 const refuse = (message) => {
     throw new HttpError(400, message);
@@ -35,6 +35,7 @@ function plainText(value, min, max, message) {
 }
 
 export const note = (value) => plainText(value, 0, 200, "The note must be plain text of 200 characters or fewer.");
+export const reason = (value) => plainText(value, 0, 120, "The reason must be plain text of 120 characters or fewer.");
 export const name = (value) => plainText(value, 1, 80, "Write a name of 80 characters or fewer.");
 
 export function email(value) {
@@ -53,6 +54,18 @@ export const anyText = (value) => (typeof value === "string" ? value : refuse("E
 export const userId = (value) =>
     typeof value === "string" && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value)
         ? value.toLowerCase() : refuse("That staff member is not right.");
+
+// Every doctor of the facility, each marked in, on a break, out or not set (null), with an optional note. null keeps them as they are.
+export function doctors(value) {
+    if (value === null) return null;
+    if (!Array.isArray(value) || value.length > 80) return refuse("The list of doctors is not right.");
+    const checks = {
+        id: userId,
+        state: oneOf([...DOCTOR_STATES, null], "A doctor must be in, on a break, out or not set."),
+        note: (text) => plainText(text, 0, 60, "A doctor's note must be plain text of 60 characters or fewer."),
+    };
+    return value.map((mark) => readFields(mark, checks));
+}
 
 // Refuses missing and extra fields, then runs each field's own check
 export function readFields(input, checks) {

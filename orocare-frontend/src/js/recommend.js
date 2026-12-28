@@ -16,25 +16,25 @@ export function groupOf(facility, status, nowMins) {
     return isSure ? 0 : 1;
 }
 
-// The order of the whole list: can go now, call first, then closed or not available. Inside a group, the least busy
-// first, or by distance too once the patient has shared a location for directions.
-// state needs service and origin. Places that tie stay in the order they came in.
-export function orderPlaces(facilities, state, nowMins) {
-    const { service, origin } = state;
-    const isOne = Boolean(service) && service !== "all";
+// Staff confirmed it today, and it still takes walk-ins
+export const isOpenNow = (status, nowMins) => status.today === "confirmed" && checkCutoff(status.cutoff, nowMins).status !== "closed";
+
+// The order of the whole list. The places where the most of the chosen services are open come first, then the ones with a
+// known crowd level and a doctor, then the least busy, or by distance too once the patient has shared a location.
+// services: the chosen ones, or [] for none. Places that tie stay in the order they came in.
+export function orderPlaces(facilities, { services, origin }, nowMins) {
     const kmTo = (facility) => {
         if (!hasPoint(origin)) return 0;
         return hasPoint(facility) ? distanceKm(origin, facility) : LAST_KM;
     };
     return facilities
         .map((facility) => {
-            if (!isOne) return { facility, group: 0, km: kmTo(facility) };
-            const status = serviceStatus(facility, service);
-            const group = groupOf(facility, status, nowMins);
-            // A level only counts for places that can still be visited
-            return { facility, group, km: kmTo(facility) + (group === 0 ? LEVEL_KM[status.crowd] ?? LAST_KM : 0) };
+            const open = services.map((service) => serviceStatus(facility, service)).filter((status) => isOpenNow(status, nowMins));
+            const isUnsure = open.some((status) => groupOf(facility, status, nowMins) !== 0);
+            const busy = open.reduce((sum, status) => sum + (LEVEL_KM[status.crowd] ?? LAST_KM), 0) / (open.length || 1);
+            return { facility, missing: services.length - open.length, isUnsure, km: kmTo(facility) + busy };
         })
-        .sort((a, b) => a.group - b.group || a.km - b.km)
+        .sort((a, b) => a.missing - b.missing || a.isUnsure - b.isUnsure || a.km - b.km)
         .map(({ facility }) => facility);
 }
 

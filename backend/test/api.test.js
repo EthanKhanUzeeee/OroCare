@@ -20,9 +20,9 @@ after(async () => {
 // Every test starts with empty statuses, three people and an API that remembers nothing
 beforeEach(async () => {
     await api?.stop();
-    await db.owner(`truncate change_log, staff_sessions, staff_members, facility_crowd_ranges;
+    await db.owner(`truncate service_doctors, change_log, staff_sessions, staff_members, facility_crowd_ranges;
         update service_status set today_state = null, today_at = null, crowd = 'Unknown', crowd_at = null, waiting = null,
-            cutoff = null, version = 1, is_sample = false, updated_at = null, updated_by = null;
+            cutoff = null, reason = '', version = 1, is_sample = false, updated_at = null, updated_by = null;
         update facility_details set doctor_in = null, note = '', version = 1, is_sample = false, updated_at = null, updated_by = null;
         update facilities set takes_part = true;
         delete from staff_users`);
@@ -216,7 +216,7 @@ test("doctor and note: saved, versioned and separate from the services", async (
     const details = (extra) =>
         api.send("PUT", "/api/desk/details", { facility: "jrbgh", version: 1, doctorIn: false, note: " <b>Hi</b> ", ...extra }, { cookie });
     const saved = await details();
-    assert.deepEqual(saved.body, { doctorIn: false, note: "<b>Hi</b>", detailsAt: MORNING, detailsVersion: 2 });
+    assert.deepEqual(saved.body, { doctorIn: false, note: "<b>Hi</b>", detailsAt: MORNING, detailsVersion: 2, doctors: [] });
     const late = await details({ note: "other" });
     refused(late, 409);
     assert.deepEqual(late.body.current, saved.body);
@@ -227,6 +227,79 @@ test("doctor and note: saved, versioned and separate from the services", async (
     assert.deepEqual([now.kind, now.doctorIn, now.note, now.detailsVersion, now.sample], ["hospital", false, "<b>Hi</b>", 2, false]);
     const { rows: [log] } = await db.owner("select service, after_values from change_log");
     assert.deepEqual(log, { service: null, after_values: { doctorIn: false, note: "<b>Hi</b>" } });
+});
+
+test("each doctor is in, on a break or out, with a note patients can read", async () => {
+    const { rows } = await db.owner(`insert into service_doctors (facility, service, name, place) values
+        ('jrbgh', 'dental', 'Dr. B', 1), ('jrbgh', 'consultation', 'Dr. A', 0), ('nmmc', 'lab', 'Dr. N', 0) returning id`);
+    const [b, a, n] = rows.map((row) => row.id);
+    const cookie = await api.signIn(ana);
+    const mark = (version, stateA, stateB, noteA = "") => api.send("PUT", "/api/desk/details", {
+        facility: "jrbgh", version, doctorIn: null, note: "", doctors: [{ id: a, state: stateA, note: noteA }, { id: b, state: stateB, note: "" }],
+    }, { cookie });
+    const states = async () => [(await publicFacility()).doctorIn, ...(await desk(cookie)).doctors.map((d) => d.state)];
+    assert.deepEqual(await states(), [null, null, null]);
+
+    assert.equal((await mark(1, "break", "out", "  Back   at 1:00 PM ")).status, 200);
+    assert.deepEqual(await states(), [true, "break", "out"]); // a doctor on a break is still in today
+    const shown = (await publicFacility()).doctors;
+    assert.deepEqual(shown.find((d) => d.name === "Dr. A"),
+        { service: "consultation", name: "Dr. A", specialty: "", state: "break", note: "Back at 1:00 PM", placeholder: false }); // no id
+    await mark(2, "out", null);
+    assert.deepEqual(await states(), [null, "out", null]);
+    await mark(3, "out", "out", "Available from 2:00 PM");
+    assert.deepEqual(await states(), [false, "out", "out"]);
+    // Without the list, the marks stay, and doctorIn cannot say something else
+    await api.send("PUT", "/api/desk/details", { facility: "jrbgh", version: 4, doctorIn: true, note: "Hello" }, { cookie });
+    assert.deepEqual(await states(), [false, "out", "out"]);
+    assert.equal((await desk(cookie)).doctors[0].note, "Available from 2:00 PM");
+    // A doctor nobody marked has no note
+    await mark(5, null, "in", "Lost");
+    assert.deepEqual((await desk(cookie)).doctors.map((d) => d.note), ["", ""]);
+
+    const send = (doctors) => api.send("PUT", "/api/desk/details", { facility: "jrbgh", version: 6, doctorIn: null, note: "", doctors }, { cookie });
+    const ok = { state: "in", note: "" };
+    refused(await send([{ id: a, ...ok }]), 400);
+    refused(await send([{ id: a, ...ok }, { id: a, ...ok }]), 400);
+    refused(await send([{ id: a, ...ok }, { id: n, ...ok }]), 400);
+    refused(await send([{ id: a, ...ok, state: "lunch" }, { id: b, ...ok }]), 400);
+    refused(await send([{ id: a, ...ok, note: "x".repeat(61) }, { id: b, ...ok }]), 400);
+    refused(await send("all"), 400);
+    refused(await mark(1, "in", "in"), 409);
+    assert.ok(!JSON.stringify((await db.owner("select * from change_log")).rows).includes("Dr."));
+
+    api.later(24 * 60);
+    assert.deepEqual((await publicFacility()).doctors.map((d) => [d.state, d.note]), [[null, ""], [null, ""]]);
+    await db.owner("update facilities set takes_part = false where code = 'jrbgh'");
+    assert.ok(!JSON.stringify((await api.send("GET", "/api/status")).body).includes("Dr. A"));
+});
+
+test("a reason shows only while the service is not available today", async () => {
+    const cookie = await api.signIn(ana);
+    const off = { today: "unavailable", crowd: "Unknown", waiting: null, reason: "  No   dentist today " };
+    assert.equal((await save(cookie, off)).body.reason, "No dentist today");
+    assert.equal(find(await publicFacility()).reason, "No dentist today");
+    api.later(24 * 60);
+    assert.ok(!("reason" in find(await publicFacility())));
+    const again = await api.signIn(ana);
+    assert.equal((await save(again, { ...off, version: 2 })).status, 200);
+    const back = await save(again, { version: 3, reason: "Ignored" });
+    assert.ok(!("reason" in back.body) && !("reason" in find(await publicFacility())));
+    refused(await save(again, { ...off, version: 4, reason: "x".repeat(121) }), 400);
+    refused(await save(again, { ...off, version: 4, reason: null }), 400);
+});
+
+test("a doctor of an unavailable service does not count as in", async () => {
+    const { rows: [{ id }] } = await db.owner("insert into service_doctors (facility, service, name) values ('jrbgh', 'prenatal', 'Dr. P') returning id");
+    const cookie = await api.signIn(ana);
+    await api.send("PUT", "/api/desk/details", { facility: "jrbgh", version: 1, doctorIn: null, note: "", doctors: [{ id, state: "in", note: "" }] }, { cookie });
+    assert.equal((await publicFacility()).doctorIn, true);
+    await save(cookie, { today: "unavailable", crowd: "Unknown", waiting: null });
+    assert.equal((await publicFacility()).doctorIn, false);
+    const shown = await desk(cookie);
+    assert.deepEqual([shown.doctors[0].state, shown.detailsVersion], ["in", 2]); // the mark is kept
+    await save(cookie, { version: 2 });
+    assert.equal((await publicFacility()).doctorIn, true);
 });
 
 test("confirm all confirms only what is still scheduled", async () => {
