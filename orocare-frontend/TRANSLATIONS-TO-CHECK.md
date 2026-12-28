@@ -758,14 +758,18 @@ Code files: `src/js/patientView.js`, `src/js/finder-text.js`, `src/js/facility-d
 | 25 minutes left. | 25 minuto na lang. | 25 ka minuto na lang. |
 | Check the travel time in Directions. | Tingnan ang oras ng biyahe sa Direksyon. | Tan-awa ang oras sa biyahe sa Direksyon. |
 
-## Added 27 Dec 2026: trusted health facility
+## Added 28 Dec 2026: "My hospital"
 
-Code files: `src/js/plan-text.js` (from `trusted` to `trustRemove`), `src/js/privacy-notice.js` (the point about a trusted place) and `phoneSubtitle` in `src/js/patientView.js`. Every Filipino and Bisaya line there is a draft. The main ones:
+Code files: `src/js/plan-text.js` (from `trusted` to `trustRemove`), `src/js/privacy-notice.js` (the point about the saved hospital) and `phoneSubtitle` in `src/js/patientView.js`. Every Filipino and Bisaya line there is a draft. The main ones:
 
 | English | Filipino | Bisaya |
 |---|---|---|
-| Have a hospital you trust? Save it here. | May ospital ka bang pinagkakatiwalaan? I-save dito. | Naa kay ospital nga gisaligan? I-save dinhi. |
-| Which place do you trust? | Aling lugar ang pinagkakatiwalaan mo? | Asa nga lugar ang imong gisaligan? |
-| Your trusted hospital | Ang pinagkakatiwalaan mong ospital | Imong gisaligan nga ospital |
-| Your trusted health center | Ang pinagkakatiwalaan mong health center | Imong gisaligan nga health center |
-| Change my trusted place | Palitan ang pinagkakatiwalaan kong lugar | Usba ang akong gisaligan nga lugar |
+| Save your usual hospital or health center. | I-save ang ospital o health center na madalas mong puntahan. | I-save ang ospital o health center nga kanunay nimong adtoan. |
+| Which place do you usually go to? | Saan ka madalas pumunta? | Asa ka kanunay moadto? |
+| My hospital | Aking ospital | Akong ospital |
+| My health center | Aking health center | Akong health center |
+| Save as my hospital | I-save bilang aking ospital | I-save isip akong ospital |
+| Change my hospital | Palitan ang aking ospital | Usba ang akong ospital |
+| Saved. It is at the top of the main page. | Na-save na. Makikita ito sa itaas ng main page. | Na-save na. Makita kini sa ibabaw sa main page. |
+| It replaces J.R. Borja General Hospital. | Papalitan nito ang J.R. Borja General Hospital. | Ilisan niini ang J.R. Borja General Hospital. |
+| No doctor today | Walang doktor ngayon | Walay doktor karon |

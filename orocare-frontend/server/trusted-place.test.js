@@ -1,6 +1,8 @@
 // Run with: npm test. The trusted place: saving it, and starting a plan there.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { buildDetails } from "../src/js/facility-details.js";
+import { shortStatus } from "../src/js/patientView.js";
 import { createPlan } from "../src/js/plan-view.js";
 import { isHealthCenter, loadTrusted, planPlaceAfterChange, saveTrusted, trustedFirst } from "../src/js/trusted-place.js";
 
@@ -44,4 +46,22 @@ test("the trusted place is first in the list and the others keep their order", (
 test("knows a health center from a hospital", () => {
     assert.equal(isHealthCenter({ name: "Carmen Barangay Health Center" }), true);
     assert.equal(isHealthCenter({ name: "Maria Reyna Hospital" }), false);
+});
+
+test("the bar is about the chosen service only, and says when the place does not have it", () => {
+    const facility = {
+        id: "a", name: "A Hospital", type: "Public", barangay: "Carmen", services: ["Dental"], doctorIn: true, detailsAt: Date.now(), note: "",
+        serviceStates: { dental: { service: "dental", today: "confirmed", todayAt: Date.now() - 80 * 60000, crowd: "Not Busy", crowdAt: Date.now() - 80 * 60000, cutoff: null, sample: false } },
+    };
+    const state = (service, trustedId = null) => ({ service, lang: "en", live: "ok", trustedId });
+    assert.equal(shortStatus(facility, state("all")), null);
+    assert.deepEqual(shortStatus(facility, state("vaccination")), { name: "Vaccination", text: "Not offered here" });
+    const { text, ago, isOld } = shortStatus(facility, state("dental"));
+    assert.deepEqual([text, ago, isOld], ["Not Busy", "1h ago", true]);
+
+    const missing = buildDetails(facility, state("vaccination"));
+    assert.match(missing.visit, /Child Vaccination is not offered here/);
+    assert.equal(missing.bring, "");
+    assert.match(buildDetails(facility, state("dental")).trusted, /Save as my hospital/);
+    assert.match(buildDetails(facility, state("dental", "a")).trusted, /Change my hospital/);
 });

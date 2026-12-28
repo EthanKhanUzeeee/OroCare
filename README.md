@@ -61,7 +61,7 @@ To try the Staff Desk, sign in with a beta account. They are listed in `backend/
 - Use "In a Rush" to find the nearest places that are Not Busy for one or more services.
 - Use "Plan My Visit" for several services at one facility: what closes first and what to bring. The patient chooses the order.
 - See what to bring and how to book.
-- Save one trusted hospital or health center. It stays at the top of the page, and "Plan My Visit" starts there. It is saved only in that browser.
+- Save one hospital or health center as "My hospital", from the top of the page or from its details. It stays at the top of the page and has a star in the list, and "Plan My Visit" starts there. It does not change the order of the list or "In a Rush". It is saved only in that browser.
 - Read the privacy notice from the bottom of the page.
 
 **Staff** sign in to the Staff Desk. Patients see no button for it: add `#staff` to the website address. Staff see only their own facility.

@@ -9,6 +9,7 @@ import { planText } from "./plan-text.js";
 import { groupOf, orderPlaces } from "./recommend.js";
 import { serviceArt } from "./service-art.js";
 import { doctorToday, manilaTime, serviceStatus, updatedAt, updatedText } from "./service-status.js";
+import { trustedBadge } from "./trusted-bar.js";
 
 const SERVICE_CATEGORIES = [
     {
@@ -318,17 +319,18 @@ function shortState(row, lang) {
     return isLive ? stateTag(row, lang) : `<span class="crowd crowd-0">${off}</span>`;
 }
 
-// One service of a place in plain words: the chosen one, or its first one when it does not have that service
+// The chosen service at one place, in a few words. null with no service chosen, because no single level stands for a whole place.
+// text is null when the status is not known. ago is how old the level is, isOld when that is an hour or more.
 export function shortStatus(f, state) {
-    const row = offeredServices(f, state.service)[0] || offeredServices(f, "all")[0];
-    if (!row) return { name: "", level: { key: "", text: "" }, isLive: false };
+    if (state.service === "all") return null;
+    const x = TILE_TEXT[state.lang] || TILE_TEXT.en;
+    const name = x.names[state.service] || serviceLabel(state.service, state.lang);
+    const row = offeredServices(f, state.service)[0];
+    if (!row) return { name, text: planText(state.lang).notHere };
+    if (!hasAnswer(state)) return { name, text: null };
     const { isLive, off } = busyNow(row, state.lang);
-    const { names } = TILE_TEXT[state.lang] || TILE_TEXT.en;
-    return {
-        name: names[row.cat.key] || serviceLabel(row.cat.key, state.lang),
-        level: { key: row.crowd, text: isLive ? crowdLabel(row.crowd, state.lang) : off },
-        isLive,
-    };
+    if (!isLive) return { name, text: off };
+    return { name, text: crowdLabel(row.crowd, state.lang), level: row.crowd, ago: updatedText(row, state.lang), isOld: row.isOld };
 }
 
 // A color and bars only for a level that is true right now. Closed, not today and unknown stay grey.
@@ -443,6 +445,7 @@ function buildCard(f, state, t) {
                 <div class="place-top">
                     <img src="${f.image}" alt="" class="place-photo" onerror="this.style.visibility='hidden'" />
                     <div class="min-w-0">
+                        <div data-live class="mb-1.5 text-sm empty:hidden">${f.id === state.trustedId ? trustedBadge(f, planText(state.lang)) : ""}</div>
                         <h4 id="facility-${f.id}" class="place-name">${f.name}</h4>
                         <p data-live class="mt-1 text-[15px] text-stone-600">${whereLine(f, state, t, c)}</p>
                         <div data-live class="mt-1 font-semibold text-[#B3261E] empty:hidden">${doctorToday(f) === false ? c.noDoctor : ""}</div>
@@ -552,7 +555,7 @@ export function renderPatientView(container, facilities, state, callbacks) {
     const chip = (attribute, isOn, label) => `<button type="button" ${attribute} aria-pressed="${isOn}" class="chip whitespace-nowrap">${label}</button>`;
 
     container.innerHTML = `
-        <!-- The place the patient trusts, or the offer to save one (trusted-bar.js) -->
+        <!-- The place the patient saved, or the offer to save one (trusted-bar.js) -->
         <div id="trusted-place" class="contents"></div>
 
         <div id="hero" class="hero bg-pine-light pb-28 md:pb-36">

@@ -8,6 +8,7 @@ import { finderText } from "./finder-text.js";
 import { bringFor, callTarget, chevron, closeButton, isClosed, liveNotice, offeredServices, oldLine, serviceLabel, stateTag, updatedLine } from "./patientView.js";
 import { planText } from "./plan-text.js";
 import { doctorToday } from "./service-status.js";
+import { isHealthCenter } from "./trusted-place.js";
 
 // Bisaya and Filipino are drafts for a native speaker to check.
 const TEXT = {
@@ -15,7 +16,7 @@ const TEXT = {
         close: "Close", isPublic: "Public", fees: "Private, fees apply",
         noDoctor: "No doctor today", doctorUnknown: "Doctor not confirmed today, call to ask",
         call: "Call", callOther: "Call",
-       
+
         booking: "Booking",
         byCall: "Call to arrange a visit.", byWalkin: "Walk in at the outpatient desk (OPD).", byUnknown: "Booking details not confirmed yet.", noNumber: "No confirmed number.",
         serviceAt: (service, name) => `${service} at ${name}`, doctors: "Find a doctor", hospitalSite: "Visit hospital website", officialSite: "Visit official website", newTab: "opens in a new tab",
@@ -25,7 +26,7 @@ const TEXT = {
         close: "Isira", isPublic: "Publiko", fees: "Pribado, adunay bayad",
         noDoctor: "Walay doktor karon", doctorUnknown: "Wala pa makumpirma ang doktor karon, tawag aron mangutana",
         call: "Tawag", callOther: "Tawag sa",
-       
+
         booking: "Pag-book",
         byCall: "Tawag aron magpa-iskedyul og bisita.", byWalkin: "Adto diretso sa outpatient desk (OPD).", byUnknown: "Wala pa makumpirma kung unsaon pag-book.", noNumber: "Walay kumpirmadong numero.",
         serviceAt: (service, name) => `${service} sa ${name}`, doctors: "Pangita og doktor", hospitalSite: "Adto sa website sa ospital", officialSite: "Adto sa opisyal nga website", newTab: "moabli sa bag-ong tab",
@@ -35,7 +36,7 @@ const TEXT = {
         close: "Isara", isPublic: "Pampubliko", fees: "Pribado, may bayad",
         noDoctor: "Walang doktor ngayon", doctorUnknown: "Hindi pa kumpirmado ang doktor ngayon, tumawag para magtanong",
         call: "Tawagan", callOther: "Tawagan ang",
-       
+
         booking: "Pag-book",
         byCall: "Tumawag para mag-iskedyul ng pagbisita.", byWalkin: "Pumunta nang direkta sa outpatient desk (OPD).", byUnknown: "Hindi pa kumpirmado kung paano mag-book.", noNumber: "Walang kumpirmadong numero.",
         serviceAt: (service, name) => `${service} sa ${name}`, doctors: "Maghanap ng doktor", hospitalSite: "Bisitahin ang website ng ospital", officialSite: "Bisitahin ang opisyal na website", newTab: "magbubukas sa bagong tab",
@@ -95,7 +96,7 @@ function doctorHtml({ f, canGo, t }) {
     return doctor === null && canGo ? `<p class="text-stone-700">${t.doctorUnknown}</p>` : "";
 }
 
-// Always in view under the cards. The trusted place also has "Plan My Visit", which is then the main button.
+// Always in view under the cards. The saved place also has "Plan My Visit", which is then the main button.
 function actionsHtml({ f, state, t, x }) {
     const target = callTarget(f);
     const isTrusted = f.id === state.trustedId;
@@ -108,11 +109,12 @@ function actionsHtml({ f, state, t, x }) {
 
 // With no service chosen this has no heading or time, but still shows warnings and the staff's note
 function visitHtml(view) {
-    const { f, state, chosen, isClosedNow, t } = view;
+    const { f, state, chosen, isMissing, isClosedNow, t } = view;
     const isLive = hasAnswer(state);
     const notice = liveNotice(state);
     return `
-        ${chosen ? heading(serviceLabel(state.service, state.lang)) : ""}
+        ${chosen || isMissing ? heading(serviceLabel(state.service, state.lang)) : ""}
+        ${isMissing ? `<p class="font-semibold text-[#B3261E]">${planText(state.lang).note.notOffered(serviceLabel(state.service, state.lang))}</p>` : ""}
         ${notice ? `<p class="rounded-xl border-2 border-[#8F5200] px-4 py-3 font-semibold text-[#8F5200]">${escapeHtml(notice)}</p>` : ""}
         ${isLive && chosen ? `
         <div class="flex flex-wrap items-start justify-between gap-3">
@@ -135,9 +137,9 @@ function placeHtml({ f, t }) {
         </div>`;
 }
 
-function bringHtml({ state }) {
+function bringHtml({ state, isMissing }) {
     const bring = bringFor(state.service, state.lang);
-    if (!bring) return "";
+    if (!bring || isMissing) return "";
     return `
         ${heading(bring.title, "bag")}
         <ul class="grid gap-x-6 gap-y-3 sm:grid-cols-2">${bring.items.map((item) => `<li class="flex items-start gap-3">${icon("check", "mt-0.5 text-[#B0461E]")}<span class="min-w-0">${escapeHtml(item)}</span></li>`).join("")}</ul>
@@ -169,31 +171,38 @@ function bookingHtml({ f, state, chosen, t }) {
         ${rows.length ? `<ul class="divide-y divide-stoneborder border-t border-stoneborder">${rows.join("")}</ul>` : ""}`;
 }
 
-// Only for the place the patient saved
-function trustedHtml({ f, state }) {
-    if (f.id !== state.trustedId) return "";
-    return `<button type="button" data-key="trusted" data-action="trusted" class="${ROW_CLASS}"><span class="min-w-0"><span aria-hidden="true" class="text-oro">★ </span>${planText(state.lang).trustChange}</span>${chevron("h-5 w-5")}</button>`;
+// Saves this place as "My hospital", or changes it when it is the saved one. saveNote says how the save went.
+function trustedHtml({ f, state, places, saveNote }) {
+    const t = planText(state.lang);
+    const kind = isHealthCenter(f) ? "center" : "hospital";
+    const row = (action, star, text, end) => `<button type="button" data-key="trusted" data-action="${action}" class="${ROW_CLASS}"><span class="min-w-0"><span aria-hidden="true" class="text-oro">${star} </span>${text}</span>${end}</button>`;
+    const note = saveNote ? `<p role="status" class="!mt-1 text-[15px] ${saveNote === "failed" ? "font-semibold text-[#B3261E]" : "text-stone-600"}">${saveNote === "failed" ? t.trustFailed : t.trustSaved}</p>` : "";
+    if (f.id === state.trustedId) return row("trusted", "★", t.trustChange[kind], chevron("h-5 w-5")) + note;
+    const other = places.find(({ id }) => id === state.trustedId);
+    return row("save", "☆", t.trustSave[kind], "") + (other ? `<p class="!mt-1 text-[15px] text-stone-600">${t.trustReplaces(escapeHtml(other.name))}</p>` : "");
 }
 
-const BODY_PARTS = { visit: visitHtml, place: placeHtml, bring: bringHtml, booking: bookingHtml, trusted: trustedHtml };
+const BODY_PARTS = { visit: visitHtml, place: placeHtml, trusted: trustedHtml, bring: bringHtml, booking: bookingHtml };
 const PARTS = { header: headerHtml, ...BODY_PARTS, actions: actionsHtml };
 
 // Everything the builders need for one facility. service = show only that one, whatever is chosen on the page.
-function createView(f, pageState, service) {
+function createView(f, pageState, service, more) {
     const state = service ? { ...pageState, service } : pageState;
     const chosen = state.service === "all" ? null : offeredServices(f, state.service)[0] ?? null;
+    const isMissing = state.service !== "all" && !chosen; // this place does not have that service
     const isClosedNow = Boolean(chosen) && chosen.today !== "unavailable" && isClosed(chosen.cutoff);
     return {
-        f, state, chosen, isClosedNow,
-        canGo: !isClosedNow && chosen?.today !== "unavailable",
+        f, state, chosen, isMissing, isClosedNow, ...more,
+        canGo: !isClosedNow && !isMissing && chosen?.today !== "unavailable",
         t: TEXT[state.lang] || TEXT.en,
         x: finderText(state.lang),
     };
 }
 
 // The HTML of each part. A part with nothing to show is fully empty, so that empty:hidden also removes its gap.
-export function buildDetails(f, state, service = null) {
-    const view = createView(f, state, service);
+// places is every facility. saveNote is "saved" or "failed" right after saving this place, else null.
+export function buildDetails(f, state, service = null, { places = [], saveNote = null } = {}) {
+    const view = createView(f, state, service, { places, saveNote });
     return Object.fromEntries(Object.entries(PARTS).map(([name, build]) => [name, build(view).trim()]));
 }
 
@@ -205,10 +214,11 @@ const SHELL = `
     <footer data-part="actions" class="flex shrink-0 flex-wrap gap-3 border-t border-stoneborder px-3.5 py-3 sm:px-5"></footer>`;
 
 // dialog is an empty <dialog aria-labelledby="details-title">. The callbacks get a facility id, and the one service
-// shown first or null. onPlan and onChangeTrusted get nothing.
-export function createFacilityDetails(dialog, { getState, getFacilities, onDirections, onPlan, onChangeTrusted }) {
+// shown first or null. onPlan and onChangeTrusted get nothing. onSaveTrusted returns false when it could not be saved.
+export function createFacilityDetails(dialog, { getState, getFacilities, onDirections, onPlan, onSaveTrusted, onChangeTrusted }) {
     let openId = null;
     let openService = null;
+    let saveNote = null;
     let opener = null;
     let drawn = {}; // the HTML now on screen, by part
 
@@ -224,7 +234,7 @@ export function createFacilityDetails(dialog, { getState, getFacilities, onDirec
         const { scrollTop } = scroller;
         const focusKey = dialog.contains(document.activeElement) ? document.activeElement.dataset.key : null;
 
-        const parts = buildDetails(f, getState(), openService);
+        const parts = buildDetails(f, getState(), openService, { places: getFacilities(), saveNote });
         for (const [name, html] of Object.entries(parts)) {
             if (html !== drawn[name]) dialog.querySelector(`[data-part="${name}"]`).innerHTML = html;
         }
@@ -240,6 +250,7 @@ export function createFacilityDetails(dialog, { getState, getFacilities, onDirec
         if (!dialog.open) opener = document.activeElement;
         openId = facilityId;
         openService = service;
+        saveNote = null;
         drawn = {};
         dialog.innerHTML = SHELL;
         draw();
@@ -258,6 +269,10 @@ export function createFacilityDetails(dialog, { getState, getFacilities, onDirec
         plan() {
             dialog.close();
             onPlan();
+        },
+        save() {
+            saveNote = onSaveTrusted(openId) ? "saved" : "failed";
+            draw();
         },
         trusted() {
             dialog.close();

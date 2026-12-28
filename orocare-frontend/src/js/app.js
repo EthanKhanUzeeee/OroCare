@@ -63,6 +63,12 @@ const details = createFacilityDetails(document.getElementById("facility-details"
     getFacilities: () => facilities,
     onDirections: openDirections,
     onPlan: planAtTrusted,
+    onSaveTrusted(id) {
+        const isSaved = setTrusted(id);
+        if (state.choosingTrusted) render(); // the screen to choose is behind the details
+        else refreshTimes(); // the bar and the star on the card
+        return isSaved;
+    },
     onChangeTrusted: openTrusted,
 });
 

@@ -1,4 +1,4 @@
-// The one place the patient trusts. Only its id is kept, in this browser. It never goes to a server.
+// The one place the patient saved, called "My hospital" on the page. Only its id is kept, in this browser. It never goes to a server.
 const KEY = "orocare_trusted_place";
 
 // Storage can be blocked. Then the choice works until the page is closed.

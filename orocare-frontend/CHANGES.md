@@ -2,6 +2,12 @@
 
 Run it with the backend: `npm run beta` in `backend`. Steps are in `../README.md`. `npm run dev` alone also opens the site, but it says that live status is not available.
 
+## 28 Dec 2026: "My hospital"
+- The trusted place is now called "My hospital" or "My health center" on the page. The code still says "trusted".
+- The bar shows a status only for a chosen service. It says when the place does not offer it, when there is no doctor today, and how old the crowd level is.
+- The details window says when the place does not offer the chosen service, and then lists nothing to bring for it.
+- A place can be saved from its details window too. The saved place has a star in the list, and the order of the list stays the same.
+
 ## 27 Dec 2026: graphics from the main repo, and a trusted health facility
 - From the `main` branch of OroCare: the colored service pictures (`src/js/service-art.js`), the faster hero map (`src/js/city-map.js`), the phone hero with a name tag over the pin (`src/js/phone-hero.js`), and a big photo on the card of each place on wider screens.
 - The picture cards "How to use OroCare" from `main` are not included.

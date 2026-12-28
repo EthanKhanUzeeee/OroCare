@@ -1,8 +1,9 @@
-// The trusted place in a slim bar at the top of the patient page, and the screen where the patient chooses it.
+// The place the patient saved ("My hospital"), in a slim bar at the top of the patient page, and the screen where the patient chooses it.
 // The choice is saved by trusted-place.js.
 import { escapeHtml } from "./escape-html.js";
 import { chevron, hasAnswer, shortStatus } from "./patientView.js";
 import { planText } from "./plan-text.js";
+import { doctorToday } from "./service-status.js";
 import { isHealthCenter } from "./trusted-place.js";
 
 // Full class names, because Tailwind drops any it cannot find in the code
@@ -11,17 +12,26 @@ const LEVEL_COLOR = { "Not Busy": "text-[#17734A]", Busy: "text-[#8F5200]", "Ver
 export const trustedBadge = (f, t) =>
     `<span class="inline-block rounded-full bg-brand px-3 py-1 font-serif font-semibold leading-tight text-pine-dark"><span aria-hidden="true">★ </span>${t.trusted[isHealthCenter(f) ? "center" : "hospital"]}</span>`;
 
-// One slim line that stays under the page header. All of it opens the details, with every service and "Plan my visit".
+// What the bar says under the name. No doctor comes first and takes the color, so a short line never looks like good news.
+function statusHtml(f, state) {
+    const status = shortStatus(f, state);
+    if (!status || status.text === null) return "";
+    const { name, text, level, ago, isOld } = status;
+    const noDoctor = hasAnswer(state) && level && doctorToday(f) === false;
+    const color = noDoctor || isOld ? "text-stone-600" : LEVEL_COLOR[level] || "text-stone-600";
+    return `
+                    <span class="block truncate text-sm leading-tight">${noDoctor ? `<span class="font-semibold text-[#B3261E]">${planText(state.lang).noDoctorToday}</span> · ` : ""}<span${noDoctor ? ' class="sr-only sm:not-sr-only"' : ""}>${escapeHtml(name)}: </span><span class="font-semibold ${color}">${escapeHtml(text)}</span>${ago ? ` · <span class="${isOld ? "font-semibold text-[#8F5200]" : "text-stone-600"}">${escapeHtml(ago)}</span>` : ""}</span>`;
+}
+
+// One slim line that stays under the page header. All of it opens the details, with "Plan My Visit".
 function barHtml(f, state) {
     const t = planText(state.lang);
-    const { name, level, isLive } = shortStatus(f, state);
     return `
         <div class="trusted-bar is-saved">
             <button type="button" id="btn-trusted-details" data-trusted="details" aria-haspopup="dialog" class="trusted-pill">
                 <span aria-hidden="true" class="text-xl leading-none text-oro">★</span><span class="sr-only">${t.trusted[isHealthCenter(f) ? "center" : "hospital"]}: </span>
                 <span class="min-w-0 flex-1">
-                    <span class="block truncate font-serif font-semibold leading-tight text-pine">${escapeHtml(f.name)}</span>
-                    ${hasAnswer(state) && name ? `<span class="block truncate text-sm leading-tight">${escapeHtml(name)}: <span class="font-semibold ${isLive ? LEVEL_COLOR[level.key] : "text-stone-600"}">${escapeHtml(level.text)}</span></span>` : ""}
+                    <span class="block truncate font-serif font-semibold leading-tight text-pine">${escapeHtml(f.name)}</span>${statusHtml(f, state)}
                 </span>
                 ${chevron("h-5 w-5")}
             </button>
