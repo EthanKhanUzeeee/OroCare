@@ -760,7 +760,7 @@ Code files: `src/js/patientView.js`, `src/js/finder-text.js`, `src/js/facility-d
 
 ## Added 28 Dec 2026: "My hospital"
 
-Code files: `src/js/plan-text.js` (from `trusted` to `trustRemove`), `src/js/privacy-notice.js` (the point about the saved hospital) and `phoneSubtitle` in `src/js/patientView.js`. Every Filipino and Bisaya line there is a draft. The main ones:
+Code files: `src/js/plan-text.js` (from `trusted` to `trustHow`), `src/js/privacy-notice.js` (the point about the saved hospital) and `phoneSubtitle` in `src/js/patientView.js`. Every Filipino and Bisaya line there is a draft. The main ones:
 
 | English | Filipino | Bisaya |
 |---|---|---|
@@ -819,3 +819,33 @@ Code file: `src/js/finder-text.js`. "Not available" on the cards is in `src/js/p
 | 3 services available now | 3 serbisyo ang available ngayon | 3 ka serbisyo ang available karon |
 | No place has this available right now. | Walang lugar na available ito ngayon. | Walay lugar nga available kini karon. |
 | Not available | Hindi available | Dili available |
+
+## Plan My Visit offer, and places not confirmed yet (new, 28 Dec 2026)
+
+Code files: `src/js/finder-text.js` and `src/js/plan-text.js`. The last row is in `src/js/patientView.js`.
+
+| English | Filipino | Bisaya |
+|---|---|---|
+| Need All 3 in One Visit? | Kailangan ang 3 sa Isang Pagbisita? | Kinahanglan ang 3 sa Usa ka Bisita? |
+| Choose a hospital and see what closes first and what to bring. | Pumili ng ospital at tingnan kung ano ang unang magsasara at ano ang dadalhin. | Pagpili og ospital ug tan-awa kung unsay unang mosira ug unsay dad-on. |
+| 2 of 3 available now, 1 not confirmed | 2 sa 3 ang available ngayon, 1 ang hindi pa kumpirmado | 2 sa 3 ang available karon, 1 ang wala pa makumpirma |
+| Your saved hospital does not have everything you picked today. | Wala sa na-save mong ospital ang lahat ng pinili mo ngayon. | Wala sa imong na-save nga ospital ang tanan nimong gipili karon. |
+| This place does not have everything you picked today. | Wala sa lugar na ito ang lahat ng pinili mo ngayon. | Wala niining lugara ang tanan nimong gipili karon. |
+| Choose Another Place | Pumili ng Ibang Lugar | Pagpili og Laing Lugar |
+| 5 places available now. 1 place not confirmed yet. | 5 lugar ang available ngayon. 1 lugar ang hindi pa kumpirmado. | 5 ka lugar ang available karon. 1 ka lugar ang wala pa makumpirma. |
+| Not Confirmed Yet, Call First | Hindi Pa Kumpirmado, Tumawag Muna | Wala Pa Makumpirma, Tawag Una |
+| No Services Confirmed Right Now | Walang Kumpirmadong Serbisyo Ngayon | Walay Kumpirmado nga Serbisyo Karon |
+| Call before you go: | Tumawag muna bago pumunta: | Tawag una sa dili pa molakaw: |
+| Emergency? Call 911 or go to an ER | Emergency? Tumawag sa 911 o pumunta sa ER | Emergency? Tawag sa 911 o adto sa ER |
+| 3 available (on the map) | 3 ang available | 3 ang available |
+| See which services are open and how busy they are. | Tingnan kung aling mga serbisyo ang bukas at gaano ka-busy. | Tan-awa kung unsang mga serbisyo ang bukas ug unsa ka busy. |
+
+## Saving and unsaving a hospital (new, 28 Dec 2026)
+
+Code file: `src/js/plan-text.js`.
+
+| English | Filipino | Bisaya |
+|---|---|---|
+| Tap a place to save it. Tap it again to unsave it. | I-tap ang lugar para i-save. I-tap ulit para alisin. | I-tap ang lugar aron i-save. I-tap pag-usab aron dili na ma-save. |
+| Not saved anymore. | Hindi na ito naka-save. | Wala na kini ma-save. |
+| Unsave (read by screen readers) | Alisin sa naka-save | Ayaw na i-save |

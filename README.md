@@ -54,14 +54,14 @@ To try the Staff Desk, sign in with a beta account. They are listed in `backend/
 
 - Search by facility, barangay or service, or type an everyday phrase such as "magpabakuna". The website asks which service you mean.
 - If the phrase sounds like an emergency, it shows a button to call 911 and the emergency contacts.
-- Choose one or more services at the top. The list then shows only the places where at least one of them is available now, and each card shows only the chosen services. With several, places that have all of them come first. With none chosen, a card says how many services are available. Pressing a service on a card opens a small window about that service only: how busy it is, the cutoff, what to bring and its doctors. **Details** has three tabs: **Services** (available, not confirmed yet, not available with the reason, and closed), **Doctors** (who is available, on a break or not in, with a note such as "Available until 3:00 PM") and **Visit Info** (location, booking and "Save as My Hospital").
+- Choose one or more services at the top. The list then shows only the places where at least one of them is available now, and each card shows only the chosen services. With several, places that have all of them come first. Places that have not confirmed the service yet are in a last group, "Not Confirmed Yet, Call First". With none chosen, a card says how many services are available. Pressing a service on a card opens a small window about that service only: how busy it is, the cutoff, what to bring and its doctors. **Details** has three tabs: **Services** (available, not confirmed yet, not available with the reason, and closed), **Doctors** (who is available, on a break or not in, with a note such as "Available until 3:00 PM") and **Visit Info** (location, booking and "Save as My Hospital").
 - After 1 hour, a crowd level says that it may have changed, and "In a Rush" no longer counts it. After 2 hours it disappears and becomes "Unknown".
 - Get directions on a map. A location is asked for only there and in "In a Rush", and is never saved. People from outside Cagayan de Oro can use it too.
 - See how much time is left when the cutoff is an hour away or less. Google Maps shows the travel time.
 - Use "In a Rush" to find the nearest places that are Not Busy for one or more services.
-- Use "Plan My Visit" for several services at one facility: what closes first and what to bring. The patient chooses the order.
+- Use "Plan My Visit", which appears once two or more services are chosen, for several services at one facility: what the place does not have today, what closes first and what to bring. The patient chooses the order.
 - See what to bring and how to book.
-- Save one hospital or health center as "My hospital", from the top of the page or from its details. It stays at the top of the page and has a star in the list, and "Plan My Visit" starts there. It does not change the order of the list or "In a Rush". It is saved only in that browser.
+- Save one hospital or health center as "My hospital" with the star in its details. Pressing the star again unsaves it. It stays at the top of the page and has a star in the list, and "Plan My Visit" starts there. It does not change the order of the list or "In a Rush". It is saved only in that browser.
 - Read the privacy notice from the bottom of the page.
 
 **Staff** sign in to the Staff Desk. Patients see no button for it: add `#staff` to the website address. The patient bar at the top is hidden there, and "Patient page" goes back. Staff see only their own facility.

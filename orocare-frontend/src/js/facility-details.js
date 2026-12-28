@@ -104,15 +104,16 @@ function headerHtml({ f, t }) {
         ${closeButton(t.close)}`;
 }
 
-// Always in view under the cards. The saved place also has "Plan My Visit", which is then the main button.
+// Always in view under the cards. The saved place also has "Plan My Visit" when several services are chosen. It is then the main button.
 function actionsHtml({ f, state, t, x }) {
     const target = callTarget(f);
-    const isTrusted = f.id === state.trustedId;
+    // "Plan My Visit" is for several services, so it needs two or more chosen ones, like on the main page
+    const canPlan = f.id === state.trustedId && chosenServices(state).length > 1;
     // The number can belong to another office. Only the label for screen readers says so.
     const who = target?.name ? `${t.callOther} ${target.name}` : t.call;
     return `
-        ${isTrusted ? `<button type="button" data-key="plan" data-action="plan" class="btn btn-main min-h-[52px] basis-full">${planText(state.lang).open}</button>` : ""}
-        ${target ? `<a href="tel:${escapeHtml(target.tel)}" data-key="call" aria-label="${escapeHtml(`${who}, ${target.phone}`)}" class="btn ${isTrusted ? "" : "btn-main"} min-h-[52px] flex-1 px-2">${icon("phone", "max-[359px]:hidden")}<span class="whitespace-nowrap tabular-nums">${escapeHtml(target.phone)}</span></a>` : ""}
+        ${canPlan ? `<button type="button" data-key="plan" data-action="plan" class="btn btn-main min-h-[52px] basis-full">${planText(state.lang).open}</button>` : ""}
+        ${target ? `<a href="tel:${escapeHtml(target.tel)}" data-key="call" aria-label="${escapeHtml(`${who}, ${target.phone}`)}" class="btn ${canPlan ? "" : "btn-main"} min-h-[52px] flex-1 px-2">${icon("phone", "max-[359px]:hidden")}<span class="whitespace-nowrap tabular-nums">${escapeHtml(target.phone)}</span></a>` : ""}
         <button type="button" data-key="directions" data-action="directions" class="btn min-h-[52px] flex-1 px-2">${icon("pin", "max-[359px]:hidden")}${x.directions}</button>`;
 }
 
@@ -291,15 +292,22 @@ function bookingHtml({ f, state, chosen, t }) {
         ${rows.length ? `<ul class="divide-y divide-stoneborder border-t border-stoneborder">${rows.join("")}</ul>` : ""}`;
 }
 
-// Saves this place as "My hospital", or changes it when it is the saved one. saveNote says how the save went.
+// The star saves this place as "My hospital" and unsaves it again. The rest of the row saves too, or opens the list of places
+// once this one is saved. saveNote says what just happened: "saved", "unsaved" or "failed".
 function trustedHtml({ f, state, places, saveNote }) {
     const t = planText(state.lang);
     const kind = isHealthCenter(f) ? "center" : "hospital";
-    const row = (action, star, text, end) => `<button type="button" data-key="trusted" data-action="${action}" class="${ROW_CLASS}"><span class="min-w-0"><span aria-hidden="true" class="text-oro">${star} </span>${text}</span>${end}</button>`;
-    const note = saveNote ? `<p role="status" class="!mt-1 text-[15px] ${saveNote === "failed" ? "font-semibold text-[#B3261E]" : "text-stone-600"}">${saveNote === "failed" ? t.trustFailed : t.trustSaved}</p>` : "";
-    if (f.id === state.trustedId) return row("trusted", "★", t.trustChange[kind], chevron("h-5 w-5")) + note;
+    const star = (text) => `<span aria-hidden="true" class="grid h-12 w-11 shrink-0 place-items-center text-[26px] leading-none text-oro">${text}</span>`;
+    const said = { saved: t.trustSaved, unsaved: t.trustUnsaved, failed: t.trustFailed }[saveNote];
+    const note = said ? `<p role="status" class="!mt-1 text-[15px] ${saveNote === "failed" ? "font-semibold text-[#B3261E]" : "text-stone-600"}">${said}</p>` : "";
+    if (f.id === state.trustedId) return `
+        <div class="-ml-2.5 flex items-center">
+            <button type="button" data-key="trusted" data-action="unsave" aria-label="${escapeHtml(`${t.trustUnsave}: ${f.name}`)}" class="rounded-lg hover:bg-oro-light ${RING}">${star("★")}</button>
+            <button type="button" data-key="trusted-change" data-action="trusted" aria-haspopup="dialog" class="${ROW_CLASS}"><span class="min-w-0">${t.trustChange[kind]}</span>${chevron("h-5 w-5")}</button>
+        </div>${note}`;
     const other = places.find(({ id }) => id === state.trustedId);
-    return row("save", "☆", t.trustSave[kind], "") + (other ? `<p class="!mt-1 text-[15px] text-stone-600">${t.trustReplaces(escapeHtml(other.name))}</p>` : "");
+    return `
+        <button type="button" data-key="trusted" data-action="save" class="${ROW_CLASS} -ml-2.5 !justify-start !gap-0">${star("☆")}<span class="min-w-0">${t.trustSave[kind]}</span></button>${other ? `<p class="!mt-1 text-[15px] text-stone-600">${t.trustReplaces(escapeHtml(other.name))}</p>` : ""}${note}`;
 }
 
 // The cards of each tab. "doctors" draws its own boxes.
@@ -327,7 +335,7 @@ function createView(f, pageState, service, more) {
 }
 
 // The HTML of each part. A part with nothing to show is fully empty, so that empty:hidden also removes its gap.
-// places is every facility. saveNote is "saved" or "failed" right after saving this place, else null.
+// places is every facility. saveNote is "saved", "unsaved" or "failed" right after the star was pressed, else null.
 export function buildDetails(f, state, service = null, { places = [], saveNote = null } = {}) {
     const view = createView(f, state, service, { places, saveNote });
     return Object.fromEntries(Object.entries(PARTS).map(([name, build]) => [name, build(view).trim()]));
@@ -343,7 +351,7 @@ const SHELL = `
     <footer data-part="actions" class="flex shrink-0 flex-wrap gap-3 border-t border-stoneborder px-3.5 py-3 sm:px-5"></footer>`;
 
 // dialog is an empty <dialog aria-labelledby="details-title">. The callbacks get a facility id, and the one service
-// shown first or null. onPlan and onChangeTrusted get nothing. onSaveTrusted returns false when it could not be saved.
+// shown first or null. onPlan and onChangeTrusted get nothing. onSaveTrusted(id) gets null to unsave, and returns false when it could not be saved.
 export function createFacilityDetails(dialog, { getState, getFacilities, onDirections, onPlan, onSaveTrusted, onChangeTrusted }) {
     let openId = null;
     let openService = null;
@@ -430,8 +438,13 @@ export function createFacilityDetails(dialog, { getState, getFacilities, onDirec
             saveNote = onSaveTrusted(openId) ? "saved" : "failed";
             draw();
         },
+        unsave() {
+            saveNote = onSaveTrusted(null) ? "unsaved" : "failed";
+            draw();
+        },
         trusted() {
-            dialog.close();
+            saveNote = null;
+            keyed("trusted-change").focus({ preventScroll: true }); // Safari does not focus a button that is tapped
             onChangeTrusted();
         },
     };

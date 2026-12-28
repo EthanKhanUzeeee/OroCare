@@ -4,13 +4,14 @@
 import { nowMinutes } from "./clock.js";
 import { escapeHtml } from "./escape-html.js";
 import { finderText } from "./finder-text.js";
-import { bringFor, callTarget, hasAnswer, isClosed, LIVE_NOTICE_CLASS, liveNotice, offeredServices, offers, oldLine, serviceLabel, SERVICES, stateTag, timeBox, updatedLine, whereLine } from "./patientView.js";
+import { bringFor, callTarget, hasAnswer, hiddenToday, isClosed, LIVE_NOTICE_CLASS, liveNotice, offeredServices, offers, oldLine, serviceLabel, SERVICES, stateTag, timeBox, updatedLine, whereLine } from "./patientView.js";
 import { planNotes, sortByCutoff } from "./plan-rules.js";
 import { planText } from "./plan-text.js";
+import { isOpenNow, orderPlaces } from "./recommend.js";
 import { serviceArt } from "./service-art.js";
 import { doctorToday } from "./service-status.js";
 import { trustedBadge } from "./trusted-bar.js";
-import { trustedFirst } from "./trusted-place.js";
+import { isHealthCenter, trustedFirst } from "./trusted-place.js";
 
 // trustedId is filled in as the place to go, and the patient can still change it
 export const createPlan = (services, trustedId = null) => ({ facilityId: trustedId, needs: [...services], fromRush: false });
@@ -21,7 +22,18 @@ const step = (n, text) => `<h2 class="flex items-center gap-3 text-xl font-semib
 export const SELECTED_MARK = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="absolute right-2 top-2 hidden h-6 w-6 rounded-full bg-pine p-1 text-white group-aria-pressed:block"><path d="M5 12.500l4.500 4.500L19 7.500" /></svg>';
 const RING = "focus:outline-none focus-visible:ring-2 focus-visible:ring-pine focus-visible:ring-offset-2";
 
-function whereHtml({ f, facilities, state, t }) {
+// "2 of 3 available now", so nobody picks a place without knowing what it has today
+function fitLine(place, { state, t }) {
+    const { needs } = state.plan;
+    if (!needs.length || !hasAnswer(state)) return "";
+    const rows = needs.flatMap((key) => offeredServices(place, key));
+    const open = rows.filter((row) => isOpenNow(row, nowMinutes())).length;
+    const waiting = rows.filter((row) => hiddenToday(row) === "waiting").length;
+    return `<span class="mt-1 text-[15px] font-semibold ${open === needs.length ? "text-[#17734A]" : open ? "text-[#8F5200]" : "text-stone-600"}">${t.fit(open, needs.length, waiting)}</span>`;
+}
+
+function whereHtml(view) {
+    const { f, facilities, state, t } = view;
     const badge = (place, look) => (place.id === state.trustedId ? `<span class="block ${look}">${trustedBadge(place, t)}</span>` : "");
     if (f) return `
         ${step(1, t.where)}
@@ -35,13 +47,24 @@ function whereHtml({ f, facilities, state, t }) {
         </div>`;
     return `
         ${step(1, t.where)}
-        <ul class="mt-4 grid gap-2.5 sm:grid-cols-2">${trustedFirst(facilities, state.trustedId).map((place) => `
+        <ul class="mt-4 grid gap-2.5 sm:grid-cols-2">${trustedFirst(orderPlaces(facilities, { services: state.plan.needs, origin: state.origin }, nowMinutes()), state.trustedId).map((place) => `
             <li><button type="button" data-key="at-${escapeHtml(place.id)}" data-at="${escapeHtml(place.id)}" class="flex h-full min-h-[60px] w-full flex-col justify-center rounded-xl bg-paper px-4 py-3 text-left transition-colors hover:bg-pine-light ${RING}">
                 ${badge(place, "mb-1.5")}
                 <span class="font-semibold leading-snug">${escapeHtml(place.name)}</span>
                 <span class="mt-0.5 text-[15px] text-stone-600">${whereLine(place, state)}</span>
+                ${fitLine(place, view)}
             </button></li>`).join("")}
         </ul>`;
+}
+
+// What the chosen place cannot do today. The patient decides: go for the rest, or choose another place.
+function lacksHtml({ f, lacks, state, t, say }) {
+    if (!lacks.length) return "";
+    const kind = f.id !== state.trustedId ? "place" : isHealthCenter(f) ? "center" : "hospital";
+    return `
+        <p class="font-semibold text-[#8A3A12]">${t.lacks[kind]}</p>
+        <ul class="mt-2 list-disc space-y-1.5 pl-5">${lacks.map((note) => `<li>${say(note)}</li>`).join("")}</ul>
+        <button type="button" data-key="other" data-change class="btn mt-3">${t.other}</button>`;
 }
 
 function needHtml({ f, state, t }) {
@@ -69,13 +92,11 @@ function serviceCard(row, { f, state }) {
 }
 
 function visitHtml(view) {
-    const { f, rows, missing, state, t } = view;
+    const { f, rows, lacks, notes, state, t, say } = view;
     if (!f) return "";
-    if (!rows.length) return `<p class="font-medium">${t.needNone}</p>`;
+    if (!rows.length) return lacks.length ? "" : `<p class="font-medium">${t.needNone}</p>`;
     const x = finderText(state.lang);
     const isLive = hasAnswer(state);
-    const notes = [...missing.map((key) => ({ code: "notOffered", key })), ...(isLive ? planNotes(rows, { nowMins: nowMinutes(), doctorIn: doctorToday(f) }) : [])];
-    const say = ({ code, key, time }) => escapeHtml(t.note[code](key && serviceLabel(key, state.lang), time));
     const lists = rows.map(({ key }) => bringFor(key, state.lang)).filter(Boolean);
     const items = [...new Set(lists.flatMap((list) => list.items))]; // the same paper is named only once
     const target = callTarget(f);
@@ -101,7 +122,7 @@ function visitHtml(view) {
         <p class="mt-4 text-[15px] text-stone-600">${t.guide}</p>`;
 }
 
-const PARTS = { where: whereHtml, need: needHtml, visit: visitHtml };
+const PARTS = { where: whereHtml, lacks: lacksHtml, need: needHtml, visit: visitHtml };
 
 // Returns a function that refreshes the statuses in place. Give it the facilities again when they changed.
 export function renderPlanView(container, facilities, state, { onBack, onDirections }) {
@@ -115,6 +136,7 @@ export function renderPlanView(container, facilities, state, { onBack, onDirecti
             <h1 id="plan-title" tabindex="-1" class="mt-2 text-[30px] font-semibold leading-tight text-pine focus:outline-none sm:text-[38px]">${t.open}</h1>
             <p class="mt-2 max-w-[36em]">${t.intro}</p>
             <section data-part="where" class="${CARD} mt-5 scroll-mt-24"></section>
+            <section data-part="lacks" role="status" class="mt-4 rounded-2xl border-2 border-[#E9B08F] bg-oro-light p-4 empty:hidden sm:p-5"></section>
             <section data-part="need" class="${CARD} mt-4 scroll-mt-24 empty:hidden"></section>
             <section data-part="visit" aria-live="polite" class="mt-7 empty:hidden"></section>
         </div>`;
@@ -125,9 +147,11 @@ export function renderPlanView(container, facilities, state, { onBack, onDirecti
     function draw() {
         const f = facilities.find(({ id }) => id === plan.facilityId) ?? null;
         const rows = f ? offeredServices(f, "all").filter(({ cat }) => plan.needs.includes(cat.key)).map((row) => ({ ...row, key: row.cat.key })) : [];
-        // From "In a Rush" the patient asked for these services, so say which ones this place does not have
-        const missing = plan.fromRush ? plan.needs.filter((key) => !rows.some((row) => row.key === key)) : [];
-        const view = { f, rows, missing, facilities, state, t };
+        const notOffered = f ? plan.needs.filter((key) => !rows.some((row) => row.key === key)).map((key) => ({ code: "notOffered", key })) : [];
+        const all = f && hasAnswer(state) ? planNotes(rows, { nowMins: nowMinutes(), doctorIn: doctorToday(f) }) : [];
+        const isLack = ({ code }) => code === "unavailable" || code === "closed";
+        const say = ({ code, key, time }) => escapeHtml(t.note[code](key && serviceLabel(key, state.lang), time));
+        const view = { f, rows, lacks: [...notOffered, ...all.filter(isLack)], notes: all.filter((note) => !isLack(note)), say, facilities, state, t };
         const focusKey = container.contains(document.activeElement) ? document.activeElement.dataset.key : null;
         for (const [name, build] of Object.entries(PARTS)) {
             const html = build(view).trim();

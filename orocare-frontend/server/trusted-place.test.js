@@ -96,3 +96,11 @@ test("the bar is about the chosen service only, and says when the place does not
     assert.match(buildDetails(facility, state("dental")).trusted, /Save as My Hospital/);
     assert.match(buildDetails(facility, state("dental", "a")).trusted, /Change My Hospital/);
 });
+
+test("Plan My Visit is in the details of the saved place only with several services chosen", () => {
+    const facility = { id: "a", name: "A Hospital", type: "Public", barangay: "Carmen", services: ["Dental", "Prenatal"], doctorIn: true, detailsAt: Date.now(), note: "", serviceStates: {} };
+    const actions = (services, trustedId) => buildDetails(facility, { service: "all", services, lang: "en", live: "ok", trustedId }).actions;
+    assert.match(actions(["dental", "prenatal"], "a"), /Plan My Visit/);
+    assert.doesNotMatch(actions(["dental"], "a"), /Plan My Visit/);
+    assert.doesNotMatch(actions(["dental", "prenatal"], "b"), /Plan My Visit/);
+});

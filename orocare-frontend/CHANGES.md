@@ -2,6 +2,18 @@
 
 Run it with the backend: `npm run beta` in `backend`. Steps are in `../README.md`. `npm run dev` alone also opens the site, but it says that live status is not available.
 
+## 28 Dec 2026: the star saves and unsaves
+- In the details, the star saves a place and pressing it again unsaves it. The rest of the row opens a window with all the places (`createTrustedPicker` in `src/js/trusted-bar.js`).
+- In that window, pressing a place saves it and pressing it again unsaves it. It stays open, and closing it goes back to the details. The old screen with "Remove ..." is gone.
+
+## 28 Dec 2026: Plan My Visit when it helps, and mornings
+- "Plan My Visit" shows only with two or more services chosen, under the services. It starts with those services. Each place in its list says how many of them it has now, and the places with the most come first after the saved one.
+- When the place, saved or not, cannot do everything today, the plan says what is missing and why, with "Choose Another Place".
+- With a service chosen, places that have not confirmed it yet are in a last group, "Not Confirmed Yet, Call First". Before, they were hidden, so early in the morning the list looked empty.
+- A place with no confirmed service says so on its card, with the number to call and a button to the emergency window.
+- The services come first and the search box is under them. The map is shorter. The offer to save a usual hospital is gone from the top; the button is in the details, and the bar shows once a place is saved.
+- "3 services available now" on a card opens the details. The tag on the phone map says how many services are available, not how busy a consultation is.
+
 ## 28 Dec 2026: a small window for one service
 - Pressing a service on a card opens its own small window, not the details: how busy it is, the walk-in cutoff, what to bring, and the doctors of that service with their status and note. The code is in `src/js/service-details.js`. "Details" still opens the whole facility.
 - "Clear" is above the services, on the right. The line under them ("2 chosen") is gone.

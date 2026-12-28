@@ -58,7 +58,7 @@ const TRANSLATIONS = {
     en: {
         headline: "Check before You Go.",
         subtitle: "See which clinics and hospitals in Cagayan de Oro are open, how busy they are, and when walk-ins end.",
-        phoneSubtitle: "See how busy consultations are before you leave home.",
+        phoneSubtitle: "See which services are open and how busy they are.",
         searchPlaceholder: "Hospital or Symptom",
         searchBtn: "Search",
         filterAll: "All Facilities",
@@ -76,7 +76,7 @@ const TRANSLATIONS = {
     bis: {
         headline: "Susiha Una ka Molakaw.",
         subtitle: "Tan-awa kung asa nga klinika ug ospital sa Cagayan de Oro ang bukas, unsa ka busy, ug kanus-a mahuman ang walk-in.",
-        phoneSubtitle: "Tan-awa kung unsa ka busy ang konsulta sa dili pa ka molakaw.",
+        phoneSubtitle: "Tan-awa kung unsang mga serbisyo ang bukas ug unsa ka busy.",
         searchPlaceholder: "Ospital o gibati",
         searchBtn: "Pangita",
         filterAll: "Tanang Pasilidad",
@@ -94,7 +94,7 @@ const TRANSLATIONS = {
     fil: {
         headline: "Alamin Bago Umalis.",
         subtitle: "Tingnan kung aling klinika at ospital sa Cagayan de Oro ang bukas, gaano ka-busy, at kung kailan natatapos ang walk-in.",
-        phoneSubtitle: "Tingnan kung gaano ka-busy ang konsultasyon bago ka umalis.",
+        phoneSubtitle: "Tingnan kung aling mga serbisyo ang bukas at gaano ka-busy.",
         searchPlaceholder: "Ospital o sintomas",
         searchBtn: "Hanapin",
         filterAll: "Lahat ng Pasilidad",
@@ -236,13 +236,26 @@ function searchTest(facilities, state) {
 const isAvailable = (f, service, state) =>
     offers(f, service) && (!hasAnswer(state) || isOpenNow(serviceStatus(f, service), nowMinutes()));
 
-// The facilities to show, in order. With services chosen, only places where at least one of them is available.
+// Nobody at the facility has said yes or no to this service yet today
+const isUnconfirmed = (f, service, state) => hasAnswer(state) && offeredServices(f, service).some((row) => hiddenToday(row) === "waiting");
+
+// With services chosen: "all" of them are available here, "some" are, or none is but one is "waiting" for the facility to confirm it.
+// null when the patient cannot count on this place for any of them.
+function groupOfPlace(f, state) {
+    const chosen = chosenServices(state);
+    const open = chosen.filter((service) => isAvailable(f, service, state)).length;
+    if (open === chosen.length) return "all";
+    if (open) return "some";
+    return chosen.some((service) => isUnconfirmed(f, service, state)) ? "waiting" : null;
+}
+
+// The facilities to show, in order. With services chosen, only places where at least one of them is available or may still be.
 function filterFacilities(facilities, state) {
     const matchesSearch = searchTest(facilities, state);
     const chosen = chosenServices(state);
     const matching = facilities.filter((f) => {
         if (state.type !== "all" && f.type !== state.type) return false;
-        if (chosen.length && !chosen.some((service) => isAvailable(f, service, state))) return false;
+        if (!groupOfPlace(f, state)) return false;
         return matchesSearch(f);
     });
     return orderPlaces(matching, { services: chosen, origin: state.origin }, nowMinutes());
@@ -297,11 +310,11 @@ export function whereLine(f, state, t = TRANSLATIONS[state.lang] || TRANSLATIONS
 
 // Short words for the service tiles, where "Not confirmed yet, may change anytime" does not fit. Bis and fil are drafts to check.
 const TILE_TEXT = {
-    en: { title: "How Busy Now", closed: "Closed", unavailable: "Not available", scheduled: "Not confirmed", unknown: "Unknown", updated: "Last Updated:", old: "This may have changed. Call before you go.", none: "No services confirmed yet today.", noneNow: "No more services today.",
+    en: { title: "How Busy Now", closed: "Closed", unavailable: "Not available", scheduled: "Not confirmed", unknown: "Unknown", updated: "Last Updated:", old: "This may have changed. Call before you go.", noneNow: "No more services today.",
         names: { consultation: "Consultation", prenatal: "Prenatal", vaccination: "Vaccination", refill: "Refill", medcert: "Med. certificate" } },
-    bis: { title: "Unsa ka Busy Karon", closed: "Sirado na", unavailable: "Dili available", scheduled: "Wala pa masiguro", unknown: "Wala mahibaloi", updated: "Katapusang update:", old: "Basin nausab na kini. Tawag una sa dili pa ka molakaw.", none: "Wala pay nakumpirma nga serbisyo karon.", noneNow: "Wala nay serbisyo karong adlawa.",
+    bis: { title: "Unsa ka Busy Karon", closed: "Sirado na", unavailable: "Dili available", scheduled: "Wala pa masiguro", unknown: "Wala mahibaloi", updated: "Katapusang update:", old: "Basin nausab na kini. Tawag una sa dili pa ka molakaw.", noneNow: "Wala nay serbisyo karong adlawa.",
         names: { prenatal: "Prenatal", vaccination: "Bakuna", dental: "Ngipon", refill: "Tambal", medcert: "Med. certificate" } },
-    fil: { title: "Gaano Ka-busy Ngayon", closed: "Sarado na", unavailable: "Hindi available", scheduled: "Di pa sigurado", unknown: "Hindi alam", updated: "Huling update:", old: "Baka nagbago na ito. Tumawag muna bago pumunta.", none: "Wala pang nakumpirmang serbisyo ngayon.", noneNow: "Wala nang serbisyo ngayong araw.",
+    fil: { title: "Gaano Ka-busy Ngayon", closed: "Sarado na", unavailable: "Hindi available", scheduled: "Di pa sigurado", unknown: "Hindi alam", updated: "Huling update:", old: "Baka nagbago na ito. Tumawag muna bago pumunta.", noneNow: "Wala nang serbisyo ngayong araw.",
         names: { prenatal: "Prenatal", vaccination: "Bakuna", dental: "Ngipin", refill: "Gamot", medcert: "Med. certificate" } },
 };
 
@@ -393,6 +406,19 @@ export function oldLine(rows, lang) {
     return isOld ? `<p class="text-[15px] font-semibold text-[#8F5200]">${(TILE_TEXT[lang] || TILE_TEXT.en).old}</p>` : "";
 }
 
+// Nothing the patient asked about is confirmed today: the number to call, and what to do in an emergency.
+// isNone: the facility has not confirmed any service at all, so say that too.
+function callFirst(f, state, isNone) {
+    const x = finderText(state.lang);
+    const target = callTarget(f);
+    return `
+        <div class="call-first">
+            ${isNone ? `<p class="font-semibold text-[#5A4392]">${x.noneConfirmed}</p>` : ""}
+            <p>${target ? `${x.callFirst} <a id="first-${f.id}" href="tel:${escapeHtml(target.tel)}" class="call-first-number">${escapeHtml(target.phone)}</a>` : x.noNumber}</p>
+            <button type="button" id="er-${f.id}" data-open-er aria-haspopup="dialog" class="call-first-er">${x.er}${chevron("h-4 w-4 !text-current")}</button>
+        </div>`;
+}
+
 // The chosen services and how busy they are. With several, also the ones that are not available, so nobody has to guess.
 // With none chosen, only how many are available: the details list them.
 function busyGrid(f, state) {
@@ -403,17 +429,18 @@ function busyGrid(f, state) {
     if (!chosen.length) {
         const all = offeredServices(f, "all");
         const open = all.filter(isOpen).length;
-        if (open) return `<p class="flex items-center gap-2 font-semibold text-[#17734A]"><span aria-hidden="true" class="h-2.5 w-2.5 rounded-full bg-[#2FA36B]"></span>${finderText(state.lang).openNow(open)}</p>`;
-        return `<p class="text-[15px] text-stone-600">${all.some((row) => hiddenToday(row) === "waiting") ? x.none : x.noneNow}</p>`;
+        if (open) return `<button type="button" id="open-${f.id}" data-details="${f.id}" aria-haspopup="dialog" class="open-count"><span aria-hidden="true" class="h-2.5 w-2.5 shrink-0 rounded-full bg-[#2FA36B]"></span><span class="min-w-0 flex-1">${finderText(state.lang).openNow(open)}<span class="sr-only">, ${escapeHtml(f.name)}</span></span>${chevron("h-4 w-4")}</button>`;
+        return all.some((row) => hiddenToday(row) === "waiting") ? callFirst(f, state, true) : `<p class="text-[15px] text-stone-600">${x.noneNow}</p>`;
     }
     const rows = chosen.flatMap((key) => offeredServices(f, key)).filter(isOpen);
     return `
-        <div class="flex flex-wrap items-baseline justify-between gap-x-3">
+        ${rows.length ? `<div class="flex flex-wrap items-baseline justify-between gap-x-3">
             <h5 class="font-semibold text-pine">${x.title}</h5>
             ${updatedLine(rows, state.lang)}
-        </div>
+        </div>` : ""}
         ${oldLine(rows, state.lang)}
-        <ul class="busy-grid ${chosen.length === 1 ? "is-one" : ""}">${chosen.map((key) => busyTile(f, key, state.lang)).join("")}</ul>`;
+        <ul class="busy-grid ${rows.length ? "" : "!mt-0"} ${chosen.length === 1 ? "is-one" : ""}">${chosen.map((key) => busyTile(f, key, state.lang)).join("")}</ul>
+        ${groupOfPlace(f, state) === "waiting" ? `<div class="mt-2.5">${callFirst(f, state, !offeredServices(f, "all").some(isOpen))}</div>` : ""}`;
 }
 
 // The walk-in cutoff of the chosen service. In the last hour, also how much time is left.
@@ -440,18 +467,23 @@ function buildFacilityRows(list, state, t) {
         `;
     }
     const cards = (places) => places.map((f) => buildCard(f, state, t)).join("");
-    const chosen = chosenServices(state);
-    if (chosen.length < 2 || !hasAnswer(state)) return cards(list);
-    const hasAll = (f) => chosen.every((service) => isAvailable(f, service, state));
-    // Headings and cards are side by side in the list, so refreshTimes can move a card to another group
-    return [list.filter(hasAll), list.filter((f) => !hasAll(f))]
-        .map((places, i) => (places.length ? groupHeading(i, places.length, state) + cards(places) : "")).join("");
+    if (!chosenServices(state).length || !hasAnswer(state)) return cards(list);
+    // Headings and cards are side by side in the list, so refreshTimes can move a card to another group.
+    // A card without a group is only still here because it has the focus.
+    return ["all", "some", "waiting"].map((group) => {
+        const places = list.filter((f) => (groupOfPlace(f, state) ?? "some") === group);
+        return places.length ? groupHeading(group, places.length, state) + cards(places) : "";
+    }).join("");
 }
 
-// Only with several services chosen: the places that have all of them, then the ones that have some
-function groupHeading(i, count, state) {
+// The places that have all the chosen services, the ones that have some, and the ones to call first.
+// With one service the first group needs no heading: the title of the list already says it.
+function groupHeading(group, count, state) {
     const x = finderText(state.lang);
-    return `<h3 data-group="${i}" class="group-title">${i === 0 ? x.hasAll(chosenServices(state).length) : x.hasSome} <span>${x.places(count)}</span></h3>`;
+    const chosen = chosenServices(state).length;
+    if (chosen === 1 && group !== "waiting") return "";
+    const text = { all: x.hasAll(chosen), some: x.hasSome, waiting: x.waiting }[group];
+    return `<h3 data-group="${group}" class="group-title ${group === "waiting" ? "is-waiting" : ""}">${text} <span>${x.places(count)}</span></h3>`;
 }
 
 // Only what helps to choose a place. Everything else is in the details panel (facility-details.js).
@@ -562,11 +594,13 @@ function resultsTitle(state) {
     return hasPoint(state.origin) ? x.nearYou(what) : x.inCity(what);
 }
 
-function resultsNote(count, state) {
+function resultsNote(list, state) {
     const x = finderText(state.lang);
-    const byLevel = chosenServices(state).length > 0 && hasAnswer(state);
+    const isChosen = chosenServices(state).length > 0 && hasAnswer(state);
+    const waiting = isChosen ? list.filter((f) => groupOfPlace(f, state) === "waiting").length : 0;
+    const byLevel = isChosen && list.length > waiting;
     const hint = hasPoint(state.origin) ? (byLevel ? x.sorted : x.sortedKm) : byLevel ? x.sortedBusy : "";
-    return [`${x.places(count)}.`, hint, clockText(state)].filter(Boolean).join(" ");
+    return [isChosen ? x.found(list.length - waiting, waiting).trim() : `${x.places(list.length)}.`, hint, clockText(state)].filter(Boolean).join(" ");
 }
 
 const OVERLAP_PX = 112; // how far the sheet sits over the hero before any scrolling (-mt-28 in styles.css)
@@ -600,8 +634,16 @@ export function renderPatientView(container, facilities, state, callbacks) {
 
         <div class="sheet"><div class="wrap">
             <section class="finder" aria-labelledby="finder-title">
-                <h2 id="finder-title" class="mb-3 text-xl font-semibold text-pine">${x.title}</h2>
-                <form id="hero-search-form">
+                <div class="tiles-top">
+                    <h2 id="finder-title">${x.title}</h2>
+                    <button type="button" id="btn-clear-services" class="btn-text">${x.clear}</button>
+                </div>
+                <div role="group" aria-labelledby="finder-title" class="tiles tiles-7">
+                    ${SERVICES.map((key) => serviceTile(key, state)).join("")}
+                </div>
+                <!-- "Plan My Visit", only with two or more services chosen. Always on the page, so screen readers announce it. -->
+                <div id="plan-offer" role="status"></div>
+                <form id="hero-search-form" class="mt-4">
                     <div class="flex gap-2">
                         <input id="service-search" type="search" value="${escapeHtml(state.searchQuery)}" placeholder="${t.searchPlaceholder}" aria-label="${t.searchPlaceholder}" class="field min-w-0 flex-1 placeholder:text-stone-500" />
                         <button type="submit" class="btn">${t.searchBtn}</button>
@@ -611,16 +653,6 @@ export function renderPatientView(container, facilities, state, callbacks) {
                     <div id="search-suggest" role="status">${suggestionPanel(state)}</div>
                 </form>
 
-                <button type="button" id="btn-plan" class="btn btn-main mt-3 w-full">${planText(state.lang).open}</button>
-
-                <div class="tiles-top">
-                    <h3 id="services-title">${x.services}</h3>
-                    <button type="button" id="btn-clear-services" class="btn-text">${x.clear}</button>
-                </div>
-                <!-- Last in the card, so the hospitals start right under the services -->
-                <div role="group" aria-labelledby="services-title" class="tiles tiles-7">
-                    ${SERVICES.map((key) => serviceTile(key, state)).join("")}
-                </div>
             </section>
         </div>
         <div class="wrap">
@@ -663,11 +695,12 @@ export function renderPatientView(container, facilities, state, callbacks) {
     hero.addEventListener("focusin", (e) => {
         if (e.target.matches(":focus-visible")) window.scrollTo(0, 0);
     });
-    // The hero says "consultations", so the tag is about that one also when another service is chosen
+    // No single level stands for a whole place, so the tag says how many services are available
     const updateTag = bindPinTag(hero, (id) => {
         const f = facilities.find((place) => place.id === id);
-        const row = f && (offeredServices(f, "consultation")[0] || offeredServices(f, "all")[0]);
-        return row && { name: f.shortName || f.name, level: hasAnswer(state) ? shortState(row, state.lang) : "" };
+        if (!f) return null;
+        const open = hasAnswer(state) ? offeredServices(f, "all").filter((row) => isOpenNow(row, nowMinutes())).length : 0;
+        return { name: f.shortName || f.name, level: open ? `<span class="crowd crowd-1">${x.tagOpen(open)}</span>` : "" };
     });
     const listEl = $("#facility-list");
 
@@ -677,9 +710,9 @@ export function renderPatientView(container, facilities, state, callbacks) {
         if (el.textContent !== text) el.textContent = text;
     };
 
-    const updateSummary = (count) => {
+    const updateSummary = (list) => {
         setText("#results-title", resultsTitle(state));
-        setText("#results-count", resultsNote(count, state));
+        setText("#results-count", resultsNote(list, state));
     };
 
     // Draws the whole list again. For a new service, search or filter.
@@ -687,7 +720,7 @@ export function renderPatientView(container, facilities, state, callbacks) {
         const list = filterFacilities(facilities, state);
         listEl.innerHTML = buildFacilityRows(list, state, t);
         $("#btn-show-all")?.addEventListener("click", callbacks.onResetFilters);
-        updateSummary(list.length);
+        updateSummary(list);
     };
     updateListOnly();
 
@@ -741,10 +774,17 @@ export function renderPatientView(container, facilities, state, callbacks) {
     });
 
     // Update in place (no full re-render) so keyboard focus stays on the tile
+    let shownOffer = "";
     const drawChoice = () => {
         const chosen = chosenServices(state);
         container.querySelectorAll("[data-service]").forEach((tile) => tile.setAttribute("aria-pressed", String(chosen.includes(tile.dataset.service))));
         $("#btn-clear-services").classList.toggle("hidden", !chosen.length);
+        const offer = chosen.length < 2 ? "" : `
+            <div class="plan-offer">
+                <div class="min-w-0 flex-1"><h3>${x.planTitle(chosen.length)}</h3><p>${x.planText}</p></div>
+                <button type="button" id="btn-plan" class="btn btn-main w-full sm:w-auto">${planText(state.lang).open}</button>
+            </div>`;
+        if (offer !== shownOffer) $("#plan-offer").innerHTML = shownOffer = offer;
     };
     const chooseServices = (services) => {
         callbacks.onChangeServices(services);
@@ -776,7 +816,7 @@ export function renderPatientView(container, facilities, state, callbacks) {
         });
     });
 
-    $("#btn-plan").addEventListener("click", callbacks.onOpenPlan);
+    $("#plan-offer").addEventListener("click", (e) => e.target.closest("#btn-plan") && callbacks.onOpenPlan());
 
     listEl.addEventListener("click", (e) => {
         const directions = e.target.closest("[data-directions]");
@@ -786,6 +826,7 @@ export function renderPatientView(container, facilities, state, callbacks) {
             busy.focus({ preventScroll: true }); // Safari does not focus a button that is tapped
             return callbacks.onService(busy.dataset.at, busy.dataset.busy);
         }
+        if (e.target.closest("[data-open-er]")) return callbacks.onOpenEr();
         const details = e.target.closest("[data-details]");
         if (details) callbacks.onDetails(details.dataset.details);
     });
@@ -813,7 +854,7 @@ export function renderPatientView(container, facilities, state, callbacks) {
         const matching = filterFacilities(facilities, state);
         const kept = facilities.filter((f) => !matching.includes(f) && cards.get(f.id)?.contains(document.activeElement));
         const list = [...matching, ...kept];
-        updateSummary(matching.length);
+        updateSummary(matching);
         if (list.length === 0 || cards.size === 0) {
             if (list.length || cards.size) updateListOnly();
             return;

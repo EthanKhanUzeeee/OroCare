@@ -1,4 +1,4 @@
-// Phones only: the name tag over the pin that is up now, with how busy a consultation is there.
+// Phones only: the name tag over the pin that is up now, with how many services are available there.
 // city-map.js says which pin is up. On wider screens the map draws the name itself.
 import { escapeHtml } from "./escape-html.js";
 

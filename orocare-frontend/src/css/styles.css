@@ -189,7 +189,9 @@ h3 {
     .city-map canvas { @apply block h-full w-full; }
     /* Keeps the words easy to read when a pin passes behind them */
     .city-map::after { content: ""; @apply absolute inset-0; background: linear-gradient(rgba(220, 244, 234, 0.96) 250px, rgba(220, 244, 234, 0) 320px); }
-    #hero-map { @apply relative mt-11 h-[186px] md:mt-0 md:h-[380px]; }
+    /* With no saved place there is no bar over the hero, so it can start higher */
+    #trusted-place:empty + .hero { @apply pt-[94px] md:pt-[130px]; }
+    #hero-map { @apply relative mt-10 h-[104px] md:mt-0 md:h-[270px]; }
     .hero-title { @apply text-[36px] min-[360px]:text-[42px] md:text-[58px] font-semibold leading-[1.02] md:leading-[1.04] tracking-[-0.03em] md:tracking-[-0.025em] text-pine; }
     .hero-lead { @apply mt-2.5 max-w-[17em] text-[17px] leading-snug; }
     .city-pause { @apply absolute bottom-0 right-0 grid h-11 w-11 place-items-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-pine; }
@@ -222,15 +224,16 @@ h3 {
 
     /* Headings between the cards: can go now, call first, too late */
     .group-title { @apply pt-3 text-lg font-semibold leading-tight text-pine; }
+    .group-title.is-waiting { @apply text-[#5A4392]; }
     .group-title span { @apply font-sans text-[15px] font-normal text-stone-600; }
 
     /* The main page: 7 services and "All services", 4 above and 4 below. Three in a row on the smallest phones. */
 
     /* Four services, then three in the middle of the second row */
-    .tiles-top { @apply mt-2 flex min-h-[44px] scroll-mt-20 items-center justify-between gap-3; }
-    .tiles-top h3 { @apply text-base font-semibold text-pine; }
+    .tiles-top { @apply -mt-1.5 mb-1.5 flex min-h-[44px] scroll-mt-20 items-center justify-between gap-3; }
+    .tiles-top h2 { @apply text-xl leading-tight font-semibold text-pine; }
     .tiles-7 { @apply grid-cols-8 max-sm:gap-1.5; }
-    .tiles-7 .tile { @apply relative col-span-2 px-0.5 text-[12px] max-[389px]:text-[11px] max-[359px]:px-0 max-[359px]:text-[10px] sm:px-2 sm:text-[15px]; }
+    .tiles-7 .tile { @apply relative col-span-2 px-0.5 text-[12px] max-sm:tracking-tight max-[389px]:text-[11px] max-[359px]:px-0 max-[359px]:text-[10px] sm:px-2 sm:text-[15px]; }
     .tiles-7 .tile:nth-child(5) { @apply col-start-2; }
     .tile-mark { @apply absolute right-1 top-1 hidden h-5 w-5 rounded-full bg-pine p-1 text-white sm:right-2 sm:top-2 sm:h-6 sm:w-6; }
     .tile[aria-pressed="true"] .tile-mark { @apply block; }
@@ -263,6 +266,15 @@ h3 {
     .busy.is-off .busy-art { @apply opacity-50 grayscale; }
     .busy.is-off .busy-name { @apply text-stone-600; }
     div.busy { @apply hover:border-transparent; }
+    .trust-row { @apply flex min-h-[60px] w-full items-center gap-3 rounded-xl border-2 border-stoneborder bg-white px-3.5 py-2.5 text-left transition-colors hover:border-pine/40 aria-pressed:border-pine aria-pressed:bg-pine-light focus:outline-none focus-visible:ring-2 focus-visible:ring-pine focus-visible:ring-offset-2; }
+    .open-count { @apply flex min-h-[44px] w-full items-center gap-2 rounded-xl bg-[#E3F5EB] px-3.5 py-2 text-left font-semibold text-[#17734A] border-2 border-transparent transition-colors hover:border-pine/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-pine focus-visible:ring-offset-2; }
+    /* Not confirmed today: call first, or get emergency help */
+    .call-first { @apply rounded-xl bg-[#F3F0FB] px-3.5 pb-1 pt-3 text-[15px] leading-snug; }
+    .call-first-number { @apply inline-block whitespace-nowrap py-1.5 text-base font-semibold tabular-nums text-pine underline underline-offset-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-pine; }
+    .call-first-er { @apply flex min-h-[44px] w-full items-center justify-between gap-2 rounded text-left font-semibold text-[#B3261E] focus:outline-none focus-visible:ring-2 focus-visible:ring-pine; }
+    .plan-offer { @apply mt-3 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-[14px] bg-pine-light p-3.5 sm:p-4; }
+    .plan-offer h3 { @apply text-lg font-semibold leading-tight text-pine; }
+    .plan-offer p { @apply mt-1 text-[15px] leading-snug; }
     .place-acts { @apply mt-5 grid grid-cols-3 gap-2.5; }
     .place-acts:not(:has(.btn-call)) { @apply grid-cols-2; }
     .place-acts .btn { @apply px-1.5 text-[15px]; }
