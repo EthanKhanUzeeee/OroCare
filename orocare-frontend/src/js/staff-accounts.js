@@ -1,5 +1,6 @@
 // The "Staff accounts" part of the Staff Desk. Only managers see it, and the server checks that again.
 import { escapeHtml } from "./escape-html.js";
+import { ICONS, initials } from "./desk-tabs.js";
 import { addStaff, getStaff, setStaffActive } from "./staff-api.js";
 
 const MIN_PASSWORD = 12;
@@ -17,16 +18,18 @@ const roleText = (role) => (role === "manager" ? "Manager" : "Staff");
 
 function personHtml(person, myId) {
     const name = escapeHtml(person.name);
-    const action = person.active ? "Turn off access" : "Turn on access";
+    const action = person.active ? "Turn Off Access" : "Turn On Access";
     const control = person.id === myId
-        ? `<p class="text-sm text-stone-600">This is you</p>`
-        : `<button type="button" data-user="${escapeHtml(person.id)}" class="${PLAIN_BUTTON}">${action}<span class="sr-only"> for ${name}</span></button>`;
+        ? `<span class="desk-pill">You</span>`
+        : person.role === "manager" ? "" // only the project owner can change a manager's access
+        : `<button type="button" data-user="${escapeHtml(person.id)}" class="${person.active ? "access-off" : "access-on"}">${action}<span class="sr-only"> for ${name}</span></button>`;
     return `
-        <li class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
-            <div class="min-w-0">
+        <li class="flex flex-wrap items-center gap-x-3 gap-y-3 py-4">
+            <span aria-hidden="true" class="desk-avatar ${person.active ? "" : "opacity-50"}">${escapeHtml(initials(person.name))}</span>
+            <div class="min-w-0 flex-1 basis-[200px]">
                 <p class="text-base font-semibold text-ink break-words">${name}</p>
                 <p class="text-sm text-stone-600 break-all">${escapeHtml(person.email)}</p>
-                <p class="text-sm text-stone-600">${roleText(person.role)} • ${person.active ? "Access on" : `<span class="font-semibold text-[#B92B2B]">Access off</span>`}</p>
+                <p class="mt-1.5 flex flex-wrap gap-1.5"><span class="desk-pill">${roleText(person.role)}</span><span class="desk-pill ${person.active ? "is-on" : "is-off"}">${person.active ? "Access On" : "Access Off"}</span></p>
             </div>
             ${control}
         </li>`;
@@ -40,18 +43,18 @@ const field = (name, label, attributes, help = "") => `
     </div>`;
 
 const pageHtml = () => `
-    <h2 class="font-serif font-bold text-lg text-ink">Staff accounts</h2>
+    <div class="flex items-center gap-3"><span class="desk-icon">${ICONS.people}</span><h2 class="font-serif font-bold text-lg sm:text-xl leading-tight text-ink">Staff Accounts</h2></div>
     <p data-list-msg role="status" class="empty:hidden text-sm font-semibold"></p>
     <ul data-list class="divide-y divide-stoneborder/70"><li class="py-3 text-sm text-stone-600">Loading...</li></ul>
     <details data-add class="border-t border-stoneborder/70 pt-2">
-        <summary class="cursor-pointer min-h-[44px] py-2.5 text-sm font-semibold text-pine rounded ${RING}">Add a staff account</summary>
+        <summary class="cursor-pointer min-h-[44px] py-2.5 text-sm font-semibold text-pine rounded ${RING}">Add a Staff Account</summary>
         <form novalidate class="max-w-md space-y-4 pt-2">
             ${field("name", "Name", `type="text" autocomplete="off" maxlength="80"`)}
             ${field("email", "Email", `type="email" autocomplete="off" maxlength="254"`)}
-            ${field("password", "Temporary password", `type="password" autocomplete="new-password" maxlength="${MAX_PASSWORD}"`,
+            ${field("password", "Temporary Password", `type="password" autocomplete="new-password" maxlength="${MAX_PASSWORD}"`,
                 `At least ${MIN_PASSWORD} characters. Share it privately, in person or by phone. Ask them to change it after they sign in.`)}
             <p data-add-msg role="alert" class="empty:hidden text-sm font-semibold text-[#B92B2B]"></p>
-            <button type="submit" class="${MAIN_BUTTON}">Add account</button>
+            <button type="submit" class="${MAIN_BUTTON}">Add Account</button>
         </form>
     </details>`;
 
@@ -101,8 +104,8 @@ export function createStaffAccounts(box, { facility, myId, confirm, onSignedOut 
         const person = staff.find((p) => String(p.id) === button.dataset.user);
         const active = !person.active;
         const agreed = active
-            ? await confirm("Turn on access?", `${person.name} will be able to sign in and change statuses here.`, "Turn on access")
-            : await confirm("Turn off access?", `${person.name} will not be able to use this desk. You can turn it on again later.`, "Turn off access");
+            ? await confirm("Turn On Access?", `${person.name} will be able to sign in and change statuses here.`, "Turn On Access")
+            : await confirm("Turn Off Access?", `${person.name} will not be able to use this desk. You can turn it on again later.`, "Turn Off Access");
         if (!agreed) return;
         button.disabled = true;
         showMessage("", true);
@@ -144,7 +147,10 @@ export function createStaffAccounts(box, { facility, myId, confirm, onSignedOut 
         form.reset();
         box.querySelector("[data-add]").open = false;
         box.querySelector("summary").focus();
-        if (await load()) showMessage(`Added ${person.name}. Give them the temporary password privately.`, true);
+        if (await load()) {
+            // The server does not say if the email already had an account, so this covers both
+            showMessage(`Added ${person.name}. Give them the temporary password privately. If they already have an OroCare account, they sign in with their own password instead.`, true);
+        }
     }
 
     list.addEventListener("click", (e) => {

@@ -5,6 +5,7 @@ export const FACILITIES = [
     "jrbgh", "nmmc", "cdo-cho", "carmen-bhc", "madonna", "st-francis", "ace", "cumc", "maria-reyna",
 ];
 export const CROWD_LEVELS = ["Not Busy", "Busy", "Very Busy", "Unknown"];
+export const DOCTOR_STATES = ["in", "break", "out"];
 export const TODAY_STATES = ["confirmed", "scheduled", "unavailable"];
 
 export const CROWD_LASTS_MS = 2 * 60 * 60 * 1000;
@@ -29,6 +30,19 @@ export const isToday = (date, now) => date !== null && manilaDay(date) === manil
 
 // row is a service_status row. A confirmation counts only on the day it was made.
 export const todayOf = (row, now) => (row.today_state && isToday(row.today_at, now) ? row.today_state : "scheduled");
+
+// Why it is not available today, or "". An old reason never shows.
+export const reasonOf = (row, now) => (todayOf(row, now) === "unavailable" ? row.reason ?? "" : "");
+
+// A service_doctors row -> "in", "break", "out" or null when nobody marked the doctor today
+export function doctorState(row, now) {
+    if (row.in_today === null || !isToday(row.marked_at, now)) return null;
+    if (!row.in_today) return "out";
+    return row.on_break ? "break" : "in";
+}
+
+// The note belongs to today's mark, so an old one never shows
+export const doctorNote = (row, now) => (doctorState(row, now) ? row.note : "");
 
 export const crowdExpired = (row, now) => row.crowd_at !== null && now - row.crowd_at >= CROWD_LASTS_MS;
 

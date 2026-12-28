@@ -5,6 +5,7 @@ import { onEachMinute } from "./clock.js";
 import { escapeHtml } from "./escape-html.js";
 import { distanceKm, hasPoint } from "./geo.js";
 import { createFacilityDetails } from "./facility-details.js";
+import { createServiceDetails } from "./service-details.js";
 import { renderPatientView } from "./patientView.js";
 import { createPlan, renderPlanView } from "./plan-view.js";
 import { setupPrivacyNotice } from "./privacy-notice.js";
@@ -13,7 +14,7 @@ import { createRushPanel, rushLabel } from "./rush-panel.js";
 import { syncClock, withStatus } from "./service-status.js";
 import { createStaffDesk } from "./staff-desk.js";
 import { createStatusLoader, keepLoading } from "./status-api.js";
-import { renderTrustedBar, renderTrustedPicker } from "./trusted-bar.js";
+import { createTrustedPicker, renderTrustedBar } from "./trusted-bar.js";
 import { loadTrusted, planPlaceAfterChange, saveTrusted } from "./trusted-place.js";
 
 // Before the backend, statuses were saved in this browser. Remove them, so nobody reads them by mistake.
@@ -30,13 +31,16 @@ const state = {
     view: "patient",
     lang: "en",
     searchQuery: "",
-    service: "all",
+    services: [], // the services chosen on the main page, in the order they were tapped
+    // For screens that are about one service
+    get service() {
+        return this.services.length === 1 ? this.services[0] : "all";
+    },
     type: "all", // or "Public" or "Private"
     origin: null, // where the trip starts: the phone's location, once shared. Never saved.
     planning: false, // true while "Plan my visit" is open
     plan: null, // the chosen facility and services. Kept until the page is closed, never saved.
     trustedId: loadTrusted(initialFacilities), // the place shown at the top, or null. Saved in this browser only.
-    choosingTrusted: false, // true while that place is being chosen
     live: "loading", // see liveNotice in patientView.js
 };
 
@@ -45,12 +49,13 @@ let refreshScreen = () => {};
 const refreshTimes = () => {
     refreshScreen(facilities);
     details.refresh();
+    serviceDetails.refresh();
     rush.refresh();
 };
 
 const patientSection = document.getElementById("view-patient");
 const staffSection = document.getElementById("view-staff");
-const tabPatient = document.getElementById("tab-patient");
+const topbar = document.getElementById("topbar");
 const btnRush = document.getElementById("btn-rush");
 const langSelect = document.getElementById("lang-select");
 const langName = document.getElementById("lang-name");
@@ -65,11 +70,25 @@ const details = createFacilityDetails(document.getElementById("facility-details"
     onPlan: planAtTrusted,
     onSaveTrusted(id) {
         const isSaved = setTrusted(id);
-        if (state.choosingTrusted) render(); // the screen to choose is behind the details
-        else refreshTimes(); // the bar and the star on the card
+        refreshTimes(); // the bar and the star on the card
         return isSaved;
     },
-    onChangeTrusted: openTrusted,
+    onChangeTrusted: () => trustedPicker.open(),
+});
+
+const trustedPicker = createTrustedPicker(document.getElementById("trusted-picker"), {
+    getState: () => state,
+    getFacilities: () => facilities,
+    onPick(id) {
+        const isSaved = setTrusted(id);
+        refreshTimes(); // the bar, the star on the card and the details behind it
+        return isSaved;
+    },
+});
+
+const serviceDetails = createServiceDetails(document.getElementById("service-details"), {
+    getState: () => state,
+    getFacilities: () => facilities,
 });
 
 const rush = createRushPanel(document.getElementById("rush-panel"), {
@@ -87,10 +106,9 @@ const rush = createRushPanel(document.getElementById("rush-panel"), {
     onEmergency: openEr,
     // Nothing is Not Busy, so show every place with that service on the main page
     onAll(service) {
-        state.choosingTrusted = false;
         state.planning = false;
         clearFilters();
-        state.service = service;
+        state.services = [service];
         render();
         document.getElementById("results").scrollIntoView();
     },
@@ -114,7 +132,9 @@ const loadStatus = createStatusLoader((answer) => {
     refreshTimes();
 });
 
-const staffDesk = createStaffDesk(staffSection, { facilities: initialFacilities, onStatusChanged: loadStatus });
+const staffDesk = createStaffDesk(staffSection, {
+    facilities: initialFacilities, onStatusChanged: loadStatus, onLeave: openPatientPage,
+});
 const cityMap = createCityMap(initialFacilities);
 const privacyNotice = setupPrivacyNotice({ getLang: () => state.lang });
 
@@ -129,8 +149,8 @@ function updateTabs() {
     patientSection.classList.toggle("hidden", !isPatient);
     staffSection.classList.toggle("hidden", isPatient);
 
-    tabPatient.classList.toggle("hidden", isPatient);
-    btnRush.classList.toggle("hidden", !isPatient);
+    // Everything in the bar is for patients
+    topbar.classList.toggle("hidden", !isPatient);
     document.getElementById("rush-label").textContent = rushLabel(state.lang);
     langName.textContent = langSelect.selectedOptions[0].textContent;
 }
@@ -139,17 +159,15 @@ function render() {
     updateTabs();
     patientSection.onclick = null; // the planner sets its own
 
-    if (state.choosingTrusted) refreshScreen = renderTrustedPicker(patientSection, facilities, state, { onPick: setTrusted, onClose: closeTrusted });
-    else if (state.planning) refreshScreen = renderPlanView(patientSection, facilities, state, { onBack: closePlan, onDirections: openDirections });
+    if (state.planning) refreshScreen = renderPlanView(patientSection, facilities, state, { onBack: closePlan, onDirections: openDirections });
     else refreshScreen = renderPatient();
 }
 
 let planButton = "btn-plan"; // gets the focus back when the plan closes
 
 function openPlan() {
-    // Start with what the person already chose on the page, at the place they trust
-    if (!state.plan) state.plan = createPlan(state.service, state.trustedId);
-    state.plan.fromRush = false;
+    // Always the services chosen on the page now, at the place from last time or the saved one
+    state.plan = createPlan(state.services, state.plan?.facilityId ?? state.trustedId);
     planButton = "btn-plan";
     showPlan();
 }
@@ -157,37 +175,19 @@ function openPlan() {
 // From the details of the trusted place, which can be open over the plan or "In a Rush"
 function planAtTrusted() {
     rush.close();
-    if (!state.plan) state.plan = createPlan(state.service);
-    Object.assign(state.plan, { facilityId: state.trustedId, fromRush: false });
+    state.plan = createPlan(state.services, state.trustedId);
     planButton = "btn-trusted-details";
     showPlan();
 }
 
 function setTrusted(id) {
-    if (state.plan) state.plan.facilityId = planPlaceAfterChange(state.plan.facilityId, state.trustedId, id);
+    // Unsaving does not take the place out of an open plan
+    if (state.plan && id) state.plan.facilityId = planPlaceAfterChange(state.plan.facilityId, state.trustedId, id);
     state.trustedId = id;
     return saveTrusted(id);
 }
 
-// The choice always ends on the main page
-function openTrusted() {
-    rush.close();
-    state.planning = false;
-    state.choosingTrusted = true;
-    render();
-    window.scrollTo(0, 0);
-    document.getElementById("trusted-title").focus({ preventScroll: true });
-}
-
-function closeTrusted() {
-    state.choosingTrusted = false;
-    render();
-    window.scrollTo(0, 0);
-    document.getElementById(state.trustedId ? "btn-trusted-details" : "btn-trusted").focus({ preventScroll: true });
-}
-
 function showPlan() {
-    state.choosingTrusted = false; // "In a Rush" can open over that screen
     state.planning = true;
     render();
     window.scrollTo(0, 0);
@@ -197,7 +197,7 @@ function showPlan() {
 function closePlan() {
     state.planning = false;
     render();
-    (document.getElementById(planButton) ?? document.getElementById("btn-plan")).focus();
+    (document.getElementById(planButton) ?? document.getElementById("btn-plan") ?? document.querySelector("[data-service]")).focus();
     if (state.plan.fromRush) rush.open({ isReturn: true });
 }
 
@@ -211,16 +211,17 @@ function renderPatient() {
         onSearch(query) {
         state.searchQuery = query;
         },
-        onChangeService(service) {
-        state.service = service;
+        onChangeServices(services) {
+        state.services = services;
         refreshTrusted(facilities); // it shows the chosen service
         },
         onOpenPlan: openPlan,
         onOpenEr: openEr,
-        onDetails: (id, service) => details.open(id, service),
+        onDetails: (id) => details.open(id),
+        onService: (id, service) => serviceDetails.open(id, service),
         onDirections: openDirections,
         onResetFilters() {
-        state.service = "all";
+        state.services = [];
         clearFilters();
         render();
         document.getElementById("results").scrollIntoView();
@@ -229,7 +230,6 @@ function renderPatient() {
     cityMap.attach(document.getElementById("hero"), state.lang);
     const refreshTrusted = renderTrustedBar(document.getElementById("trusted-place"), facilities, state, {
         onDetails: (id) => details.open(id),
-        onChoose: openTrusted,
     });
     return (latest) => {
         refresh(latest);
@@ -243,12 +243,12 @@ function clearFilters() {
 }
 
 // Header controls
-tabPatient.addEventListener("click", () => {
+function openPatientPage() {
     if (location.hash === "#staff") history.replaceState(null, "", location.pathname + location.search);
     state.view = "patient";
     render();
-    if (state.planning) window.scrollTo(0, 0);
-});
+    window.scrollTo(0, 0);
+}
 
 function openStaffDesk() {
     // Already here: keep whatever is being typed
@@ -259,7 +259,11 @@ function openStaffDesk() {
     staffDesk.open();
 }
 // Patients see no button for it. Staff add #staff to the address of the website.
-const openFromAddress = () => location.hash === "#staff" && openStaffDesk();
+// The browser's Back button leaves it again.
+const openFromAddress = () => {
+    if (location.hash === "#staff") openStaffDesk();
+    else if (state.view === "staff") openPatientPage();
+};
 window.addEventListener("hashchange", openFromAddress);
 
 function openRush() {

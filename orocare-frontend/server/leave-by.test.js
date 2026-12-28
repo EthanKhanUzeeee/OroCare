@@ -12,7 +12,7 @@ const place = (id, km, { crowd = "Not Busy", cutoff = "4:00 PM", today = "confir
     return { id, ...kmNorth(km), doctorIn: true, detailsAt: Date.now(), services: ["dental"], serviceStates: { dental }, ...extra };
 };
 const order = (all, state = {}) =>
-    orderPlaces(all, { service: "dental", origin: HERE, ...state }, TEN_AM).map(({ id }) => id);
+    orderPlaces(all, { services: ["dental"], origin: HERE, ...state }, TEN_AM).map(({ id }) => id);
 
 test("cutoff: only the clock counts, and the last hour is marked", () => {
     const check = (text) => { const { status, left } = checkCutoff(text, TEN_AM); return [status, left]; };
@@ -24,12 +24,21 @@ test("cutoff: only the clock counts, and the last hour is marked", () => {
     assert.deepEqual(check(null), ["unknown", null]);
 });
 
-test("order: suitable, then unsure, then walk-ins ended, then not available", () => {
+test("order: suitable, then call first, then the ones that are not available now", () => {
     const all = [
         place("none", 0.1, { today: "unavailable" }), place("closed", 0.2, { cutoff: "9:00 AM" }), place("scheduled", 0.3, { today: "scheduled" }),
         place("noDoctor", 0.4, { doctorIn: false }), place("veryBusy", 0.5, { crowd: "Very Busy" }), place("free", 5), place("busy", 1, { crowd: "Busy" }),
     ];
-    assert.deepEqual(order(all), ["busy", "free", "veryBusy", "scheduled", "noDoctor", "closed", "none"]);
+    assert.deepEqual(order(all), ["busy", "free", "veryBusy", "noDoctor", "none", "closed", "scheduled"]);
+});
+
+test("several services: the places that have the most of them come first", () => {
+    const withLab = (f, today, crowd = "Not Busy") => {
+        f.serviceStates.lab = { ...f.serviceStates.dental, service: "lab", today, crowd };
+        return f;
+    };
+    const all = [withLab(place("one", 0.1), "unavailable"), withLab(place("both", 9), "confirmed"), withLab(place("bothBusy", 8.5), "confirmed", "Busy"), place("noLab", 0.2)];
+    assert.deepEqual(order(all, { services: ["dental", "lab"] }), ["both", "bothBusy", "one", "noLab"]);
 });
 
 test("Busy counts as 2 km farther", () => {
@@ -52,8 +61,8 @@ test("groups: 0 can go now, 1 call first, 2 walk-ins ended, 3 not available", ()
 
 test("without a service the order is by distance, and without a place it stays as listed", () => {
     const all = [place("b", 2), place("a", 1)];
-    assert.deepEqual(order(all, { service: "all" }), ["a", "b"]);
-    assert.deepEqual(order(all, { service: "all", origin: null }), ["b", "a"]);
+    assert.deepEqual(order(all, { services: [] }), ["a", "b"]);
+    assert.deepEqual(order(all, { services: [], origin: null }), ["b", "a"]);
 });
 
 test("in a rush: only Not Busy places with time left, nearest first. How long the trip takes is not guessed", () => {

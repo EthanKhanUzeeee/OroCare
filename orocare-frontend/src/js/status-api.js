@@ -8,6 +8,9 @@ const TIMEOUT_MS = 10000;
 const REFRESH_MS = 30000;
 const CLOCK_SLACK_MS = 60000;
 const MAX_NOTE = 200;
+const MAX_REASON = 120;
+const MAX_DOCTORS = 80;
+const DOCTOR_STATES = ["in", "break", "out"];
 const SERVICES = ["consultation", "prenatal", "vaccination", "dental", "refill", "lab", "medcert"];
 const TODAY_STATES = ["confirmed", "scheduled", "unavailable"];
 
@@ -30,6 +33,20 @@ function readService(row, now) {
         crowdAt: readTime(row.crowdAt, now),
         cutoff: normaliseCutoff(row.cutoff),
         sample: row.sample === true,
+        // Why it is not available today, when staff said so
+        ...(row.today === "unavailable" && typeof row.reason === "string" && row.reason.trim() && { reason: row.reason.trim().slice(0, MAX_REASON) }),
+    };
+}
+
+const shortText = (value, max) => (typeof value === "string" ? value.trim().slice(0, max) : "");
+
+function readDoctor(row) {
+    const name = shortText(row?.name, 80);
+    if (!name || !SERVICES.includes(row.service)) return null;
+    const state = DOCTOR_STATES.includes(row.state) ? row.state : null;
+    return {
+        service: row.service, name, specialty: shortText(row.specialty, 80), state,
+        note: state ? shortText(row.note, 60) : "", placeholder: row.placeholder === true,
     };
 }
 
@@ -40,6 +57,7 @@ function readFacility(entry, now) {
         doctorIn: typeof entry.doctorIn === "boolean" ? entry.doctorIn : null,
         note: typeof entry.note === "string" ? entry.note.trim().slice(0, MAX_NOTE) : "",
         detailsAt: readTime(entry.detailsAt, now),
+        doctors: asList(entry.doctors).slice(0, MAX_DOCTORS).map(readDoctor).filter(Boolean),
         services: asList(entry.services).map((row) => readService(row, now)).filter(Boolean),
     };
 }

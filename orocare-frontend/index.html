@@ -15,7 +15,7 @@
     <p id="beta-banner" class="print:hidden bg-oro-light border-b border-stoneborder px-3.5 sm:px-5 py-1.5 text-center text-xs sm:text-sm font-semibold text-ink">Beta with sample data. Do not use it to decide where to go for care.</p>
 
     <!-- Floats over the page. Only the bar itself can be pressed, not the space around it. -->
-    <header class="topbar print:hidden">
+    <header id="topbar" class="topbar print:hidden">
         <div class="topbar-bar">
 
         <a href="#" id="brand-link" class="flex items-center gap-2.5 mr-auto min-w-0 rounded-xl focus:outline-none">
@@ -37,8 +37,7 @@
             </select>
         </div>
 
-        <!-- One of these shows (updateTabs in app.js). The Staff Desk has no button: add #staff to the address. -->
-        <button type="button" id="tab-patient" class="topbar-btn bg-white/15 hover:bg-white/25 hidden">Patient page</button>
+        <!-- The Staff Desk has no button: add #staff to the address. This whole bar is hidden there (updateTabs in app.js). -->
         <button type="button" id="btn-rush" aria-haspopup="dialog" class="topbar-btn bg-brand text-pine-dark hover:bg-[#7FD9B6]">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" class="bolt h-4 w-4 shrink-0 max-[359px]:hidden"><path d="M13.500 2 4.500 13.500h6L9.500 22l10-12.500h-6.500z" /></svg>
             <span id="rush-label">In a Rush</span>
@@ -62,7 +61,7 @@
         <div class="wrap py-6 text-sm text-stone-600 flex flex-col sm:flex-row sm:items-center gap-x-6 gap-y-2">
         <p class="sm:mr-auto">OroCare does not issue queue numbers. Call the facility before leaving home.</p>
         <div class="flex gap-x-6">
-        <button type="button" id="btn-privacy" aria-haspopup="dialog" class="btn-text">Privacy notice</button>
+        <button type="button" id="btn-privacy" aria-haspopup="dialog" class="btn-text">Privacy Notice</button>
         </div>
         </div>
     </footer>
@@ -76,6 +75,12 @@
     <!-- Facility details (src/js/facility-details.js). Before the map, which opens on top of it. -->
     <dialog id="facility-details" aria-labelledby="details-title"></dialog>
 
+    <!-- Choosing the saved hospital (src/js/trusted-bar.js). It opens on top of the details. -->
+    <dialog id="trusted-picker" aria-labelledby="trusted-title"></dialog>
+
+    <!-- One service of a facility (src/js/service-details.js) -->
+    <dialog id="service-details" aria-labelledby="service-details-title"></dialog>
+
     <!-- Directions map (src/js/route-map.js) -->
     <dialog id="route-map" aria-labelledby="route-map-title"></dialog>
 
@@ -85,14 +90,14 @@
     <!-- Emergency window. app.js fills in the hospitals with an emergency room. -->
     <dialog id="er-modal" aria-labelledby="er-title" class="print:hidden w-[calc(100%-2rem)] max-w-xl max-h-[88vh] overflow-y-auto rounded-[18px] bg-white text-ink p-0 backdrop:bg-[#0C2A22]/60">
         <div class="p-5 sm:p-6 space-y-4">
-        <h2 id="er-title" tabindex="-1" class="font-serif text-2xl font-semibold text-pine focus:outline-none">Is this an emergency?</h2>
+        <h2 id="er-title" tabindex="-1" class="font-serif text-2xl font-semibold text-pine focus:outline-none">Is This an Emergency?</h2>
         <p>If symptoms are life-threatening, do not wait for status updates. Call 911, or go to the nearest emergency room now.</p>
         <a href="tel:911" class="btn btn-911 w-full text-lg">Call 911 (Oro Rescue)</a>
         <div class="flex items-center justify-between gap-3 border-b border-stoneborder pb-4">
             <p><span class="font-semibold">CDRRMO Hotline</span><br /><span class="whitespace-nowrap">0917 770 5044</span></p>
             <a href="tel:+639177705044" aria-label="Call CDRRMO Hotline" class="btn">Call</a>
         </div>
-        <h3 class="font-serif text-lg font-semibold text-pine">Emergency rooms open 24/7</h3>
+        <h3 class="font-serif text-lg font-semibold text-pine">Emergency Rooms Open 24/7</h3>
         <p class="!mt-1 text-sm text-stone-600">Call ahead if you can, but do not delay emergency care.</p>
         <ul id="er-list" class="!mt-1 divide-y divide-stoneborder"></ul>
         <button type="button" id="close-er-modal" class="btn">Close</button>

@@ -6,7 +6,7 @@ import { distanceKm, formatKm, hasPoint } from "./geo.js";
 import { bindPinTag } from "./phone-hero.js";
 import { matchPhrase } from "./phrase-search.js";
 import { planText } from "./plan-text.js";
-import { groupOf, orderPlaces } from "./recommend.js";
+import { isOpenNow, orderPlaces } from "./recommend.js";
 import { serviceArt } from "./service-art.js";
 import { doctorToday, manilaTime, serviceStatus, updatedAt, updatedText } from "./service-status.js";
 import { trustedBadge } from "./trusted-bar.js";
@@ -56,10 +56,10 @@ const SERVICE_CATEGORIES = [
 
 const TRANSLATIONS = {
     en: {
-        headline: "Check before you go.",
+        headline: "Check before You Go.",
         subtitle: "See which clinics and hospitals in Cagayan de Oro are open, how busy they are, and when walk-ins end.",
-        phoneSubtitle: "See how busy consultations are before you leave home.",
-        searchPlaceholder: "Hospital or symptom",
+        phoneSubtitle: "See which services are open and how busy they are.",
+        searchPlaceholder: "Hospital or Symptom",
         searchBtn: "Search",
         filterAll: "All Facilities",
         filterPublic: "Public",
@@ -74,9 +74,9 @@ const TRANSLATIONS = {
         },
     },
     bis: {
-        headline: "Susiha una ka molakaw.",
+        headline: "Susiha Una ka Molakaw.",
         subtitle: "Tan-awa kung asa nga klinika ug ospital sa Cagayan de Oro ang bukas, unsa ka busy, ug kanus-a mahuman ang walk-in.",
-        phoneSubtitle: "Tan-awa kung unsa ka busy ang konsulta sa dili pa ka molakaw.",
+        phoneSubtitle: "Tan-awa kung unsang mga serbisyo ang bukas ug unsa ka busy.",
         searchPlaceholder: "Ospital o gibati",
         searchBtn: "Pangita",
         filterAll: "Tanang Pasilidad",
@@ -92,9 +92,9 @@ const TRANSLATIONS = {
         },
     },
     fil: {
-        headline: "Alamin bago umalis.",
+        headline: "Alamin Bago Umalis.",
         subtitle: "Tingnan kung aling klinika at ospital sa Cagayan de Oro ang bukas, gaano ka-busy, at kung kailan natatapos ang walk-in.",
-        phoneSubtitle: "Tingnan kung gaano ka-busy ang konsultasyon bago ka umalis.",
+        phoneSubtitle: "Tingnan kung aling mga serbisyo ang bukas at gaano ka-busy.",
         searchPlaceholder: "Ospital o sintomas",
         searchBtn: "Hanapin",
         filterAll: "Lahat ng Pasilidad",
@@ -122,9 +122,9 @@ export function crowdLabel(crowd, lang) {
 
 // Today's state in words. Bisaya and Filipino are drafts for a native speaker to check.
 const TODAY_TEXT = {
-    en: { confirmed: "Confirmed today", scheduled: "Scheduled, not confirmed", unavailable: "Not available today", unknown: "Not known today" },
-    bis: { confirmed: "Kumpirmado karon", scheduled: "Naka-iskedyul, wala pa makumpirma", unavailable: "Walay serbisyo karon", unknown: "Wala pa mahibaloi karong adlawa" },
-    fil: { confirmed: "Kumpirmado ngayon", scheduled: "Nakaiskedyul, hindi pa kumpirmado", unavailable: "Walang serbisyo ngayon", unknown: "Hindi pa alam ngayong araw" },
+    en: { confirmed: "Confirmed today", scheduled: "Not confirmed yet, may change anytime", unavailable: "Not available today", unknown: "Not known today" },
+    bis: { confirmed: "Kumpirmado karon", scheduled: "Wala pa makumpirma, mahimong mausab", unavailable: "Walay serbisyo karon", unknown: "Wala pa mahibaloi karong adlawa" },
+    fil: { confirmed: "Kumpirmado ngayon", scheduled: "Hindi pa kumpirmado, maaaring magbago", unavailable: "Walang serbisyo ngayon", unknown: "Hindi pa alam ngayong araw" },
 };
 
 // "Confirmed today, 8:10 AM"
@@ -136,7 +136,7 @@ export function todayLabel({ today, todayAt }, lang) {
 
 const TODAY_LOOK = {
     confirmed: ['<circle cx="12" cy="12" r="9" /><path d="M8 12.5l2.7 2.7L16 9.5" />', "text-[#17734A]"],
-    scheduled: ['<circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" />', "text-[#8F5200]"],
+    scheduled: ['<circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" />', "text-[#5A4392]"],
     unavailable: ['<circle cx="12" cy="12" r="9" /><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" />', "text-[#B3261E]"],
     unknown: ['<circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 17v.01" />', "text-stone-600"],
 };
@@ -181,11 +181,16 @@ export const LIVE_NOTICE_CLASS = "empty:hidden mb-3 rounded-xl border-2 border-[
 
 export const SERVICES = SERVICE_CATEGORIES.map(({ key }) => key).filter((key) => key !== "all");
 
-// Four in a row on every screen. On phones the short name is shown.
+// The chosen services, in the order they were tapped. Some screens are about one service only and set just state.service.
+export const chosenServices = (state) => state.services ?? (state.service === "all" ? [] : [state.service]);
+
+const TILE_MARK = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" class="tile-mark"><path d="M5 12.500l4.500 4.500L19 7.500" /></svg>';
+
+// Four in the first row and three in the second. On phones the short name is shown.
 function serviceTile(key, state) {
     const full = serviceLabel(key, state.lang);
     const short = (TILE_TEXT[state.lang] || TILE_TEXT.en).names[key] || full;
-    return `<button type="button" data-service="${key}" aria-pressed="${state.service === key}" aria-label="${full}" class="tile">${serviceArt(key)}<span class="max-w-full sm:hidden">${short}</span><span class="hidden max-w-full sm:block">${full}</span></button>`;
+    return `<button type="button" data-service="${key}" aria-pressed="${chosenServices(state).includes(key)}" aria-label="${full}" class="tile">${serviceArt(key)}<span class="max-w-full sm:hidden">${short}</span><span class="hidden max-w-full sm:block">${full}</span>${TILE_MARK}</button>`;
 }
 
 function matchesSelectedService(facilityServices, serviceKey) {
@@ -222,20 +227,38 @@ function searchTest(facilities, state) {
     if (!q || facilities.some((f) => inFacilityText(f, q))) return (f) => inFacilityText(f, q);
     const { emergency, services } = matchPhrase(state.searchQuery);
     if (services.length) {
-        return (f) => state.service !== "all" || services.some((key) => matchesSelectedService(f.services, key));
+        return (f) => chosenServices(state).length > 0 || services.some((key) => matchesSelectedService(f.services, key));
     }
     return () => emergency;
 }
 
-// The facilities to show, in order
+// Can a patient still go to this service here today? Without live status nobody knows, so then offering it is enough.
+const isAvailable = (f, service, state) =>
+    offers(f, service) && (!hasAnswer(state) || isOpenNow(serviceStatus(f, service), nowMinutes()));
+
+// Nobody at the facility has said yes or no to this service yet today
+const isUnconfirmed = (f, service, state) => hasAnswer(state) && offeredServices(f, service).some((row) => hiddenToday(row) === "waiting");
+
+// With services chosen: "all" of them are available here, "some" are, or none is but one is "waiting" for the facility to confirm it.
+// null when the patient cannot count on this place for any of them.
+function groupOfPlace(f, state) {
+    const chosen = chosenServices(state);
+    const open = chosen.filter((service) => isAvailable(f, service, state)).length;
+    if (open === chosen.length) return "all";
+    if (open) return "some";
+    return chosen.some((service) => isUnconfirmed(f, service, state)) ? "waiting" : null;
+}
+
+// The facilities to show, in order. With services chosen, only places where at least one of them is available or may still be.
 function filterFacilities(facilities, state) {
     const matchesSearch = searchTest(facilities, state);
+    const chosen = chosenServices(state);
     const matching = facilities.filter((f) => {
         if (state.type !== "all" && f.type !== state.type) return false;
-        if (!matchesSelectedService(f.services, state.service)) return false;
+        if (!groupOfPlace(f, state)) return false;
         return matchesSearch(f);
     });
-    return orderPlaces(matching, state, nowMinutes());
+    return orderPlaces(matching, { services: chosen, origin: state.origin }, nowMinutes());
 }
 
 // Bisaya and Filipino are drafts for a native speaker to check.
@@ -247,9 +270,9 @@ const CARD_TEXT = {
 
 // Bisaya and Filipino are drafts for a native speaker to check.
 const BOOKING_TEXT = {
-    en: { noNumber: "No confirmed number.", callOther: "Call", checked: "Contact details checked 23 Dec 2026. Call to confirm." },
-    bis: { noNumber: "Walay kumpirmadong numero.", callOther: "Tawag sa", checked: "Gisusi ang mga detalye sa kontak niadtong 23 Dis 2026. Tawag aron masiguro." },
-    fil: { noNumber: "Walang kumpirmadong numero.", callOther: "Tawagan ang", checked: "Sinuri ang mga detalye ng contact noong 23 Dis 2026. Tumawag para makasiguro." },
+    en: { noNumber: "No confirmed number.", checked: "Contact details checked 23 Dec 2026. Call to confirm." },
+    bis: { noNumber: "Walay kumpirmadong numero.", checked: "Gisusi ang mga detalye sa kontak niadtong 23 Dis 2026. Tawag aron masiguro." },
+    fil: { noNumber: "Walang kumpirmadong numero.", checked: "Sinuri ang mga detalye ng contact noong 23 Dis 2026. Tumawag para makasiguro." },
 };
 
 // Who to call for a facility: itself, or the office that answers for it
@@ -285,13 +308,13 @@ export function whereLine(f, state, t = TRANSLATIONS[state.lang] || TRANSLATIONS
         .map((part) => `<span class="inline-block">${escapeHtml(part)}</span>`).join(" · ");
 }
 
-// Short words for the service tiles, where "Scheduled, not confirmed" does not fit. Bis and fil are drafts to check.
+// Short words for the service tiles, where "Not confirmed yet, may change anytime" does not fit. Bis and fil are drafts to check.
 const TILE_TEXT = {
-    en: { title: "How busy now", closed: "Closed", unavailable: "Not today", scheduled: "Not confirmed", unknown: "Unknown", updated: "Last Updated:", old: "This may have changed. Call before you go.",
+    en: { title: "How Busy Now", closed: "Closed", unavailable: "Not available", scheduled: "Not confirmed", unknown: "Unknown", updated: "Last Updated:", old: "This may have changed. Call before you go.", noneNow: "No more services today.",
         names: { consultation: "Consultation", prenatal: "Prenatal", vaccination: "Vaccination", refill: "Refill", medcert: "Med. certificate" } },
-    bis: { title: "Unsa ka busy karon", closed: "Sirado na", unavailable: "Wala karon", scheduled: "Wala pa masiguro", unknown: "Wala mahibaloi", updated: "Katapusang update:", old: "Basin nausab na kini. Tawag una sa dili pa ka molakaw.",
+    bis: { title: "Unsa ka Busy Karon", closed: "Sirado na", unavailable: "Dili available", scheduled: "Wala pa masiguro", unknown: "Wala mahibaloi", updated: "Katapusang update:", old: "Basin nausab na kini. Tawag una sa dili pa ka molakaw.", noneNow: "Wala nay serbisyo karong adlawa.",
         names: { prenatal: "Prenatal", vaccination: "Bakuna", dental: "Ngipon", refill: "Tambal", medcert: "Med. certificate" } },
-    fil: { title: "Gaano ka-busy ngayon", closed: "Sarado na", unavailable: "Wala ngayon", scheduled: "Di pa sigurado", unknown: "Hindi alam", updated: "Huling update:", old: "Baka nagbago na ito. Tumawag muna bago pumunta.",
+    fil: { title: "Gaano Ka-busy Ngayon", closed: "Sarado na", unavailable: "Hindi available", scheduled: "Di pa sigurado", unknown: "Hindi alam", updated: "Huling update:", old: "Baka nagbago na ito. Tumawag muna bago pumunta.", noneNow: "Wala nang serbisyo ngayong araw.",
         names: { prenatal: "Prenatal", vaccination: "Bakuna", dental: "Ngipin", refill: "Gamot", medcert: "Med. certificate" } },
 };
 
@@ -308,14 +331,24 @@ function busyNow(row, lang) {
     const x = TILE_TEXT[lang] || TILE_TEXT.en;
     const isOff = row.today === "unavailable" || isClosed(row.cutoff);
     return {
+        isWaiting: !isOff && row.today === "scheduled",
         isLive: !isOff && row.today === "confirmed" && row.crowd in LEVEL_TILE,
         off: row.today === "unavailable" ? x.unavailable : isClosed(row.cutoff) ? x.closed : row.today === "scheduled" ? x.scheduled : x.unknown,
     };
 }
 
-// How busy one service is, in a few words
+// Services that cannot be counted on today stay off the cards. The details list them (facility-details.js).
+// Returns "off" (staff said No), "closed" (its walk-in cutoff has passed), "waiting" (not confirmed yet) or null.
+export function hiddenToday(row) {
+    if (row.today === "unavailable") return "off";
+    if (isClosed(row.cutoff)) return "closed";
+    return row.today === "scheduled" ? "waiting" : null;
+}
+
+// How busy one service is, in a few words. "Not confirmed" has a clock and its own color, because it can still change today.
 function shortState(row, lang) {
-    const { isLive, off } = busyNow(row, lang);
+    const { isLive, isWaiting, off } = busyNow(row, lang);
+    if (isWaiting) return `<span class="crowd crowd-wait"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0">${TODAY_LOOK.scheduled[0]}</svg>${off}</span>`;
     return isLive ? stateTag(row, lang) : `<span class="crowd crowd-0">${off}</span>`;
 }
 
@@ -333,17 +366,21 @@ export function shortStatus(f, state) {
     return { name, text: crowdLabel(row.crowd, state.lang), level: row.crowd, ago: updatedText(row, state.lang), isOld: row.isOld };
 }
 
-// A color and bars only for a level that is true right now. Closed, not today and unknown stay grey.
-// Pressing it opens that service at this facility.
-function busyTile(f, row, isChosen, lang) {
+// One chosen service at one place. A color and bars only for a level that is true right now.
+// Pressing it opens the small window of that service (service-details.js). A service the place does not have cannot be pressed.
+function busyTile(f, key, lang) {
     const x = TILE_TEXT[lang] || TILE_TEXT.en;
+    const name = x.names[key] || serviceLabel(key, lang);
+    const [row] = offeredServices(f, key);
+    const art = `<span class="busy-art">${serviceArt(key)}</span>`;
+    if (!row) return `<li><div class="busy is-off">${art}<span class="min-w-0 flex-1"><span class="busy-name">${name}</span> <span class="crowd crowd-0">${planText(lang).notHere}</span></span></div></li>`;
     const { isLive } = busyNow(row, lang);
     return `
         <li>
-            <button type="button" id="busy-${f.id}-${row.cat.key}" data-busy="${row.cat.key}" data-at="${f.id}" aria-haspopup="dialog" ${isChosen ? 'aria-current="true"' : ""} class="busy ${isLive ? LEVEL_TILE[row.crowd] : ""} ${isChosen ? "is-chosen" : ""}">
-                <span class="busy-art">${serviceArt(row.cat.key)}</span>
+            <button type="button" id="busy-${f.id}-${key}" data-busy="${key}" data-at="${f.id}" aria-haspopup="dialog" class="busy ${isLive ? LEVEL_TILE[row.crowd] : hiddenToday(row) ? "is-off" : ""}">
+                ${art}
                 <span class="min-w-0 flex-1">
-                    <span class="busy-name">${x.names[row.cat.key] || serviceLabel(row.cat.key, lang)}</span><span class="sr-only">, </span>
+                    <span class="busy-name">${name}</span><span class="sr-only">, </span>
                     ${shortState(row, lang)}
                     <span class="sr-only">, ${escapeHtml(f.name)}</span>
                 </span>
@@ -369,29 +406,46 @@ export function oldLine(rows, lang) {
     return isOld ? `<p class="text-[15px] font-semibold text-[#8F5200]">${(TILE_TEXT[lang] || TILE_TEXT.en).old}</p>` : "";
 }
 
-// Every service here and how busy it is, the chosen one first and with a border
+// Nothing the patient asked about is confirmed today: the number to call, and what to do in an emergency.
+// isNone: the facility has not confirmed any service at all, so say that too.
+function callFirst(f, state, isNone) {
+    const x = finderText(state.lang);
+    const target = callTarget(f);
+    return `
+        <div class="call-first">
+            ${isNone ? `<p class="font-semibold text-[#5A4392]">${x.noneConfirmed}</p>` : ""}
+            <p>${target ? `${x.callFirst} <a id="first-${f.id}" href="tel:${escapeHtml(target.tel)}" class="call-first-number">${escapeHtml(target.phone)}</a>` : x.noNumber}</p>
+            <button type="button" id="er-${f.id}" data-open-er aria-haspopup="dialog" class="call-first-er">${x.er}${chevron("h-4 w-4 !text-current")}</button>
+        </div>`;
+}
+
+// The chosen services and how busy they are. With several, also the ones that are not available, so nobody has to guess.
+// With none chosen, only how many are available: the details list them.
 function busyGrid(f, state) {
     if (!hasAnswer(state)) return "";
     const x = TILE_TEXT[state.lang] || TILE_TEXT.en;
-    const isChosen = (row) => row.cat.key === state.service;
-    const rows = offeredServices(f, "all").sort((a, b) => isChosen(b) - isChosen(a));
-    if (rows.length === 0) return "";
-    // With a service chosen, the time and the warning are about that one
-    const [first] = rows;
-    const about = isChosen(first) ? [first] : rows;
-    const name = isChosen(first) ? x.names[first.cat.key] || serviceLabel(first.cat.key, state.lang) : "";
+    const chosen = chosenServices(state);
+    const isOpen = (row) => isOpenNow(row, nowMinutes());
+    if (!chosen.length) {
+        const all = offeredServices(f, "all");
+        const open = all.filter(isOpen).length;
+        if (open) return `<button type="button" id="open-${f.id}" data-details="${f.id}" aria-haspopup="dialog" class="open-count"><span aria-hidden="true" class="h-2.5 w-2.5 shrink-0 rounded-full bg-[#2FA36B]"></span><span class="min-w-0 flex-1">${finderText(state.lang).openNow(open)}<span class="sr-only">, ${escapeHtml(f.name)}</span></span>${chevron("h-4 w-4")}</button>`;
+        return all.some((row) => hiddenToday(row) === "waiting") ? callFirst(f, state, true) : `<p class="text-[15px] text-stone-600">${x.noneNow}</p>`;
+    }
+    const rows = chosen.flatMap((key) => offeredServices(f, key)).filter(isOpen);
     return `
-        <div class="flex flex-wrap items-baseline justify-between gap-x-3">
+        ${rows.length ? `<div class="flex flex-wrap items-baseline justify-between gap-x-3">
             <h5 class="font-semibold text-pine">${x.title}</h5>
-            ${updatedLine(about, state.lang, name)}
-        </div>
-        ${oldLine(about, state.lang)}
-        <ul class="busy-grid">${rows.map((row) => busyTile(f, row, isChosen(row), state.lang)).join("")}</ul>`;
+            ${updatedLine(rows, state.lang)}
+        </div>` : ""}
+        ${oldLine(rows, state.lang)}
+        <ul class="busy-grid ${rows.length ? "" : "!mt-0"} ${chosen.length === 1 ? "is-one" : ""}">${chosen.map((key) => busyTile(f, key, state.lang)).join("")}</ul>
+        ${groupOfPlace(f, state) === "waiting" ? `<div class="mt-2.5">${callFirst(f, state, !offeredServices(f, "all").some(isOpen))}</div>` : ""}`;
 }
 
 // The walk-in cutoff of the chosen service. In the last hour, also how much time is left.
 export function timeBox(f, chosen, state) {
-    if (!chosen || chosen.today === "unavailable" || !hasAnswer(state)) return "";
+    if (!chosen || hiddenToday(chosen) || !hasAnswer(state)) return "";
     const x = finderText(state.lang);
     const { status, left } = checkCutoff(chosen.cutoff, nowMinutes());
     const time = escapeHtml(chosen.cutoff);
@@ -407,36 +461,37 @@ function buildFacilityRows(list, state, t) {
     if (list.length === 0) {
         return `
         <div class="rounded-2xl border border-stoneborder bg-white p-8 sm:p-10 text-center space-y-4">
-            <p class="font-medium">${t.emptyState}</p>
+            <p class="font-medium">${chosenServices(state).length && hasAnswer(state) ? finderText(state.lang).noneOpen : t.emptyState}</p>
             <button type="button" id="btn-show-all" class="btn">${t.showAll}</button>
         </div>
         `;
     }
-    if (!isGrouped(state)) return list.map((f) => buildCard(f, state, t)).join("");
-    const groups = [[], [], []];
-    for (const f of list) {
-        const group = groupOf(f, serviceStatus(f, state.service), nowMinutes());
-        groups[Math.min(group, 2)].push(f); // Closed and not available share the last group
-    }
-    // Headings and cards are side by side in the list, so refreshTimes can move a card to another group
-    return groups.map((places, i) => (places.length ? groupHeading(i, places.length, state) + places.map((f) => buildCard(f, state, t)).join("") : "")).join("");
+    const cards = (places) => places.map((f) => buildCard(f, state, t)).join("");
+    if (!chosenServices(state).length || !hasAnswer(state)) return cards(list);
+    // Headings and cards are side by side in the list, so refreshTimes can move a card to another group.
+    // A card without a group is only still here because it has the focus.
+    return ["all", "some", "waiting"].map((group) => {
+        const places = list.filter((f) => (groupOfPlace(f, state) ?? "some") === group);
+        return places.length ? groupHeading(group, places.length, state) + cards(places) : "";
+    }).join("");
 }
 
-// Without one service, or without live status, nobody knows which places are open, so there is nothing to group by
-const isGrouped = (state) => state.service !== "all" && hasAnswer(state);
-
-function groupHeading(i, count, state) {
+// The places that have all the chosen services, the ones that have some, and the ones to call first.
+// With one service the first group needs no heading: the title of the list already says it.
+function groupHeading(group, count, state) {
     const x = finderText(state.lang);
-    return `<h3 data-group="${i}" class="group-title">${[x.canGo, x.callFirst, x.cannotGo][i]} <span>${x.places(count)}</span></h3>`;
+    const chosen = chosenServices(state).length;
+    if (chosen === 1 && group !== "waiting") return "";
+    const text = { all: x.hasAll(chosen), some: x.hasSome, waiting: x.waiting }[group];
+    return `<h3 data-group="${group}" class="group-title ${group === "waiting" ? "is-waiting" : ""}">${text} <span>${x.places(count)}</span></h3>`;
 }
 
 // Only what helps to choose a place. Everything else is in the details panel (facility-details.js).
 function buildCard(f, state, t) {
     const c = CARD_TEXT[state.lang] || CARD_TEXT.en;
     const x = finderText(state.lang);
-    const b = BOOKING_TEXT[state.lang] || BOOKING_TEXT.en;
     const chosen = state.service === "all" ? null : offeredServices(f, state.service)[0];
-    const target = callTarget(f);
+    const target = callTarget(f); // can be another office. Only the label for screen readers says so.
     const action = (word) => `aria-label="${escapeHtml(`${word}: ${f.name}`)}"`;
 
     return `
@@ -456,7 +511,7 @@ function buildCard(f, state, t) {
                 <div data-live class="mt-5 empty:hidden">${busyGrid(f, state)}</div>
 
                 <div class="place-acts">
-                    ${target ? `<a href="tel:${target.tel}" aria-label="${escapeHtml(`${c.call}: ${target.name || f.name}, ${target.phone}`)}" class="btn btn-call ${target.name ? "is-long" : ""}">${target.name ? `${b.callOther} ${target.name}` : c.call}</a>` : ""}
+                    ${target ? `<a href="tel:${target.tel}" aria-label="${escapeHtml(`${c.call}: ${target.name || f.name}, ${target.phone}`)}" class="btn btn-call">${c.call}</a>` : ""}
                     <button type="button" data-directions="${f.id}" ${action(x.directions)} class="btn">${x.directions}</button>
                     <button type="button" data-details="${f.id}" ${action(x.details)} aria-haspopup="dialog" class="btn">${x.details}</button>
                 </div>
@@ -473,7 +528,7 @@ export function bringFor(service, lang) {
 // General starting list, not yet confirmed with any facility. Bisaya and Filipino are drafts.
 const BRING = {
     en: {
-        title: "What to bring", confirm: "Requirements differ. Call the facility to confirm.",
+        title: "What to Bring", confirm: "Requirements differ. Call the facility to confirm.",
         consultation: ["Valid ID", "PhilHealth ID, if you have one", "Your medicines or a list of them", "Old test results"],
         prenatal: ["Valid ID", "PhilHealth ID, if you have one", "Mother and Child Book", "Past ultrasound and lab results"],
         vaccination: ["Child's vaccination record or Mother and Child Book", "Parent or guardian's valid ID"],
@@ -483,7 +538,7 @@ const BRING = {
         medcert: ["Valid ID", "Any form from your school or employer", "Money for a possible fee"],
     },
     bis: {
-        title: "Unsay dad-on", confirm: "Lahi-lahi ang kinahanglan. Tawag usa sa pasilidad.",
+        title: "Unsay Dad-on", confirm: "Lahi-lahi ang kinahanglan. Tawag usa sa pasilidad.",
         consultation: ["Valid ID", "PhilHealth ID, kung naa", "Imong tambal o lista niini", "Daan nga resulta sa test"],
         prenatal: ["Valid ID", "PhilHealth ID, kung naa", "Mother and Child Book", "Daan nga resulta sa ultrasound ug lab"],
         vaccination: ["Rekord sa bakuna o Mother and Child Book", "Valid ID sa ginikanan o guardian"],
@@ -493,7 +548,7 @@ const BRING = {
         medcert: ["Valid ID", "Porma gikan sa eskwelahan o trabaho", "Kwarta kung naay bayad"],
     },
     fil: {
-        title: "Mga dadalhin", confirm: "Iba-iba ang kailangan. Tumawag muna sa pasilidad.",
+        title: "Mga Dadalhin", confirm: "Iba-iba ang kailangan. Tumawag muna sa pasilidad.",
         consultation: ["Valid ID", "PhilHealth ID, kung mayroon", "Iyong mga gamot o listahan nito", "Mga lumang resulta ng test"],
         prenatal: ["Valid ID", "PhilHealth ID, kung mayroon", "Mother and Child Book", "Mga dating resulta ng ultrasound at lab"],
         vaccination: ["Rekord ng bakuna o Mother and Child Book", "Valid ID ng magulang o guardian"],
@@ -527,23 +582,25 @@ function emergencyPanel(state) {
 // Only asks. The patient chooses.
 function suggestionPanel(state) {
     const { emergency, services } = matchPhrase(state.searchQuery);
-    if (emergency || !services.length || state.service !== "all") return "";
+    if (emergency || !services.length || chosenServices(state).length) return "";
     const x = SEARCH_TEXT[state.lang] || SEARCH_TEXT.en;
     return `<div class="mt-3 rounded-xl bg-pine-light p-3 space-y-2"><p class="text-base font-semibold text-ink">${x.mean}</p><div class="flex flex-wrap gap-2">${services.map((key) => `<button type="button" data-suggest="${key}" class="${HELP_BUTTON} border-2 border-pine bg-white hover:bg-pine-light text-pine focus-visible:ring-pine">${serviceLabel(key, state.lang)}</button>`).join("")}</div></div>`;
 }
 
 function resultsTitle(state) {
     const x = finderText(state.lang);
-    const what = state.service === "all" ? x.all : serviceLabel(state.service, state.lang);
+    const chosen = chosenServices(state);
+    const what = !chosen.length ? x.all : chosen.length > 2 ? x.several(chosen.length) : chosen.map((key) => serviceLabel(key, state.lang)).join(" + ");
     return hasPoint(state.origin) ? x.nearYou(what) : x.inCity(what);
 }
 
-function resultsNote(count, state) {
+function resultsNote(list, state) {
     const x = finderText(state.lang);
-    const isOne = state.service !== "all";
-    const byLevel = isOne && hasAnswer(state);
+    const isChosen = chosenServices(state).length > 0 && hasAnswer(state);
+    const waiting = isChosen ? list.filter((f) => groupOfPlace(f, state) === "waiting").length : 0;
+    const byLevel = isChosen && list.length > waiting;
     const hint = hasPoint(state.origin) ? (byLevel ? x.sorted : x.sortedKm) : byLevel ? x.sortedBusy : "";
-    return [`${x.places(count)}.`, hint, clockText(state)].filter(Boolean).join(" ");
+    return [isChosen ? x.found(list.length - waiting, waiting).trim() : `${x.places(list.length)}.`, hint, clockText(state)].filter(Boolean).join(" ");
 }
 
 const OVERLAP_PX = 112; // how far the sheet sits over the hero before any scrolling (-mt-28 in styles.css)
@@ -577,8 +634,16 @@ export function renderPatientView(container, facilities, state, callbacks) {
 
         <div class="sheet"><div class="wrap">
             <section class="finder" aria-labelledby="finder-title">
-                <h2 id="finder-title" class="mb-3 text-xl font-semibold text-pine">${x.title}</h2>
-                <form id="hero-search-form">
+                <div class="tiles-top">
+                    <h2 id="finder-title">${x.title}</h2>
+                    <button type="button" id="btn-clear-services" class="btn-text">${x.clear}</button>
+                </div>
+                <div role="group" aria-labelledby="finder-title" class="tiles tiles-7">
+                    ${SERVICES.map((key) => serviceTile(key, state)).join("")}
+                </div>
+                <!-- "Plan My Visit", only with two or more services chosen. Always on the page, so screen readers announce it. -->
+                <div id="plan-offer" role="status"></div>
+                <form id="hero-search-form" class="mt-4">
                     <div class="flex gap-2">
                         <input id="service-search" type="search" value="${escapeHtml(state.searchQuery)}" placeholder="${t.searchPlaceholder}" aria-label="${t.searchPlaceholder}" class="field min-w-0 flex-1 placeholder:text-stone-500" />
                         <button type="submit" class="btn">${t.searchBtn}</button>
@@ -588,12 +653,6 @@ export function renderPatientView(container, facilities, state, callbacks) {
                     <div id="search-suggest" role="status">${suggestionPanel(state)}</div>
                 </form>
 
-                <button type="button" id="btn-plan" class="btn btn-main mt-3 w-full">${planText(state.lang).open}</button>
-
-                <!-- Last in the card, so the hospitals start right under the services -->
-                <div role="group" aria-labelledby="finder-title" class="tiles tiles-4 mt-4">
-                    ${[...SERVICES, "all"].map((key) => serviceTile(key, state)).join("")}
-                </div>
             </section>
         </div>
         <div class="wrap">
@@ -636,11 +695,12 @@ export function renderPatientView(container, facilities, state, callbacks) {
     hero.addEventListener("focusin", (e) => {
         if (e.target.matches(":focus-visible")) window.scrollTo(0, 0);
     });
-    // The hero says "consultations", so the tag is about that one also when another service is chosen
+    // No single level stands for a whole place, so the tag says how many services are available
     const updateTag = bindPinTag(hero, (id) => {
         const f = facilities.find((place) => place.id === id);
-        const row = f && (offeredServices(f, "consultation")[0] || offeredServices(f, "all")[0]);
-        return row && { name: f.shortName || f.name, level: hasAnswer(state) ? shortState(row, state.lang) : "" };
+        if (!f) return null;
+        const open = hasAnswer(state) ? offeredServices(f, "all").filter((row) => isOpenNow(row, nowMinutes())).length : 0;
+        return { name: f.shortName || f.name, level: open ? `<span class="crowd crowd-1">${x.tagOpen(open)}</span>` : "" };
     });
     const listEl = $("#facility-list");
 
@@ -650,9 +710,9 @@ export function renderPatientView(container, facilities, state, callbacks) {
         if (el.textContent !== text) el.textContent = text;
     };
 
-    const updateSummary = (count) => {
+    const updateSummary = (list) => {
         setText("#results-title", resultsTitle(state));
-        setText("#results-count", resultsNote(count, state));
+        setText("#results-count", resultsNote(list, state));
     };
 
     // Draws the whole list again. For a new service, search or filter.
@@ -660,7 +720,7 @@ export function renderPatientView(container, facilities, state, callbacks) {
         const list = filterFacilities(facilities, state);
         listEl.innerHTML = buildFacilityRows(list, state, t);
         $("#btn-show-all")?.addEventListener("click", callbacks.onResetFilters);
-        updateSummary(list.length);
+        updateSummary(list);
     };
     updateListOnly();
 
@@ -692,7 +752,7 @@ export function renderPatientView(container, facilities, state, callbacks) {
         if (!key) return;
         callbacks.onSearch("");
         searchInput.value = "";
-        selectService(key);
+        chooseServices([key]);
         // The button that was pressed is gone, so move to the tile it chose
         $(`[data-service="${key}"]`).focus();
         showChoice();
@@ -701,7 +761,7 @@ export function renderPatientView(container, facilities, state, callbacks) {
     // After choosing a service: the services at the top of the screen and the hospitals right under them,
     // so the change can be seen and another service is one tap away
     const isCalm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const showChoice = () => $(".tiles").scrollIntoView({ behavior: isCalm() ? "auto" : "smooth", block: "start" });
+    const showChoice = () => $(".tiles-top").scrollIntoView({ behavior: isCalm() ? "auto" : "smooth", block: "start" });
 
     const showResults = () => {
         // Do not scroll the emergency panel out of sight
@@ -714,21 +774,38 @@ export function renderPatientView(container, facilities, state, callbacks) {
     });
 
     // Update in place (no full re-render) so keyboard focus stays on the tile
-    const selectService = (key) => {
-        callbacks.onChangeService(key);
-        container.querySelectorAll("[data-service]").forEach((tile) => {
-            tile.setAttribute("aria-pressed", String(tile.dataset.service === key));
-        });
+    let shownOffer = "";
+    const drawChoice = () => {
+        const chosen = chosenServices(state);
+        container.querySelectorAll("[data-service]").forEach((tile) => tile.setAttribute("aria-pressed", String(chosen.includes(tile.dataset.service))));
+        $("#btn-clear-services").classList.toggle("hidden", !chosen.length);
+        const offer = chosen.length < 2 ? "" : `
+            <div class="plan-offer">
+                <div class="min-w-0 flex-1"><h3>${x.planTitle(chosen.length)}</h3><p>${x.planText}</p></div>
+                <button type="button" id="btn-plan" class="btn btn-main w-full sm:w-auto">${planText(state.lang).open}</button>
+            </div>`;
+        if (offer !== shownOffer) $("#plan-offer").innerHTML = shownOffer = offer;
+    };
+    const chooseServices = (services) => {
+        callbacks.onChangeServices(services);
+        drawChoice();
         updateSearchHelp();
         updateListOnly();
     };
+    // Each tap adds a service, or takes it away again
     container.querySelectorAll("[data-service]").forEach((tile) => {
-        // "All services" clears the choice
         tile.addEventListener("click", () => {
-            selectService(tile.dataset.service);
+            const key = tile.dataset.service;
+            const chosen = chosenServices(state);
+            chooseServices(chosen.includes(key) ? chosen.filter((other) => other !== key) : [...chosen, key]);
             showChoice();
         });
     });
+    $("#btn-clear-services").addEventListener("click", () => {
+        chooseServices([]);
+        $("[data-service]").focus({ preventScroll: true }); // the button that was pressed is gone
+    });
+    drawChoice();
 
     const typeChips = container.querySelectorAll("[data-type]");
     typeChips.forEach((button) => {
@@ -739,7 +816,7 @@ export function renderPatientView(container, facilities, state, callbacks) {
         });
     });
 
-    $("#btn-plan").addEventListener("click", callbacks.onOpenPlan);
+    $("#plan-offer").addEventListener("click", (e) => e.target.closest("#btn-plan") && callbacks.onOpenPlan());
 
     listEl.addEventListener("click", (e) => {
         const directions = e.target.closest("[data-directions]");
@@ -747,8 +824,9 @@ export function renderPatientView(container, facilities, state, callbacks) {
         const busy = e.target.closest("[data-busy]");
         if (busy) {
             busy.focus({ preventScroll: true }); // Safari does not focus a button that is tapped
-            return callbacks.onDetails(busy.dataset.at, busy.dataset.busy);
+            return callbacks.onService(busy.dataset.at, busy.dataset.busy);
         }
+        if (e.target.closest("[data-open-er]")) return callbacks.onOpenEr();
         const details = e.target.closest("[data-details]");
         if (details) callbacks.onDetails(details.dataset.details);
     });
@@ -776,7 +854,7 @@ export function renderPatientView(container, facilities, state, callbacks) {
         const matching = filterFacilities(facilities, state);
         const kept = facilities.filter((f) => !matching.includes(f) && cards.get(f.id)?.contains(document.activeElement));
         const list = [...matching, ...kept];
-        updateSummary(matching.length);
+        updateSummary(matching);
         if (list.length === 0 || cards.size === 0) {
             if (list.length || cards.size) updateListOnly();
             return;

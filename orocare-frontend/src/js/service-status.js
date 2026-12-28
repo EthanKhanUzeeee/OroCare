@@ -41,6 +41,7 @@ export function withStatus(directory, answer) {
             doctorIn: found?.doctorIn ?? null,
             detailsAt: found?.detailsAt ?? null,
             note: found?.note ?? "",
+            doctors: found?.doctors ?? [],
             serviceStates: Object.fromEntries((found?.services ?? []).map((row) => [row.service, row])),
         };
     });
@@ -65,6 +66,13 @@ export function serviceStatus(facility, key) {
 // true, false, or null when nobody said so today
 export function doctorToday(facility) {
     return isToday(facility.detailsAt) ? facility.doctorIn : null;
+}
+
+// The doctors of one service. A status or note from an earlier day does not count.
+export function doctorsOf(facility, service) {
+    const isFresh = isToday(facility.detailsAt);
+    return (facility.doctors ?? []).filter((doctor) => doctor.service === service)
+        .map((doctor) => (isFresh ? doctor : { ...doctor, state: null, note: "" }));
 }
 
 // When staff last changed this service, or null

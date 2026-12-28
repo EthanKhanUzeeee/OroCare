@@ -31,7 +31,7 @@ const addLog = (person, facility, author = person) =>
         values ($1, $2, 'lab', now(), '{}', '{}')`, [author.id, facility]);
 
 test("all migrations ran once, with every facility, range and service", async () => {
-    assert.deepEqual(db.added, ["001_tables.sql", "002_security.sql", "003_reference_data.sql"]);
+    assert.deepEqual(db.added, ["001_tables.sql", "002_security.sql", "003_reference_data.sql", "004_doctors.sql", "005_reason.sql", "006_doctor_status.sql"]);
     assert.deepEqual(await db.postgres.prepare(), []);
     const count = async (table) => Number((await db.owner(`select count(*) from ${table}`)).rows[0].count);
     assert.equal(await count("facilities"), 9);
@@ -159,6 +159,19 @@ test("the tables refuse impossible values", async () => {
     await assert.rejects(db.owner("insert into staff_users (email, name, password_hash) values ('ANA@OROCARE.TEST', 'A', 'x')"), { code: "23505" });
 });
 
+test("doctors can be read and marked by their own facility only", async () => {
+    await db.owner("insert into service_doctors (facility, service, name) values ('jrbgh', 'lab', 'Dr. Test')");
+    const mark = (person, by = person) => as(person, "update service_doctors set in_today = true, marked_at = now(), marked_by = $1", [by.id]);
+    assert.equal((await as(bea, "select * from service_doctors")).rowCount, 0);
+    assert.equal((await mark(bea)).rowCount, 0);
+    assert.equal((await db.pool.query("select * from service_doctors")).rowCount, 0);
+    await assert.rejects(mark(ana, max), REFUSED);
+    assert.equal((await mark(ana)).rowCount, 1);
+    await assert.rejects(as(max, "update service_doctors set name = 'x'"), REFUSED);
+    await assert.rejects(as(max, "delete from service_doctors"), REFUSED);
+    await db.owner("delete from service_doctors");
+});
+
 test("sample data fills untouched rows only, and only on this computer", async () => {
     const now = new Date("2026-12-24T16:05:00Z"); // 12:05 AM in Manila
     await db.owner("update service_status set updated_by = null");
@@ -171,6 +184,29 @@ test("sample data fills untouched rows only, and only on this computer", async (
     assert.equal(oldest.toISOString(), "2026-12-24T16:00:00.000Z");
     await db.postgres.withOwner((client) => seedSamples(client, { now, all: true }));
     assert.equal(await samples(), 41);
+
+    // Fresh times on a sample row keep its version, or the next save on an open Staff Desk would be refused.
+    // Replacing what staff saved is a real change, so that gets a new one.
+    const versionAt = async (service) =>
+        (await db.owner("select version from service_status where facility = 'jrbgh' and service = $1", [service])).rows[0].version;
+    const sampleVersion = await versionAt("consultation");
+    await db.postgres.withOwner((client) => seedSamples(client, { now }));
+    assert.equal(await versionAt("consultation"), sampleVersion);
+    await db.owner("update service_status set is_sample = false, updated_by = $1 where facility = 'jrbgh' and service = 'lab'", [ana.id]);
+    const staffVersion = await versionAt("lab");
+    await db.postgres.withOwner((client) => seedSamples(client, { now, all: true }));
+    assert.equal(await versionAt("lab"), staffVersion + 1);
+
+    // Placeholder doctors: each service has more than one, added once. Marks saved by staff stay.
+    const { rows: [doctors] } = await db.owner(`select count(*) as total, count(distinct (facility, service)) as services,
+        count(*) filter (where not is_sample) as real from service_doctors`);
+    assert.deepEqual([doctors.services, doctors.real], ["41", "0"]);
+    assert.ok(Number(doctors.total) >= 82);
+    await db.owner(`update facility_details set is_sample = false, updated_by = $1 where facility = 'jrbgh'`, [ana.id]);
+    await db.owner("update service_doctors set in_today = null, on_break = false, marked_at = null where facility = 'jrbgh'");
+    await db.postgres.withOwner((client) => seedSamples(client, { now }));
+    const { rows: [after] } = await db.owner(`select count(*) as total, count(in_today) filter (where facility = 'jrbgh') as marked from service_doctors`);
+    assert.deepEqual(after, { total: doctors.total, marked: "0" });
 
     // Each sample level matches its count
     const { rows: wrong } = await db.owner(`select s.facility, s.service from service_status s

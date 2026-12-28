@@ -114,8 +114,8 @@ export function createApi({ pool, geminiKey, allowedOrigins = [], demoClock, web
         },
         "/api/desk/service": {
             PUT: asStaff((client, { userId, input }) => {
-                const { service, today, crowd, waiting, cutoff } = check;
-                const fields = check.readFields(input, { facility, service, version, today, crowd, waiting, cutoff });
+                const { service, today, crowd, waiting, cutoff, reason } = check;
+                const fields = check.readFields({ reason: "", ...input }, { facility, service, version, today, crowd, waiting, cutoff, reason });
                 return saveService(client, userId, fields, now());
             }),
         },
@@ -125,8 +125,9 @@ export function createApi({ pool, geminiKey, allowedOrigins = [], demoClock, web
         },
         "/api/desk/details": {
             PUT: asStaff((client, { userId, input }) => {
-                const { doctorIn, note } = check;
-                return saveDetails(client, userId, check.readFields(input, { facility, version, doctorIn, note }), now());
+                const { doctorIn, note, doctors } = check;
+                const fields = check.readFields({ doctors: null, ...input }, { facility, version, doctorIn, note, doctors });
+                return saveDetails(client, userId, fields, now());
             }),
         },
         "/api/staff": {
