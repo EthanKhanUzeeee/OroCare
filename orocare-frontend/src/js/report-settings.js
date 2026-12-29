@@ -2,7 +2,7 @@
 const MINUTE = 60000;
 const HOUR = 60 * MINUTE;
 
-// The server enforces these four too (see backend/LINE-REPORTS.md). If you change one, change both.
+// The report server enforced these four too.
 export const MIN_PATIENTS = 2; // different devices that must agree before the public sees a line
 export const AGREE_WINDOW = 30 * MINUTE; // those devices must agree within this time (server only)
 export const REPORT_HIDE = 2 * HOUR; // reports older than this are never shown

@@ -1,4 +1,4 @@
-// Talks to the line report server. The names and values come from backend/LINE-REPORTS.md.
+// Talks to the line report server. Not used: the feature was removed.
 // Nothing here throws: a missing address, no signal, a slow server or an odd answer all count as "failed",
 // so the website can never thank a patient for a report that was not stored.
 import { MIN_PATIENTS, REPORT_HIDE } from "./report-settings.js";

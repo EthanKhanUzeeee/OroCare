@@ -1,6 +1,11 @@
 # OroCare frontend: what changed
 
-Run it with the backend: `npm run beta` in `backend`. Steps are in `../README.md`. `npm run dev` alone also opens the site, but it says that live status is not available.
+Steps to run it are in `../README.md`. Without a backend the site opens, but it says that live status is not available.
+
+## 29 Dec 2026: frontend only
+- The backend, its sample data and the hosting setup were taken out of this folder. Older notes below still mention `../backend`; that code is in the Git history.
+- What the website needs from a new backend is in `../API.md`. The database files stay in `../sql`.
+- The old, unused handoff server (`api/handoff.js` and `server/shift-handoff.js`, with its test) is gone too.
 
 ## 28 Dec 2026: the star saves and unsaves
 - In the details, the star saves a place and pressing it again unsaves it. The rest of the row opens a window with all the places (`createTrustedPicker` in `src/js/trusted-bar.js`).
@@ -205,7 +210,6 @@ Older notes listed these, but they are not in the website now:
 ## Files not used
 Nothing on the site loads these. They were left in place.
 - `src/js/staffView.js`: the old Staff Desk, from before staff sign-in
-- `server/shift-handoff.js`, its test `server/shift-handoff.test.js` and `api/handoff.js`: the old handoff server. `npm test` still runs the test. The file `src/js/shift-handoff.js` has a similar name but **is** used
 - Linya Check: `src/js/patient-line.js`, `src/js/report-api.js`, `src/js/report-card.js`, `src/js/report-section.js`, `src/js/report-settings.js`, `src/js/report-text.js` and `src/js/map-link.js`
 - `src/js/helpers.js` and `src/data/translations.js`
 - The `crowd`, `cutoff`, `cutoff24`, `doctorIn`, `note` and `updatedAt` values in `src/data/facilities.js`. The backend's values replace them
@@ -216,7 +220,7 @@ Nothing on the site loads these. They were left in place.
 - The City Health Office card says "Hayes St., beside City Hall complex". Its own website says City Health Street. Confirm and fix.
 - Bisaya and Filipino wording is a draft. The full list is in `TRANSLATIONS-TO-CHECK.md`.
 - Crowd levels, doctor status, cutoffs and closing times are samples. Phone numbers are not confirmed by phone.
-- Sample crowd levels become "Line unknown" after 2 hours. Run `npm run reset-samples` in `backend` just before you start.
+- Sample crowd levels become "Line unknown" after 2 hours.
 - The clock is a demo. Cutoffs are checked as if the page opened at 10:10 AM.
 
 ## 25 Dec 2026: simpler to scan
